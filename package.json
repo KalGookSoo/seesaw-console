@@ -4,7 +4,8 @@
   "private": false,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build:sw": "tsc public/sw.ts --outDir public --lib esnext,webworker --target esnext --skipLibCheck --module esnext --moduleResolution node",
+    "build": "npm run build:sw && next build",
     "start": "next start",
     "lint": "eslint --quiet",
     "lint:fix": "eslint --fix --quiet",

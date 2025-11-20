@@ -6,6 +6,7 @@ import { GoogleTagManager } from "@next/third-parties/google"
 import { Settings } from "@/types/settings"
 import { Footer } from "@/components/navigation/footer"
 import { Navbar } from "@/components/navigation/navbar"
+import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration"
 
 import "@/styles/globals.css"
 
@@ -46,6 +47,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: baseUrl,
   },
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: Settings.title,
+  },
 }
 
 export default function RootLayout({
@@ -54,13 +61,18 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <meta name="theme-color" content="#000000" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+      </head>
       {Settings.gtmconnected && <GoogleTagManager gtmId={Settings.gtm} />}
       <body className={`${inter.variable} font-regular`}>
         <Providers>
           <Navbar />
           <main className="h-auto px-5 sm:px-8">{children}</main>
           <Footer />
+          <ServiceWorkerRegistration />
         </Providers>
       </body>
     </html>

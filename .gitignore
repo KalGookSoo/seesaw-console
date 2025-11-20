@@ -35,6 +35,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /dist/
+/.idea/
 /.junie/
 /.gemini/
 /.aiassistant/
+
+# PWA
+/public/sw.js
