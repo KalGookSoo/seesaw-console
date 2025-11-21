@@ -1,30 +1,16 @@
-# Documents
+# Seesaw Console
 
-Documents is a modern documentation starter kit built with **Next.js**, **React**, **Tailwind CSS**, and **TypeScript**. Designed for businesses, product teams, and technical writers, it provides a scalable and efficient foundation for building documentation websites, product manuals, and knowledge bases.
+Seesaw Console is a modern documentation platform built with **Next.js**, **React**, **Tailwind CSS**, and **TypeScript**. This project is based on the excellent [Rubix Documents](https://github.com/rubixvi/rubix-documents) starter kit, customized and enhanced for the Seesaw project.
 
-> **Demo**: [https://rubix-documents.vercel.app](https://rubix-documents.vercel.app)
+> **Website**: [https://www.seesaw.me.kr](https://www.seesaw.me.kr)
 
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Top Language](https://img.shields.io/github/languages/top/rubixvi/rubix-documents)](https://github.com/rubixvi/rubix-documents)
-
-![GitHub commit activity](https://img.shields.io/github/commit-activity/m/rubixvi/rubix-documents)
-[![Last Commit](https://img.shields.io/github/last-commit/rubixvi/rubix-documents)](https://github.com/rubixvi/rubix-documents/commits)
-[![GitHub issues](https://img.shields.io/github/issues/rubixvi/rubix-documents)](https://github.com/rubixvi/rubix-documents/issues)
-[![GitHub pull requests](https://img.shields.io/github/issues-pr/rubixvi/rubix-documents)](https://github.com/rubixvi/rubix-documents/pulls)
-
-[![GitHub stars](https://img.shields.io/github/stars/rubixvi/rubix-documents)](https://github.com/rubixvi/rubix-documents/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/rubixvi/rubix-documents)](https://github.com/rubixvi/rubix-documents/network)
-[![GitHub repo size](https://img.shields.io/github/repo-size/rubixvi/rubix-documents)](https://github.com/rubixvi/rubix-documents)
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frubixvi%2Frubix-documents&project-name=my-documents&repository-name=my-documents&demo-title=Documents&demo-description=This%20Document%20Starter%20Kit%20is%20developed%20with%20Next.js%2C%20Tailwind%20CSS%20and%20TypeScript.%20It%20serves%20as%20a%20flexible%20and%20scalable%20foundation%20for%20building%20documentation%20websites%20or%20content-driven%20projects.&demo-url=https%3A%2F%2Frubix-documents.vercel.app%2F&demo-image=https%3A%2F%2Fgithub.com%2Frubixvi%2Frubix-documents%2Fblob%2Fmain%2Fpublic%2Fscreens%2Fscreen-1.png)
 
 ---
 
 ## Overview
 
-Documents enables businesses to deliver clear, structured, and accessible product documentation — with a focus on performance, usability, and maintainability.
-
-Built for technical and content-driven projects, this starter kit supports Markdown (MDX), React components, and a flexible content architecture designed for scale.
+Seesaw Console provides a scalable and efficient foundation for building documentation websites, product manuals, and knowledge bases. Built for technical and content-driven projects, it supports Markdown (MDX), React components, and a flexible content architecture designed for scale.
 
 ---
 
@@ -50,6 +36,7 @@ Built for technical and content-driven projects, this starter kit supports Markd
 - Enhanced code blocks with titles and line highlighting
 - Built-in light/dark mode with auto-detection
 - SEO-ready with dynamic meta tags
+- PWA (Progressive Web App) support
 
 ### Search & Future Enhancements
 
@@ -63,8 +50,8 @@ Built for technical and content-driven projects, this starter kit supports Markd
 ### Installation
 
 ```bash
-git clone https://github.com/rubixvi/rubix-documents.git
-cd rubix-documents
+git clone https://github.com/KalGookSoo/seesaw-console.git
+cd seesaw-console
 pnpm install
 pnpm run dev
 ```
@@ -78,13 +65,11 @@ pnpm run build
 pnpm run start
 ```
 
-Deploy to Vercel for automated builds and hosting.
-
 ---
 
 ## Usage
 
-Documents is designed to support:
+Seesaw Console is designed to support:
 
 - Product documentation
 - Technical manuals
@@ -130,14 +115,36 @@ We welcome contributions to improve this project.
 
 This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
 
+This project is based on [Rubix Documents](https://github.com/rubixvi/rubix-documents) by Rubix Studios, also licensed under the MIT License.
+
+---
+
+## Acknowledgments
+
+This project is built upon the excellent work of:
+
+- **Rubix Documents** by Rubix Studios
+  - Original Project: [https://github.com/rubixvi/rubix-documents](https://github.com/rubixvi/rubix-documents)
+  - Website: [https://rubixstudios.com.au](https://rubixstudios.com.au)
+  - Created by: Vincent Vu ([@rubixvi](https://x.com/rubixvi))
+
+See [ATTRIBUTION.md](./ATTRIBUTION.md) for detailed attribution information.
+
 ---
 
 ## Contact
 
 For support or inquiries:
 
-Vincent Vu — [@rubixvi](https://x.com/rubixvi)
+**KalGookSoo**
+- Email: ga.miro3721@gmail.com
+- Website: [https://www.seesaw.me.kr](https://www.seesaw.me.kr)
 
-Rubix Studios — [https://rubixstudios.com.au](https://rubixstudios.com.au)
+---
 
-**Project:** [https://github.com/rubixvi/rubix-documents](https://github.com/rubixvi/rubix-documents)
+## Project Information
+
+- **Version**: 1.0.1
+- **Node.js**: 22.x
+- **Package Manager**: pnpm (recommended)
+

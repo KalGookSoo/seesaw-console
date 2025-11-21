@@ -1,7 +1,13 @@
 {
-  "name": "rubix-documents",
+  "name": "seesaw-console",
   "version": "1.0.1",
   "private": false,
+  "author": "KalGookSoo <ga.miro3721@gmail.com> (https://www.seesaw.me.kr)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KalGookSoo/seesaw-console.git"
+  },
+  "homepage": "https://www.seesaw.me.kr",
   "scripts": {
     "dev": "next dev --turbopack",
     "build:sw": "tsc public/sw.ts --outDir public --lib esnext,webworker --target esnext --skipLibCheck --module esnext --moduleResolution node",
