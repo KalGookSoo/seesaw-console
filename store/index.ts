@@ -1,9 +1,11 @@
 import authReducer from "@/store/slices/auth-slice"
+import siteReducer from "@/store/slices/site-slice"
 import { configureStore } from "@reduxjs/toolkit"
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    site: siteReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

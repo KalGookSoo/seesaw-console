@@ -2,12 +2,11 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useAppDispatch } from "@/store/hooks"
+import { setSite } from "@/store/slices/site-slice"
 import { FaPlus } from "react-icons/fa6"
 
-interface Site {
-  id: string
-  name: string
-}
+import type { Site } from "@/types/site"
 
 // Mock data for now
 const MOCK_SITES: Site[] = [
@@ -17,11 +16,13 @@ const MOCK_SITES: Site[] = [
 
 export default function SitesPage() {
   const router = useRouter()
+  const dispatch = useAppDispatch()
 
   const [sites, setSites] = useState<Site[]>(MOCK_SITES)
 
-  const handleSiteSelect = (siteId: string) => {
-    console.log("Selected site:", siteId)
+  const handleSiteSelect = (site: Site) => {
+    console.log("Selected site:", site.id)
+    dispatch(setSite(site))
     // Navigate to dashboard or perform site selection logic
     // For now, redirect to the original destination
     router.push("/docs/basic-setup")
@@ -39,7 +40,7 @@ export default function SitesPage() {
 
       <div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-4">
         {sites.map((site) => (
-          <div key={site.id} onClick={() => handleSiteSelect(site.id)} className="group flex cursor-pointer flex-col items-center gap-4">
+          <div key={site.id} onClick={() => handleSiteSelect(site)} className="group flex cursor-pointer flex-col items-center gap-4">
             <div className="bg-muted group-hover:ring-primary relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-md transition-all duration-200 group-hover:ring-2 md:h-40 md:w-40">
               {/* Placeholder for site image/logo */}
               <div className="from-primary/20 to-secondary/20 absolute inset-0 bg-gradient-to-br" />
