@@ -2,17 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { Documents } from "@/settings/documents"
+import { useAppSelector } from "@/store/hooks"
+import { selectIsAuthenticated } from "@/store/slices/auth-slice"
 import { LuFileText, LuSearch } from "react-icons/lu"
 
 import { advanceSearch, cn, debounce, highlight, search } from "@/lib/utils"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import Anchor from "@/components/anchor"
@@ -26,6 +21,7 @@ interface Document {
 }
 
 export default function Search() {
+  const isAuthenticated = useAppSelector(selectIsAuthenticated)
   const [searchedInput, setSearchedInput] = useState("")
   const [isOpen, setIsOpen] = useState(false)
   const [filteredResults, setFilteredResults] = useState<search[]>([])
@@ -68,10 +64,7 @@ export default function Search() {
     }
   }, [searchedInput, debouncedSearch])
 
-  function renderDocuments(
-    documents: Document[],
-    parentHref: string = "/docs"
-  ): React.ReactNode[] {
+  function renderDocuments(documents: Document[], parentHref: string = "/docs"): React.ReactNode[] {
     if (!Array.isArray(documents) || documents.length === 0) {
       return []
     }
@@ -99,10 +92,7 @@ export default function Search() {
           </DialogClose>
         ),
 
-        ...renderDocuments(
-          doc.items?.filter((item) => !item.noLink) || [],
-          `${href}`
-        ),
+        ...renderDocuments(doc.items?.filter((item) => !item.noLink) || [], `${href}`),
       ]
     })
   }
@@ -118,13 +108,14 @@ export default function Search() {
           }
         }}
       >
-        <DialogTrigger asChild>
+        <DialogTrigger asChild disabled={!isAuthenticated}>
           <div className="relative max-w-md flex-1 cursor-pointer">
             <LuSearch className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-500 dark:text-neutral-400" />
             <Input
               className="bg-background h-9 w-full rounded-md border pr-4 pl-10 text-sm shadow md:w-full"
-              placeholder="Search"
+              placeholder={isAuthenticated ? "Search" : "Sign in to search"}
               type="search"
+              disabled={!isAuthenticated}
             />
           </div>
         </DialogTrigger>
@@ -140,20 +131,15 @@ export default function Search() {
             />
           </DialogHeader>
           {searchedInput.length > 0 && searchedInput.length < 3 && (
-            <p className="text-warning mx-auto mt-2 text-sm">
-              Please enter at least 3 characters.
-            </p>
+            <p className="text-warning mx-auto mt-2 text-sm">Please enter at least 3 characters.</p>
           )}
           {isLoading ? (
-            <p className="text-muted-foreground mx-auto mt-2 text-sm">
-              Searching...
-            </p>
+            <p className="text-muted-foreground mx-auto mt-2 text-sm">Searching...</p>
           ) : (
             filteredResults.length === 0 &&
             searchedInput.length >= 3 && (
               <p className="text-muted-foreground mx-auto mt-2 text-sm">
-                No results found for{" "}
-                <span className="text-primary">{`"${searchedInput}"`}</span>
+                No results found for <span className="text-primary">{`"${searchedInput}"`}</span>
               </p>
             )
           )}
@@ -178,10 +164,7 @@ export default function Search() {
                               <p
                                 className="truncate text-xs text-neutral-500 dark:text-neutral-400"
                                 dangerouslySetInnerHTML={{
-                                  __html: highlight(
-                                    item.snippet,
-                                    searchedInput
-                                  ),
+                                  __html: highlight(item.snippet, searchedInput),
                                 }}
                               />
                             )}

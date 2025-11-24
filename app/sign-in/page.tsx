@@ -1,19 +1,96 @@
 "use client"
 
-import type { SignInRequest } from "@/types/auth"
-import { SignInForm } from "@/components/auth/sign-in-form"
+import { useRef } from "react"
+import { useRouter } from "next/navigation"
+import { useAppDispatch } from "@/store/hooks"
+import { signIn } from "@/store/slices/auth-slice"
+
+import { getApiUrl } from "@/lib/api"
+import { FetchStatus, useFetch } from "@/lib/use-fetch"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 export default function SignInPage() {
-  const handleSignIn = async (credentials: SignInRequest) => {
-    // TODO: Redux Toolkit을 사용한 로그인 로직 구현
-    // TODO: useFetch를 사용하여 POST /sign-in 요청
-    // TODO: accessToken, refreshToken 저장
-    console.log("Sign in credentials:", credentials)
+  const router = useRouter()
+  const dispatch = useAppDispatch()
+  const usernameRef = useRef<HTMLInputElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
+  const { status, executeFetch } = useFetch()
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    const username = usernameRef.current?.value
+    const password = passwordRef.current?.value
+
+    if (!username || !password) return
+
+    executeFetch(getApiUrl("/sign-in"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ username, password }),
+    }).then(async (res: Response) => {
+      if (res.ok) {
+        const data = await res.json()
+        dispatch(signIn(data))
+        router.push("/sites")
+      }
+    })
   }
 
+  const isLoading = status === FetchStatus.PENDING
   return (
     <section className="flex min-h-[86.5vh] flex-col items-center justify-center px-2 py-8">
-      <SignInForm onSubmit={handleSignIn} />
+      <form onSubmit={handleSubmit} className="bg-card dark:border-input mx-auto w-full max-w-md space-y-6 rounded-lg border p-8 shadow-lg">
+        <div className="space-y-2 text-center">
+          <h1 className="text-3xl font-bold">로그인</h1>
+          <p className="text-muted-foreground text-sm">계정 정보를 입력하여 로그인하세요</p>
+        </div>
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label
+              htmlFor="username"
+              className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            >
+              사용자명
+            </label>
+            <Input
+              ref={usernameRef}
+              id="username"
+              type="text"
+              placeholder="사용자명을 입력하세요"
+              required
+              disabled={isLoading}
+              autoComplete="username"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="password"
+              className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            >
+              비밀번호
+            </label>
+            <Input
+              ref={passwordRef}
+              id="password"
+              type="password"
+              placeholder="비밀번호를 입력하세요"
+              required
+              disabled={isLoading}
+              autoComplete="current-password"
+            />
+          </div>
+
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? "로그인 중..." : "로그인"}
+          </Button>
+        </div>
+      </form>
     </section>
   )
 }
