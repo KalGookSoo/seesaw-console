@@ -1,0 +1,46 @@
+name: 기능 요청 - Console
+description: 새로운 Console 기능/개선을 제안해 주세요.
+title: "[Console 기능] "
+labels: [enhancement, console]
+assignees: []
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 기능 요약
+      description: 제안하는 Console 기능을 한두 문장으로 요약해 주세요.
+      placeholder: 예) 대시보드에 실시간 모니터링 차트를 추가합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 문제/배경
+      description: 어떤 문제나 니즈 때문에 이 기능이 필요한가요?
+      placeholder: 예) 현재 시스템 상태를 실시간으로 확인할 수 없어 문제 대응이 늦습니다.
+    validations:
+      required: false
+  - type: textarea
+    id: solution
+    attributes:
+      label: 제안하는 해결 방향
+      description: 구현 아이디어나 원하는 동작을 간단히 적어 주세요.
+      placeholder: 예) 대시보드에 실시간 차트 위젯 추가, WebSocket을 통한 데이터 업데이트
+    validations:
+      required: true
+  - type: textarea
+    id: usecases
+    attributes:
+      label: 사용 사례/예시(선택)
+      description: 실제 사용 시나리오나 화면 흐름 예시가 있으면 적어 주세요.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 체크리스트
+      options:
+        - label: 중복 제안을 검색했습니다
+          required: true
+        - label: 기능 범위와 기대 효과를 간단히 정리했습니다
+          required: true
