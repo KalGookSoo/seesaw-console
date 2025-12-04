@@ -2,34 +2,40 @@ import { Paths } from "@/lib/pageroutes"
 
 export const Documents: Paths[] = [
   {
-    title: "Dashboard",
+    title: "대시보드",
     href: "/dashboard",
     heading: "Console",
   },
   {
-    title: "Site Management",
+    title: "사이트 관리",
     href: "/site-management",
+    items: [
+      {
+        title: "사이트 정보",
+        href: "/info"
+      }
+    ]
   },
   {
-    title: "Content Management",
+    title: "콘텐트 관리",
     href: "/content-management",
     items: [
       {
-        title: "Category Management",
+        title: "카테고리 관리",
         href: "/category",
       },
       {
-        title: "Article Management",
+        title: "게시글 관리",
         href: "/article",
       },
     ],
   },
   {
-    title: "System Configuration",
+    title: "시스템 설정",
     href: "/system-configuration",
     items: [
       {
-        title: "Menu Management",
+        title: "메뉴 관리",
         href: "/menu",
       },
     ],
