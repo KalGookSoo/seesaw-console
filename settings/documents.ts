@@ -2,6 +2,42 @@ import { Paths } from "@/lib/pageroutes"
 
 export const Documents: Paths[] = [
   {
+    title: "Dashboard",
+    href: "/dashboard",
+    heading: "Console",
+  },
+  {
+    title: "Site Management",
+    href: "/site-management",
+  },
+  {
+    title: "Content Management",
+    href: "/content-management",
+    items: [
+      {
+        title: "Category Management",
+        href: "/category",
+      },
+      {
+        title: "Article Management",
+        href: "/article",
+      },
+    ],
+  },
+  {
+    title: "System Configuration",
+    href: "/system-configuration",
+    items: [
+      {
+        title: "Menu Management",
+        href: "/menu",
+      },
+    ],
+  },
+  {
+    spacer: true,
+  },
+  {
     heading: "Introduction",
     title: "Basic Setup",
     href: "/basic-setup",

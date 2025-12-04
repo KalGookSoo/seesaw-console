@@ -35,7 +35,7 @@ export default function SignInPage() {
       if (res.ok) {
         const data = await res.json()
         dispatch(signIn(data))
-        router.push("/sites")
+        router.push("/sign-in/sites")
       }
     })
   }

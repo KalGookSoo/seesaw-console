@@ -16,8 +16,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // 공개 경로 목록
-    const publicPaths = ["/", "/sign-in"]
-    const isPublicPath = publicPaths.includes(pathname)
+    const publicPaths = [
+      "/",
+      "/sign-in"
+    ]
+    const isPublicPath = publicPaths.some((path) => pathname.startsWith(path))
 
     // 인증되지 않았고 보호된 경로에 접근하려는 경우
     if (!isAuthenticated && !isPublicPath) {

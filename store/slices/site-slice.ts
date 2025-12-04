@@ -1,10 +1,10 @@
 import type { PayloadAction } from "@reduxjs/toolkit"
 import { createSlice } from "@reduxjs/toolkit"
 
-import type { Site } from "@/types/site"
+import { SiteModel } from "@/types/models"
 
 interface SiteState {
-  currentSite: Site | null
+  currentSite: SiteModel | null
 }
 
 const STORAGE_KEYS = {
@@ -57,19 +57,12 @@ function removeStorageItem(key: string): void {
  * (클라이언트 사이드에서만 호출해야 함)
  */
 export function getStoredSiteState(): SiteState {
-  const currentSiteJson = getStorageItem(STORAGE_KEYS.CURRENT_SITE)
-  let currentSite: Site | null = null
-
-  if (currentSiteJson) {
-    try {
-      currentSite = JSON.parse(currentSiteJson)
-    } catch {
-      // JSON 파싱 실패 시 무시
-    }
+  const currentSiteJson: string | null = getStorageItem(STORAGE_KEYS.CURRENT_SITE)
+  if (!currentSiteJson) {
+    return { currentSite: null }
   }
-
   return {
-    currentSite,
+    currentSite: JSON.parse(currentSiteJson),
   }
 }
 
@@ -81,7 +74,7 @@ const siteSlice = createSlice({
   name: "site",
   initialState,
   reducers: {
-    setSite(state, action: PayloadAction<Site>) {
+    setSite(state, action: PayloadAction<SiteModel>) {
       state.currentSite = action.payload
       setStorageItem(STORAGE_KEYS.CURRENT_SITE, JSON.stringify(action.payload))
     },
