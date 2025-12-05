@@ -1,18 +1,18 @@
 interface SignInRequest {
-    username: string
-    password: string
+  username: string;
+  password: string;
 }
 
 interface SignInResponse {
-    accessToken: string
-    refreshToken: string
-    expiresIn: number
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
 }
 
 interface AuthState {
-    accessToken: string | null
-    refreshToken: string | null
-    isAuthenticated: boolean
+  accessToken: string | null;
+  refreshToken: string | null;
+  isAuthenticated: boolean;
 }
 
-export type { SignInRequest, SignInResponse, AuthState }
+export type { SignInRequest, SignInResponse, AuthState };

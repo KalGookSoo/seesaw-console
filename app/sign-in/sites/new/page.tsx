@@ -1,3 +1,3 @@
 export default function SitesPage() {
-  return null
+  return null;
 }

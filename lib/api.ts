@@ -3,13 +3,13 @@
  * @returns API Base URL
  */
 export function getApiBaseUrl(): string {
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-    if (!baseUrl) {
-        throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined")
-    }
+  if (!baseUrl) {
+    throw new Error('NEXT_PUBLIC_API_BASE_URL is not defined');
+  }
 
-    return baseUrl
+  return baseUrl;
 }
 
 /**
@@ -18,7 +18,7 @@ export function getApiBaseUrl(): string {
  * @returns 전체 API URL
  */
 export function getApiUrl(path: string): string {
-    const baseUrl = getApiBaseUrl()
-    const normalizedPath = path.startsWith("/") ? path : `/${path}`
-    return `${baseUrl}${normalizedPath}`
+  const baseUrl = getApiBaseUrl();
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${baseUrl}${normalizedPath}`;
 }

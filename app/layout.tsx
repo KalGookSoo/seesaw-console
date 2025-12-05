@@ -1,21 +1,21 @@
-import type { Metadata, Viewport } from "next"
-import { Inter } from "next/font/google"
-import { Providers } from "@/providers"
-import { GoogleTagManager } from "@next/third-parties/google"
+import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
+import { Providers } from '@/providers';
+import { GoogleTagManager } from '@next/third-parties/google';
 
-import { Settings } from "@/types/settings"
-import { Footer } from "@/components/navigation/footer"
-import { Navbar } from "@/components/navigation/navbar"
-import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration"
+import { Settings } from '@/types/settings';
+import { Footer } from '@/components/navigation/footer';
+import { Navbar } from '@/components/navigation/navbar';
+import { ServiceWorkerRegistration } from '@/components/pwa/service-worker-registration';
 
-import "@/styles/globals.css"
+import '@/styles/globals.css';
 
 const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-})
+  variable: '--font-inter',
+  subsets: ['latin']
+});
 
-const baseUrl = Settings.metadataBase
+const baseUrl = Settings.metadataBase;
 
 export const metadata: Metadata = {
   title: Settings.title,
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
     siteName: Settings.openGraph.siteName,
     images: Settings.openGraph.images.map((image) => ({
       ...image,
-      url: `${baseUrl}${image.url}`,
-    })),
+      url: `${baseUrl}${image.url}`
+    }))
   },
   twitter: {
     card: Settings.twitter.card,
@@ -40,32 +40,32 @@ export const metadata: Metadata = {
     site: Settings.twitter.site,
     images: Settings.twitter.images.map((image) => ({
       ...image,
-      url: `${baseUrl}${image.url}`,
-    })),
+      url: `${baseUrl}${image.url}`
+    }))
   },
   publisher: Settings.name,
   alternates: {
-    canonical: baseUrl,
+    canonical: baseUrl
   },
-  manifest: "/manifest.json",
+  manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
-    title: Settings.title,
-  },
-}
+    statusBarStyle: 'default',
+    title: Settings.title
+  }
+};
 
 export const viewport: Viewport = {
-  width: "device-width",
+  width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#000000",
-}
+  themeColor: '#000000'
+};
 
 export default function RootLayout({
-  children,
+  children
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
     <html lang="ko" suppressHydrationWarning>
@@ -79,5 +79,5 @@ export default function RootLayout({
         </Providers>
       </body>
     </html>
-  )
+  );
 }

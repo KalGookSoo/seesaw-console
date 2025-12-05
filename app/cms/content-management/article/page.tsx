@@ -8,5 +8,5 @@ export default function ArticleManagementPage() {
         <p className="text-muted-foreground">Article list and editor will go here.</p>
       </div>
     </div>
-  )
+  );
 }

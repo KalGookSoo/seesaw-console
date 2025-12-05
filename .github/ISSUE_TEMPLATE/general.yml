@@ -1,8 +1,8 @@
 name: 일반 이슈 - Console
 description: 질문이 아닌 일반적인 Console 작업/개선/토론 이슈를 등록하세요.
 title: "[Console 이슈] "
-labels: [console]
-assignees: []
+labels: [ console ]
+assignees: [ ]
 body:
   - type: textarea
     id: description

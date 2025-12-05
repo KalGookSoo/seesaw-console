@@ -8,5 +8,5 @@ export default function MenuManagementPage() {
         <p className="text-muted-foreground">Menu tree and permission settings will go here.</p>
       </div>
     </div>
-  )
+  );
 }

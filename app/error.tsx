@@ -1,19 +1,13 @@
-"use client"
+'use client';
 
-import { useEffect } from "react"
+import { useEffect } from 'react';
 
-import { Button } from "@/components/ui/button"
+import { Button } from '@/components/ui/button';
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string }
-  reset: () => void
-}) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    console.error(error)
-  }, [error])
+    console.error(error);
+  }, [error]);
 
   return (
     <section className="flex min-h-[99vh] flex-col items-start gap-3 px-2 py-8">
@@ -23,5 +17,5 @@ export default function Error({
       </div>
       <Button onClick={() => reset()}>Try again</Button>
     </section>
-  )
+  );
 }

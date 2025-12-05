@@ -1,8 +1,8 @@
 name: 버그 리포트 - Console
 description: BDD(Given/When/Then) 형식으로 재현/기대/실제 동작을 기술해 Console 버그를 보고하세요.
 title: "[Console 버그] "
-labels: [bug, console]
-assignees: []
+labels: [ bug, console ]
+assignees: [ ]
 body:
   - type: markdown
     attributes:

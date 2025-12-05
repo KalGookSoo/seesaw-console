@@ -1,15 +1,15 @@
-"use client"
+'use client';
 
-import { Routes } from "@/lib/pageroutes"
-import { Separator } from "@/components/ui/separator"
-import SubLink from "@/components/sidebar/sublink"
+import { Routes } from '@/lib/pageroutes';
+import { Separator } from '@/components/ui/separator';
+import SubLink from '@/components/sidebar/sublink';
 
 export function PageMenu({ isSheet = false }) {
   return (
     <div className="flex flex-col gap-3.5 pb-6">
       {Routes.map((item, index) => {
-        if ("spacer" in item) {
-          return <Separator key={`spacer-${index}`} className="my-2" />
+        if ('spacer' in item) {
+          return <Separator key={`spacer-${index}`} className="my-2" />;
         }
         return (
           <div key={item.title + index}>
@@ -19,12 +19,12 @@ export function PageMenu({ isSheet = false }) {
                 ...item,
                 href: item.href,
                 level: 0,
-                isSheet,
+                isSheet
               }}
             />
           </div>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

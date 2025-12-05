@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation"
+import { redirect } from 'next/navigation';
 
 export default function SystemConfigurationPage() {
-  redirect("/docs/system-configuration/menu")
+  redirect('/docs/system-configuration/menu');
 }

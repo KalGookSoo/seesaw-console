@@ -1,8 +1,8 @@
 name: 기능 요청 - Console
 description: 새로운 Console 기능/개선을 제안해 주세요.
 title: "[Console 기능] "
-labels: [enhancement, console]
-assignees: []
+labels: [ enhancement, console ]
+assignees: [ ]
 body:
   - type: textarea
     id: summary

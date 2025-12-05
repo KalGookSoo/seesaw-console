@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -142,13 +142,12 @@
   color: hsl(0, 0%, 79%);
 }
 
-.prose :where([class~="not-prose"] ul > li)::marker,
-.prose :where([class~="not-prose"] ul > li)::marker {
+.prose :where([class~='not-prose'] ul > li)::marker,
+.prose :where([class~='not-prose'] ul > li)::marker {
   color: inherit;
 }
 
-.prose
-  :where(ul > li):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+.prose :where(ul > li):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
   padding-inline-start: 0;
 }
 
@@ -287,11 +286,11 @@ span.katex-html {
 .CollapsibleContent {
   overflow: hidden;
 }
-.CollapsibleContent[data-state="open"] {
+.CollapsibleContent[data-state='open'] {
   animation: slideDown 300ms ease-out;
 }
 
-.CollapsibleContent[data-state="closed"] {
+.CollapsibleContent[data-state='closed'] {
   animation: slideUp 300ms ease-out;
 }
 

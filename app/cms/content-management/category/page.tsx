@@ -8,5 +8,5 @@ export default function CategoryManagementPage() {
         <p className="text-muted-foreground">Category tree view will go here.</p>
       </div>
     </div>
-  )
+  );
 }

@@ -1,64 +1,54 @@
-"use client"
+'use client';
 
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
-import clsx from "clsx"
-import mermaid from "mermaid"
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import clsx from 'clsx';
+import mermaid from 'mermaid';
 
 interface MermaidProps {
-  chart: string
-  className?: string
+  chart: string;
+  className?: string;
 }
 
 mermaid.initialize({
-  theme: "neutral",
-})
+  theme: 'neutral'
+});
 
 const Mermaid = ({ chart, className }: MermaidProps) => {
-  const ref = useRef<HTMLDivElement | null>(null)
-  const [mounted, setMounted] = useState(false)
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   const renderMermaid = useCallback(() => {
     if (ref.current) {
-      ref.current.innerHTML = chart
+      ref.current.innerHTML = chart;
 
       try {
-        mermaid.contentLoaded()
+        mermaid.contentLoaded();
       } catch (error) {
-        console.error("Mermaid diagram render error:", error)
+        console.error('Mermaid diagram render error:', error);
       }
     }
-  }, [chart])
+  }, [chart]);
 
-  const memoizedClassName = useMemo(
-    () => clsx("mermaid", className),
-    [className]
-  )
+  const memoizedClassName = useMemo(() => clsx('mermaid', className), [className]);
 
   useEffect(() => {
-    setMounted(true)
-  }, [])
+    setMounted(true);
+  }, []);
 
   useLayoutEffect(() => {
     if (mounted && ref.current) {
       requestAnimationFrame(() => {
-        renderMermaid()
-      })
+        renderMermaid();
+      });
     }
-  }, [mounted, renderMermaid])
+  }, [mounted, renderMermaid]);
 
   if (!mounted) {
-    return null
+    return null;
   }
 
-  return <div className={memoizedClassName} ref={ref} />
-}
+  return <div className={memoizedClassName} ref={ref} />;
+};
 
-const MermaidMemo = React.memo(Mermaid)
-export default MermaidMemo
+const MermaidMemo = React.memo(Mermaid);
+export default MermaidMemo;

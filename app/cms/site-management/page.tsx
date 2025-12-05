@@ -1,12 +1,13 @@
-"use client"
+'use client';
 
-import { usePathname } from "next/navigation"
-import { FaCircleInfo, FaPenToSquare, FaSitemap } from "react-icons/fa6"
-import { ArticleBreadcrumb } from "@/components/article/breadcrumb"
+import { usePathname } from 'next/navigation';
+import { FaCircleInfo, FaPenToSquare, FaSitemap } from 'react-icons/fa6';
+
+import { ArticleBreadcrumb } from '@/components/article/breadcrumb';
 
 export default function SiteManagementPage() {
-  const pathname = usePathname()
-  const paths = pathname.split("/").filter(Boolean)
+  const pathname = usePathname();
+  const paths = pathname.split('/').filter(Boolean);
   return (
     <div className="animate-in fade-in space-y-8 p-8 duration-500">
       <ArticleBreadcrumb paths={paths} />
@@ -66,5 +67,5 @@ export default function SiteManagementPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,15 +1,15 @@
-import type { PayloadAction } from "@reduxjs/toolkit"
-import { createSlice } from "@reduxjs/toolkit"
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
-import { SiteModel } from "@/types/models"
+import { SiteModel } from '@/types/models';
 
 interface SiteState {
-  currentSite: SiteModel | null
+  currentSite: SiteModel | null;
 }
 
 const STORAGE_KEYS = {
-  CURRENT_SITE: "currentSite",
-} as const
+  CURRENT_SITE: 'currentSite'
+} as const;
 
 /**
  * localStorage에서 안전하게 값을 가져옵니다.
@@ -17,11 +17,11 @@ const STORAGE_KEYS = {
  * @returns 저장된 값 또는 null
  */
 function getStorageItem(key: string): string | null {
-  if (typeof window === "undefined") return null
+  if (typeof window === 'undefined') return null;
   try {
-    return localStorage.getItem(key)
+    return localStorage.getItem(key);
   } catch {
-    return null
+    return null;
   }
 }
 
@@ -31,11 +31,11 @@ function getStorageItem(key: string): string | null {
  * @param value - 저장할 값
  */
 function setStorageItem(key: string, value: string): void {
-  if (typeof window === "undefined") return
+  if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(key, value)
+    localStorage.setItem(key, value);
   } catch (error) {
-    console.error(`Failed to set ${key} in localStorage:`, error)
+    console.error(`Failed to set ${key} in localStorage:`, error);
   }
 }
 
@@ -44,11 +44,11 @@ function setStorageItem(key: string, value: string): void {
  * @param key - Storage 키
  */
 function removeStorageItem(key: string): void {
-  if (typeof window === "undefined") return
+  if (typeof window === 'undefined') return;
   try {
-    localStorage.removeItem(key)
+    localStorage.removeItem(key);
   } catch (error) {
-    console.error(`Failed to remove ${key} from localStorage:`, error)
+    console.error(`Failed to remove ${key} from localStorage:`, error);
   }
 }
 
@@ -57,40 +57,40 @@ function removeStorageItem(key: string): void {
  * (클라이언트 사이드에서만 호출해야 함)
  */
 export function getStoredSiteState(): SiteState {
-  const currentSiteJson: string | null = getStorageItem(STORAGE_KEYS.CURRENT_SITE)
+  const currentSiteJson: string | null = getStorageItem(STORAGE_KEYS.CURRENT_SITE);
   if (!currentSiteJson) {
-    return { currentSite: null }
+    return { currentSite: null };
   }
   return {
-    currentSite: JSON.parse(currentSiteJson),
-  }
+    currentSite: JSON.parse(currentSiteJson)
+  };
 }
 
 const initialState: SiteState = {
-  currentSite: null,
-}
+  currentSite: null
+};
 
 const siteSlice = createSlice({
-  name: "site",
+  name: 'site',
   initialState,
   reducers: {
     setSite(state, action: PayloadAction<SiteModel>) {
-      state.currentSite = action.payload
-      setStorageItem(STORAGE_KEYS.CURRENT_SITE, JSON.stringify(action.payload))
+      state.currentSite = action.payload;
+      setStorageItem(STORAGE_KEYS.CURRENT_SITE, JSON.stringify(action.payload));
     },
     clearSite(state) {
-      state.currentSite = null
-      removeStorageItem(STORAGE_KEYS.CURRENT_SITE)
+      state.currentSite = null;
+      removeStorageItem(STORAGE_KEYS.CURRENT_SITE);
     },
     restoreSite(state, action: PayloadAction<SiteState>) {
-      state.currentSite = action.payload.currentSite
-    },
-  },
-})
+      state.currentSite = action.payload.currentSite;
+    }
+  }
+});
 
-export const { setSite, clearSite, restoreSite } = siteSlice.actions
+export const { setSite, clearSite, restoreSite } = siteSlice.actions;
 
-export const selectCurrentSite = (state: { site: SiteState }) => state.site.currentSite
+export const selectCurrentSite = (state: { site: SiteState }) => state.site.currentSite;
 
-export default siteSlice.reducer
-export type { SiteState }
+export default siteSlice.reducer;
+export type { SiteState };

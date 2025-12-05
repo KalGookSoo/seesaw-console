@@ -1,6 +1,6 @@
-import { Link } from "lib/transition"
+import { Link } from 'lib/transition';
 
-import { buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from '@/components/ui/button';
 
 export default function Home() {
   return (
@@ -11,10 +11,10 @@ export default function Home() {
       </p>
 
       <div className="flex items-center gap-5">
-        <Link href={`/sign-in`} className={buttonVariants({ className: "px-6", size: "lg" })}>
+        <Link href={`/sign-in`} className={buttonVariants({ className: 'px-6', size: 'lg' })}>
           Get Started
         </Link>
       </div>
     </section>
-  )
+  );
 }

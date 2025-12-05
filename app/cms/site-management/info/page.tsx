@@ -1,21 +1,21 @@
-"use client"
+'use client';
 
-import { usePathname } from "next/navigation"
-import { useAppSelector } from "@/store/hooks"
-import { selectCurrentSite } from "@/store/slices/site-slice"
-import { FaCircleInfo, FaGlobe, FaMapLocationDot, FaPhone, FaTag } from "react-icons/fa6"
+import { usePathname } from 'next/navigation';
+import { useAppSelector } from '@/store/hooks';
+import { selectCurrentSite } from '@/store/slices/site-slice';
+import { FaCircleInfo, FaGlobe, FaMapLocationDot, FaPhone, FaTag } from 'react-icons/fa6';
 
 export default function SiteInfoPage() {
-  const pathname = usePathname()
-  const paths = pathname.split("/").filter(Boolean)
-  const currentSite = useAppSelector(selectCurrentSite)
+  const pathname = usePathname();
+  const paths = pathname.split('/').filter(Boolean);
+  const currentSite = useAppSelector(selectCurrentSite);
 
   if (!currentSite) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <p className="text-muted-foreground text-lg">선택된 사이트 정보가 없습니다.</p>
       </div>
-    )
+    );
   }
 
   return (
@@ -51,7 +51,7 @@ export default function SiteInfoPage() {
               </div>
               <div className="space-y-2 md:col-span-2">
                 <label className="text-muted-foreground text-sm font-medium">설명</label>
-                <div className="bg-muted/50 text-foreground min-h-[80px] rounded-md border p-3">{currentSite.description || "-"}</div>
+                <div className="bg-muted/50 text-foreground min-h-[80px] rounded-md border p-3">{currentSite.description || '-'}</div>
               </div>
             </div>
           </section>
@@ -67,16 +67,16 @@ export default function SiteInfoPage() {
                 <label className="text-muted-foreground text-sm font-medium">연락처</label>
                 <div className="bg-muted/50 text-foreground flex items-center gap-2 rounded-md border p-3">
                   <FaPhone className="text-muted-foreground text-sm" />
-                  {currentSite.contactNumber || "-"}
+                  {currentSite.contactNumber || '-'}
                 </div>
               </div>
               <div className="space-y-2">
                 <label className="text-muted-foreground text-sm font-medium">우편번호</label>
-                <div className="bg-muted/50 text-foreground rounded-md border p-3">{currentSite.address?.zipcode || "-"}</div>
+                <div className="bg-muted/50 text-foreground rounded-md border p-3">{currentSite.address?.zipcode || '-'}</div>
               </div>
               <div className="space-y-2 md:col-span-2">
                 <label className="text-muted-foreground text-sm font-medium">주소</label>
-                <div className="bg-muted/50 text-foreground rounded-md border p-3">{currentSite.address?.value || "-"}</div>
+                <div className="bg-muted/50 text-foreground rounded-md border p-3">{currentSite.address?.value || '-'}</div>
               </div>
             </div>
           </section>
@@ -90,24 +90,24 @@ export default function SiteInfoPage() {
             <div className="space-y-6">
               <div className="space-y-2">
                 <label className="text-muted-foreground text-sm font-medium">소개글</label>
-                <div className="bg-muted/50 text-foreground min-h-[60px] rounded-md border p-3">{currentSite.intro || "-"}</div>
+                <div className="bg-muted/50 text-foreground min-h-[60px] rounded-md border p-3">{currentSite.intro || '-'}</div>
               </div>
               <div className="space-y-2">
                 <label className="text-muted-foreground text-sm font-medium">본문 내용</label>
                 <div className="bg-muted/50 text-foreground min-h-[100px] rounded-md border p-3 whitespace-pre-wrap">
-                  {currentSite.content || "-"}
+                  {currentSite.content || '-'}
                 </div>
               </div>
               <div className="space-y-2">
                 <label className="text-muted-foreground text-sm font-medium">태그</label>
                 <div className="bg-muted/50 text-foreground flex flex-wrap gap-2 rounded-md border p-3">
                   {currentSite.tags
-                    ? currentSite.tags.split(",").map((tag, index) => (
+                    ? currentSite.tags.split(',').map((tag, index) => (
                         <span key={index} className="bg-background text-muted-foreground rounded-full border px-2 py-1 text-xs">
                           #{tag.trim()}
                         </span>
                       ))
-                    : "-"}
+                    : '-'}
                 </div>
               </div>
             </div>
@@ -122,7 +122,7 @@ export default function SiteInfoPage() {
               <div className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
                 <span className="text-sm font-medium">분류 코드</span>
                 <span className="bg-secondary text-secondary-foreground rounded px-2 py-1 font-mono text-xs">
-                  {currentSite.distributionCode || "NONE"}
+                  {currentSite.distributionCode || 'NONE'}
                 </span>
               </div>
               <div className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
@@ -130,11 +130,11 @@ export default function SiteInfoPage() {
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                     currentSite.searchEngineExposed
-                      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                      : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                   }`}
                 >
-                  {currentSite.searchEngineExposed ? "허용" : "차단"}
+                  {currentSite.searchEngineExposed ? '허용' : '차단'}
                 </span>
               </div>
               <div className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
@@ -142,11 +142,11 @@ export default function SiteInfoPage() {
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                     currentSite.imageExposed
-                      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                      : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                   }`}
                 >
-                  {currentSite.imageExposed ? "허용" : "차단"}
+                  {currentSite.imageExposed ? '허용' : '차단'}
                 </span>
               </div>
             </div>
@@ -163,5 +163,5 @@ export default function SiteInfoPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

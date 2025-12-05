@@ -1,23 +1,23 @@
-"use client"
+'use client';
 
-import { Navigations } from "@/settings/navigation"
-import { useAppSelector } from "@/store/hooks"
-import { selectIsAuthenticated } from "@/store/slices/auth-slice"
-import { selectCurrentSite } from "@/store/slices/site-slice"
-import { LuArrowUpRight } from "react-icons/lu"
+import { Navigations } from '@/settings/navigation';
+import { useAppSelector } from '@/store/hooks';
+import { selectIsAuthenticated } from '@/store/slices/auth-slice';
+import { selectCurrentSite } from '@/store/slices/site-slice';
+import { LuArrowUpRight } from 'react-icons/lu';
 
-import { SiteModel } from "@/types/models"
-import { SheetClose } from "@/components/ui/sheet"
-import Anchor from "@/components/anchor"
-import { Logo } from "@/components/navigation/logo"
-import { ProfileButton } from "@/components/navigation/profile-button"
-import Search from "@/components/navigation/search"
-import { SignInButton } from "@/components/navigation/sign-in-button"
-import { SheetLeft } from "@/components/sidebar"
-import { ModeToggle } from "@/components/theme-toggle"
+import { SiteModel } from '@/types/models';
+import { SheetClose } from '@/components/ui/sheet';
+import Anchor from '@/components/anchor';
+import { Logo } from '@/components/navigation/logo';
+import { ProfileButton } from '@/components/navigation/profile-button';
+import Search from '@/components/navigation/search';
+import { SignInButton } from '@/components/navigation/sign-in-button';
+import { SheetLeft } from '@/components/sidebar';
+import { ModeToggle } from '@/components/theme-toggle';
 
 export function Navbar() {
-  const isAuthenticated = useAppSelector(selectIsAuthenticated)
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
   return (
     <nav className="bg-opacity-5 sticky top-0 z-50 mx-auto flex h-16 w-full items-center justify-between border-b p-1 px-2 backdrop-blur-xl backdrop-filter sm:p-3 md:gap-2 md:px-4">
       <div className="flex items-center gap-5">
@@ -40,21 +40,21 @@ export function Navbar() {
         </div>
       </div>
     </nav>
-  )
+  );
 }
 
 export function NavMenu({ isSheet = false }) {
-  const site: SiteModel | null = useAppSelector(selectCurrentSite)
+  const site: SiteModel | null = useAppSelector(selectCurrentSite);
   const navigations =
     site === null
       ? Navigations
       : [
           {
-            title: "사이트 바로가기",
+            title: '사이트 바로가기',
             href: `https://${site.domainName}`,
-            external: true,
-          },
-        ]
+            external: true
+          }
+        ];
   return (
     <>
       {navigations.map((item) => {
@@ -65,20 +65,20 @@ export function NavMenu({ isSheet = false }) {
             activeClassName="font-bold text-primary"
             className="flex items-center gap-1 text-sm"
             href={item.href}
-            target={item.external ? "_blank" : undefined}
-            rel={item.external ? "noopener noreferrer" : undefined}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
           >
             {item.title} {item.external && <LuArrowUpRight className="h-3 w-3 align-super" strokeWidth={3} />}
           </Anchor>
-        )
+        );
         return isSheet ? (
           <SheetClose key={item.title + item.href} asChild>
             {Comp}
           </SheetClose>
         ) : (
           Comp
-        )
+        );
       })}
     </>
-  )
+  );
 }

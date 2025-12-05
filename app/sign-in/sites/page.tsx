@@ -1,57 +1,57 @@
-"use client"
+'use client';
 
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
-import { useAppDispatch, useAppSelector } from "@/store/hooks"
-import { selectAccessToken } from "@/store/slices/auth-slice"
-import { setSite } from "@/store/slices/site-slice"
-import { FaPlus, FaSpinner } from "react-icons/fa6"
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { selectAccessToken } from '@/store/slices/auth-slice';
+import { setSite } from '@/store/slices/site-slice';
+import { FaPlus, FaSpinner } from 'react-icons/fa6';
 
-import { SiteModel } from "@/types/models"
-import { getApiUrl } from "@/lib/api"
-import { FetchStatus, useFetch } from "@/lib/use-fetch"
+import { SiteModel } from '@/types/models';
+import { getApiUrl } from '@/lib/api';
+import { FetchStatus, useFetch } from '@/lib/use-fetch';
 
 export default function SitesPage() {
-  const router = useRouter()
-  const dispatch = useAppDispatch()
-  const accessToken = useAppSelector(selectAccessToken)
-  const { executeFetch, status, abort } = useFetch()
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const accessToken = useAppSelector(selectAccessToken);
+  const { executeFetch, status, abort } = useFetch();
 
-  const [sites, setSites] = useState<SiteModel[]>([])
+  const [sites, setSites] = useState<SiteModel[]>([]);
   useEffect(() => {
-    if (!accessToken) return
-    executeFetch(getApiUrl("/sites"), {
-      method: "GET",
+    if (!accessToken) return;
+    executeFetch(getApiUrl('/sites'), {
+      method: 'GET',
       headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`
+      }
     }).then(async (res: Response) => {
       if (res.ok) {
-        const data = await res.json()
-        const sites = data.sites as SiteModel[]
-        setSites(sites)
+        const data = await res.json();
+        const sites = data.sites as SiteModel[];
+        setSites(sites);
       } else {
-        setSites([])
+        setSites([]);
       }
-    })
-  }, [accessToken, executeFetch, abort])
+    });
+  }, [accessToken, executeFetch, abort]);
 
   const handleSiteSelect = (site: SiteModel) => {
-    dispatch(setSite(site))
-    router.push("/docs/dashboard")
-  }
+    dispatch(setSite(site));
+    router.push('/');
+  };
 
   const handleAddSite = () => {
-    router.push("/sign-in/sites/new")
-  }
+    router.push('/sign-in/sites/new');
+  };
 
   if (status === FetchStatus.PENDING) {
     return (
       <div className="bg-background flex min-h-screen items-center justify-center">
         <FaSpinner className="text-primary h-12 w-12 animate-spin" />
       </div>
-    )
+    );
   }
 
   return (
@@ -85,5 +85,5 @@ export default function SitesPage() {
         사이트 관리
       </button>
     </div>
-  )
+  );
 }

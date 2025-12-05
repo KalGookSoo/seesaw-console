@@ -1,39 +1,39 @@
-"use client"
+'use client';
 
-import * as React from "react"
-import { useRouter } from "next/navigation"
-import { useAppDispatch, useAppSelector } from "@/store/hooks"
-import { selectUserInfo, signOut } from "@/store/slices/auth-slice"
-import { clearSite } from "@/store/slices/site-slice"
-import { LuLogOut, LuUser } from "react-icons/lu"
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { selectUserInfo, signOut } from '@/store/slices/auth-slice';
+import { clearSite } from '@/store/slices/site-slice';
+import { LuLogOut, LuUser } from 'react-icons/lu';
 
-import { buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
 
 export function ProfileButton() {
-  const dispatch = useAppDispatch()
-  const userInfo = useAppSelector(selectUserInfo)
-  const router = useRouter()
+  const dispatch = useAppDispatch();
+  const userInfo = useAppSelector(selectUserInfo);
+  const router = useRouter();
 
   const handleSignOut = () => {
-    dispatch(signOut())
-    dispatch(clearSite())
-    router.push("/sign-in")
-  }
+    dispatch(signOut());
+    dispatch(clearSite());
+    router.push('/sign-in');
+  };
 
-  if (!userInfo) return null
+  if (!userInfo) return null;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={buttonVariants({ variant: "outline", size: "icon" })}
+        className={buttonVariants({ variant: 'outline', size: 'icon' })}
         aria-label="Open user profile menu"
         title="User profile"
       >
@@ -76,5 +76,5 @@ export function ProfileButton() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }

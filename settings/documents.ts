@@ -1,141 +1,141 @@
-import { Paths } from "@/lib/pageroutes"
+import { Paths } from '@/lib/pageroutes';
 
 export const Documents: Paths[] = [
   {
-    title: "대시보드",
-    href: "/cms/dashboard",
-    heading: "Content Management System",
+    title: '대시보드',
+    href: '/cms/dashboard',
+    heading: 'Content Management System'
   },
   {
-    title: "사이트 관리",
-    href: "/cms/site-management",
+    title: '사이트 관리',
+    href: '/cms/site-management',
     items: [
       {
-        title: "사이트 정보",
-        href: "/info",
-      },
-    ],
+        title: '사이트 정보',
+        href: '/info'
+      }
+    ]
   },
   {
-    title: "콘텐트 관리",
-    href: "/cms/content-management",
+    title: '콘텐트 관리',
+    href: '/cms/content-management',
     items: [
       {
-        title: "카테고리 관리",
-        href: "/category",
+        title: '카테고리 관리',
+        href: '/category'
       },
       {
-        title: "게시글 관리",
-        href: "/article",
-      },
-    ],
+        title: '게시글 관리',
+        href: '/article'
+      }
+    ]
   },
   {
-    title: "시스템 설정",
-    href: "/cms/system-configuration",
+    title: '시스템 설정',
+    href: '/cms/system-configuration',
     items: [
       {
-        title: "메뉴 관리",
-        href: "/menu",
-      },
-    ],
+        title: '메뉴 관리',
+        href: '/menu'
+      }
+    ]
   },
   {
-    spacer: true,
+    spacer: true
   },
   {
-    heading: "Introduction",
-    title: "Basic Setup",
-    href: "/docs/basic-setup",
+    heading: 'Introduction',
+    title: 'Basic Setup',
+    href: '/docs/basic-setup',
     items: [
       {
-        title: "Installation",
-        href: "/installation",
+        title: 'Installation',
+        href: '/installation'
       },
       {
-        title: "Setup",
-        href: "/setup",
+        title: 'Setup',
+        href: '/setup'
       },
       {
-        title: "Changelog",
-        href: "/changelog",
-      },
-    ],
+        title: 'Changelog',
+        href: '/changelog'
+      }
+    ]
   },
   {
-    spacer: true,
+    spacer: true
   },
   {
-    title: "Navigation",
-    href: "/docs/navigation",
-    heading: "Documents",
+    title: 'Navigation',
+    href: '/docs/navigation',
+    heading: 'Documents'
   },
   {
-    title: "Structure",
-    href: "/docs/structure",
+    title: 'Structure',
+    href: '/docs/structure',
     items: [
       {
-        title: "Deep",
-        href: "/deep",
+        title: 'Deep',
+        href: '/deep',
         items: [
           {
-            title: "Deeper",
-            href: "/deeper",
+            title: 'Deeper',
+            href: '/deeper',
             items: [
               {
-                title: "Even deeper",
-                href: "/even-deeper",
-              },
-            ],
-          },
-        ],
-      },
-    ],
+                title: 'Even deeper',
+                href: '/even-deeper'
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
-    spacer: true,
+    spacer: true
   },
   {
-    title: "Markdown",
-    href: "/docs/markdown",
-    heading: "Components",
+    title: 'Markdown',
+    href: '/docs/markdown',
+    heading: 'Components',
     items: [
       {
-        title: "Cards",
-        href: "/cards",
+        title: 'Cards',
+        href: '/cards'
       },
       {
-        title: "Diagrams",
-        href: "/diagrams",
+        title: 'Diagrams',
+        href: '/diagrams'
       },
       {
-        title: "Filetree",
-        href: "/filetree",
+        title: 'Filetree',
+        href: '/filetree'
       },
       {
-        title: "Lists",
-        href: "/lists",
+        title: 'Lists',
+        href: '/lists'
       },
       {
-        title: "Maths",
-        href: "/maths",
+        title: 'Maths',
+        href: '/maths'
       },
       {
-        title: "Notes",
-        href: "/notes",
+        title: 'Notes',
+        href: '/notes'
       },
       {
-        title: "Steps",
-        href: "/steps",
+        title: 'Steps',
+        href: '/steps'
       },
       {
-        title: "Table",
-        href: "/table",
+        title: 'Table',
+        href: '/table'
       },
       {
-        title: "Tabs",
-        href: "/tabs",
-      },
-    ],
-  },
-]
+        title: 'Tabs',
+        href: '/tabs'
+      }
+    ]
+  }
+];

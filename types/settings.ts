@@ -16,30 +16,30 @@ import {
   totopscroll,
   twitterhandle,
   url,
-  urlimage,
-} from "@/settings/main"
+  urlimage
+} from '@/settings/main';
 
-import { OpenGraph, TwitterCard } from "@/types/opengraph"
+import { OpenGraph, TwitterCard } from '@/types/opengraph';
 
 interface AppSettings {
-  name: string
-  link: string
-  branding: boolean
-  gtm: string
-  gtmconnected: boolean
-  rightbar: boolean
-  toc: boolean
-  feedback: boolean
-  totop: boolean
-  gitload: boolean
-  title: string
-  metadataBase: string
-  description: string
-  siteicon: string
-  keywords: string[]
-  openGraph: OpenGraph
-  twitter: TwitterCard
-  canonical: string
+  name: string;
+  link: string;
+  branding: boolean;
+  gtm: string;
+  gtmconnected: boolean;
+  rightbar: boolean;
+  toc: boolean;
+  feedback: boolean;
+  totop: boolean;
+  gitload: boolean;
+  title: string;
+  metadataBase: string;
+  description: string;
+  siteicon: string;
+  keywords: string[];
+  openGraph: OpenGraph;
+  twitter: TwitterCard;
+  canonical: string;
 }
 
 export const Settings: AppSettings = {
@@ -60,7 +60,7 @@ export const Settings: AppSettings = {
   siteicon,
   keywords,
   openGraph: {
-    type: "website",
+    type: 'website',
     title: sitename,
     description,
     siteName: sitename,
@@ -69,21 +69,21 @@ export const Settings: AppSettings = {
         url: urlimage,
         width: 1200,
         height: 630,
-        alt: imagealt,
-      },
-    ],
+        alt: imagealt
+      }
+    ]
   },
   twitter: {
-    card: "summary_large_image",
+    card: 'summary_large_image',
     title: sitename,
     description,
     site: twitterhandle,
     images: [
       {
         url: urlimage,
-        alt: imagealt,
-      },
-    ],
+        alt: imagealt
+      }
+    ]
   },
-  canonical: url,
-}
+  canonical: url
+};

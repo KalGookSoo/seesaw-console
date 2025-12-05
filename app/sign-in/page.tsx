@@ -1,46 +1,46 @@
-"use client"
+'use client';
 
-import { useRef } from "react"
-import { useRouter } from "next/navigation"
-import { useAppDispatch } from "@/store/hooks"
-import { signIn } from "@/store/slices/auth-slice"
+import { useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAppDispatch } from '@/store/hooks';
+import { signIn } from '@/store/slices/auth-slice';
 
-import { getApiUrl } from "@/lib/api"
-import { FetchStatus, useFetch } from "@/lib/use-fetch"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { getApiUrl } from '@/lib/api';
+import { FetchStatus, useFetch } from '@/lib/use-fetch';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 export default function SignInPage() {
-  const router = useRouter()
-  const dispatch = useAppDispatch()
-  const usernameRef = useRef<HTMLInputElement>(null)
-  const passwordRef = useRef<HTMLInputElement>(null)
-  const { status, executeFetch } = useFetch()
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const usernameRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const { status, executeFetch } = useFetch();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+    e.preventDefault();
 
-    const username = usernameRef.current?.value
-    const password = passwordRef.current?.value
+    const username = usernameRef.current?.value;
+    const password = passwordRef.current?.value;
 
-    if (!username || !password) return
+    if (!username || !password) return;
 
-    executeFetch(getApiUrl("/sign-in"), {
-      method: "POST",
+    executeFetch(getApiUrl('/sign-in'), {
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username, password })
     }).then(async (res: Response) => {
       if (res.ok) {
-        const data = await res.json()
-        dispatch(signIn(data))
-        router.push("/sign-in/sites")
+        const data = await res.json();
+        dispatch(signIn(data));
+        router.push('/sign-in/sites');
       }
-    })
-  }
+    });
+  };
 
-  const isLoading = status === FetchStatus.PENDING
+  const isLoading = status === FetchStatus.PENDING;
   return (
     <section className="flex min-h-[86.5vh] flex-col items-center justify-center px-2 py-8">
       <form onSubmit={handleSubmit} className="bg-card dark:border-input mx-auto w-full max-w-md space-y-6 rounded-lg border p-8 shadow-lg">
@@ -87,10 +87,10 @@ export default function SignInPage() {
           </div>
 
           <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? "로그인 중..." : "로그인"}
+            {isLoading ? '로그인 중...' : '로그인'}
           </Button>
         </div>
       </form>
     </section>
-  )
+  );
 }
