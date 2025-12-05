@@ -3,22 +3,22 @@ import { Paths } from "@/lib/pageroutes"
 export const Documents: Paths[] = [
   {
     title: "대시보드",
-    href: "/dashboard",
-    heading: "Console",
+    href: "/cms/dashboard",
+    heading: "Content Management System",
   },
   {
     title: "사이트 관리",
-    href: "/site-management",
+    href: "/cms/site-management",
     items: [
       {
         title: "사이트 정보",
-        href: "/info"
-      }
-    ]
+        href: "/info",
+      },
+    ],
   },
   {
     title: "콘텐트 관리",
-    href: "/content-management",
+    href: "/cms/content-management",
     items: [
       {
         title: "카테고리 관리",
@@ -32,7 +32,7 @@ export const Documents: Paths[] = [
   },
   {
     title: "시스템 설정",
-    href: "/system-configuration",
+    href: "/cms/system-configuration",
     items: [
       {
         title: "메뉴 관리",
@@ -46,7 +46,7 @@ export const Documents: Paths[] = [
   {
     heading: "Introduction",
     title: "Basic Setup",
-    href: "/basic-setup",
+    href: "/docs/basic-setup",
     items: [
       {
         title: "Installation",
@@ -67,12 +67,12 @@ export const Documents: Paths[] = [
   },
   {
     title: "Navigation",
-    href: "/navigation",
+    href: "/docs/navigation",
     heading: "Documents",
   },
   {
     title: "Structure",
-    href: "/structure",
+    href: "/docs/structure",
     items: [
       {
         title: "Deep",
@@ -97,7 +97,7 @@ export const Documents: Paths[] = [
   },
   {
     title: "Markdown",
-    href: "/markdown",
+    href: "/docs/markdown",
     heading: "Components",
     items: [
       {
