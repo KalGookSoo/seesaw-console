@@ -17,17 +17,16 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
+    const noop = () => {};
     if (isAuthenticated) {
-      if (!site) {
-        router.push('/sign-in/sites');
-        return;
-      }
-      router.push('/cms/dashboard');
-      return;
+      router.push(site ? '/cms/dashboard' : '/sign-in/sites');
+      return noop;
     }
-    dispatch(clearSite());
+    if (site) {
+      dispatch(clearSite());
+    }
     router.push('/sign-in');
-    return () => {};
+    return noop;
   }, [dispatch, isAuthenticated, router, site]);
 
   return children;

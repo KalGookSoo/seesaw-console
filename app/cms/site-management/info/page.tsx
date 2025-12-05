@@ -1,22 +1,13 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { selectCurrentSite } from '@/store/slices/site-slice';
 import { FaCircleInfo, FaGlobe, FaMapLocationDot, FaPhone, FaTag } from 'react-icons/fa6';
 
-export default function SiteInfoPage() {
-  const pathname = usePathname();
-  const paths = pathname.split('/').filter(Boolean);
-  const currentSite = useAppSelector(selectCurrentSite);
+import { SiteModel } from '@/types/models';
 
-  if (!currentSite) {
-    return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <p className="text-muted-foreground text-lg">선택된 사이트 정보가 없습니다.</p>
-      </div>
-    );
-  }
+export default function SiteInfoPage() {
+  const currentSite: SiteModel = useAppSelector(selectCurrentSite)!;
 
   return (
     <div className="animate-in fade-in space-y-8 p-8 duration-500">
@@ -155,7 +146,7 @@ export default function SiteInfoPage() {
           <section className="bg-muted/30 rounded-xl border p-6">
             <h3 className="text-foreground mb-2 font-semibold">정보 수정 안내</h3>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              사이트 정보 수정은 상단 '수정하기' 버튼을 통해 가능합니다. (준비 중)
+              사이트 정보 수정은 상단 &#39;수정하기&#39; 버튼을 통해 가능합니다. (준비 중)
               <br />
               중요한 설정 변경 시 사이트 운영에 영향을 줄 수 있으니 주의해주세요.
             </p>
