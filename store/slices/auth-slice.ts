@@ -203,12 +203,14 @@ export const selectTokenPayload = createSelector([selectAccessToken], (accessTok
  * 사용자 인증 여부를 확인합니다.
  */
 export const selectIsAuthenticated = createSelector([selectTokenPayload], (payload): boolean => {
-  if (!payload) return false;
+  if (!payload) {
+    return false;
+  }
 
-  if (isTokenExpired(payload.exp)) return false;
-  if (isTokenNotYetValid(payload.iat)) return false;
-
-  return true;
+  if (isTokenExpired(payload.exp)) {
+    return false;
+  }
+  return !isTokenNotYetValid(payload.iat);
 });
 
 /**

@@ -4,7 +4,6 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectUserInfo, signOut } from '@/store/slices/auth-slice';
-import { clearSite } from '@/store/slices/site-slice';
 import { LuLogOut, LuUser } from 'react-icons/lu';
 
 import { buttonVariants } from '@/components/ui/button';
@@ -24,7 +23,6 @@ export function ProfileButton() {
 
   const handleSignOut = () => {
     dispatch(signOut());
-    dispatch(clearSite());
     router.push('/sign-in');
   };
 
