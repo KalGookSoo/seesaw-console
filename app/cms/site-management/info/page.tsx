@@ -4,10 +4,8 @@ import { useAppSelector } from '@/store/hooks';
 import { selectCurrentSite } from '@/store/slices/site-slice';
 import { FaCircleInfo, FaGlobe, FaMapLocationDot, FaPhone, FaTag } from 'react-icons/fa6';
 
-import { SiteModel } from '@/types/models';
-
 export default function SiteInfoPage() {
-  const currentSite: SiteModel = useAppSelector(selectCurrentSite)!;
+  const currentSite = useAppSelector(selectCurrentSite)!;
 
   return (
     <div className="animate-in fade-in space-y-8 p-8 duration-500">

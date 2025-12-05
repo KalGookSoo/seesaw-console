@@ -1,9 +1,9 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAppDispatch } from '@/store/hooks';
-import { signIn } from '@/store/slices/auth-slice';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { selectIsAuthenticated, signIn } from '@/store/slices/auth-slice';
 
 import { getApiUrl } from '@/lib/api';
 import { FetchStatus, useFetch } from '@/lib/use-fetch';
@@ -13,9 +13,16 @@ import { Input } from '@/components/ui/input';
 export default function SignInPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const { status, executeFetch } = useFetch();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.replace('/');
+    }
+  }, [isAuthenticated, router]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -35,7 +42,8 @@ export default function SignInPage() {
       if (res.ok) {
         const data = await res.json();
         dispatch(signIn(data));
-        router.push('/sign-in/sites');
+        // 로그인 성공 후에도 대시보드로 이동
+        router.push('/cms/dashboard');
       }
     });
   };
