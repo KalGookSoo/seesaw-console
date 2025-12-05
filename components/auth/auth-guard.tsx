@@ -28,6 +28,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     router.push('/sign-in');
     return noop;
   }, [dispatch, isAuthenticated, router, site]);
-
-  return children;
+  if (isAuthenticated && site) {
+    return children;
+  }
+  return null;
 }
