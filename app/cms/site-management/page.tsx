@@ -1,11 +1,18 @@
+"use client"
+
+import { usePathname } from "next/navigation"
 import { FaCircleInfo, FaPenToSquare, FaSitemap } from "react-icons/fa6"
+import { ArticleBreadcrumb } from "@/components/article/breadcrumb"
 
 export default function SiteManagementPage() {
+  const pathname = usePathname()
+  const paths = pathname.split("/").filter(Boolean)
   return (
     <div className="animate-in fade-in space-y-8 p-8 duration-500">
+      <ArticleBreadcrumb paths={paths} />
       {/* Header Section */}
       <div className="space-y-4 border-b pb-8">
-        <h1 className="text-foreground text-4xl font-bold tracking-tight">사이트 관리</h1>
+        <h1 className="text-foreground text-5xl font-extrabold tracking-tight">사이트 관리</h1>
         <p className="text-muted-foreground text-lg">현재 선택된 사이트의 기본 정보를 확인하고 수정할 수 있는 관리 페이지입니다.</p>
       </div>
 

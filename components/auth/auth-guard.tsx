@@ -22,7 +22,13 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     ]
     const isPublicPath = publicPaths.some((path) => pathname.startsWith(path))
 
-    // 인증되지 않았고 보호된 경로에 접근하려는 경우
+    // 이미 인증된 상태에서 공개 경로에 접근하는 경우 → 대시보드로 이동
+    if (isAuthenticated && isPublicPath) {
+      router.replace("/cms/dashboard")
+      return
+    }
+
+    // 인증되지 않았고 보호된 경로에 접근하려는 경우 → 로그인 페이지로 이동
     if (!isAuthenticated && !isPublicPath) {
       router.replace("/sign-in")
     }

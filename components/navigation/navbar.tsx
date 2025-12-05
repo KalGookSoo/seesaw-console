@@ -52,6 +52,7 @@ export function NavMenu({ isSheet = false }) {
           {
             title: "사이트 바로가기",
             href: `https://${site.domainName}`,
+            external: true,
           },
         ]
   return (

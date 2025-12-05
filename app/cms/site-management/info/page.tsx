@@ -1,10 +1,13 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { useAppSelector } from "@/store/hooks"
 import { selectCurrentSite } from "@/store/slices/site-slice"
 import { FaCircleInfo, FaGlobe, FaMapLocationDot, FaPhone, FaTag } from "react-icons/fa6"
 
 export default function SiteInfoPage() {
+  const pathname = usePathname()
+  const paths = pathname.split("/").filter(Boolean)
   const currentSite = useAppSelector(selectCurrentSite)
 
   if (!currentSite) {
