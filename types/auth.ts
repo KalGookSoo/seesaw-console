@@ -12,7 +12,17 @@ interface SignInResponse {
 interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
+  expiresIn: number | null;
   isAuthenticated: boolean;
 }
 
-export type { SignInRequest, SignInResponse, AuthState };
+interface TokenPayload {
+  sub: string;
+  username: string;
+  authorities: string[];
+  iat?: number;
+  exp?: number;
+  [key: string]: unknown;
+}
+
+export type { SignInRequest, SignInResponse, AuthState, TokenPayload };

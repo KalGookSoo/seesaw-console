@@ -1,11 +1,23 @@
-'use client';
-
-import { useAppSelector } from '@/store/hooks';
-import { selectCurrentSite } from '@/store/slices/site-slice';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { FaCircleInfo, FaGlobe, FaMapLocationDot, FaPhone, FaTag } from 'react-icons/fa6';
 
-export default function SiteInfoPage() {
-  const currentSite = useAppSelector(selectCurrentSite)!;
+import type { SiteModel } from '@/types/models';
+
+export default async function SiteInfoPage() {
+  // 서버 컴포넌트: 쿠키에서 현재 사이트 정보를 복원
+  const cookieStore = await cookies();
+  const raw = cookieStore.get('current_site')?.value;
+  if (!raw) {
+    // 미들웨어가 대부분의 케이스를 처리하지만, 방어적으로 리다이렉트
+    redirect('/sign-in/sites');
+  }
+  let currentSite: SiteModel;
+  try {
+    currentSite = JSON.parse(decodeURIComponent(raw!)) as SiteModel;
+  } catch {
+    redirect('/sign-in/sites');
+  }
 
   return (
     <div className="animate-in fade-in space-y-8 p-8 duration-500">

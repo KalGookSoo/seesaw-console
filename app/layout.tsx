@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
+import { getAuthSession } from '@/actions/auth';
+import { getSavedSite } from '@/actions/site';
 import { Providers } from '@/providers';
 import { GoogleTagManager } from '@next/third-parties/google';
 
@@ -9,6 +11,9 @@ import { Navbar } from '@/components/navigation/navbar';
 import { ServiceWorkerRegistration } from '@/components/pwa/service-worker-registration';
 
 import '@/styles/globals.css';
+
+import type { TokenPayload } from '@/types/auth';
+import { decodeJwtPayload } from '@/lib/auth';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -62,17 +67,29 @@ export const viewport: Viewport = {
   themeColor: '#000000'
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialAuth = await getAuthSession();
+  const { currentSite: initialSite } = await getSavedSite();
+
+  let userInfo: TokenPayload | null = null;
+  if (initialAuth.accessToken) {
+    try {
+      userInfo = decodeJwtPayload(initialAuth.accessToken);
+    } catch (e) {
+      console.error('Failed to decode initial token', e);
+    }
+  }
+
   return (
     <html lang="ko" suppressHydrationWarning>
       {Settings.gtmconnected && <GoogleTagManager gtmId={Settings.gtm} />}
       <body className={`${inter.variable} font-regular`}>
         <Providers>
-          <Navbar />
+          <Navbar isAuthenticated={initialAuth.isAuthenticated} userInfo={userInfo} site={initialSite} />
           <main className="h-auto px-5 sm:px-8">{children}</main>
           <Footer />
           <ServiceWorkerRegistration />

@@ -1,14 +1,11 @@
-'use client';
-
 import Image from 'next/image';
-import { useAppSelector } from '@/store/hooks';
-import { selectCurrentSite } from '@/store/slices/site-slice';
+import { getSavedSite } from '@/actions/site';
 import { Link } from 'lib/transition';
 
 import { Settings } from '@/types/settings';
 
-export function Logo() {
-  const currentSite = useAppSelector(selectCurrentSite);
+export async function Logo() {
+  const { currentSite } = await getSavedSite();
   const displayName = currentSite?.name || Settings.title;
 
   return (

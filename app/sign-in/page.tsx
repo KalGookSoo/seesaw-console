@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectIsAuthenticated, signIn } from '@/store/slices/auth-slice';
+import { useRef } from 'react';
+import { login } from '@/actions/auth';
 
 import { getApiUrl } from '@/lib/api';
 import { FetchStatus, useFetch } from '@/lib/use-fetch';
@@ -11,18 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 export default function SignInPage() {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const { status, executeFetch } = useFetch();
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      router.replace('/');
-    }
-  }, [isAuthenticated, router]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -41,9 +30,10 @@ export default function SignInPage() {
     }).then(async (res: Response) => {
       if (res.ok) {
         const data = await res.json();
-        dispatch(signIn(data));
-        // 로그인 성공 후에도 대시보드로 이동
-        router.push('/cms/dashboard');
+        // Server Action을 호출하여 httpOnly 쿠키 설정
+        await login(data);
+        // Force full reload to update server components (Navbar props)
+        window.location.href = '/cms/dashboard';
       }
     });
   };
@@ -51,6 +41,7 @@ export default function SignInPage() {
   const isLoading = status === FetchStatus.PENDING;
   return (
     <section className="flex min-h-[86.5vh] flex-col items-center justify-center px-2 py-8">
+      {' '}
       <form onSubmit={handleSubmit} className="bg-card dark:border-input mx-auto w-full max-w-md space-y-6 rounded-lg border p-8 shadow-lg">
         <div className="space-y-2 text-center">
           <h1 className="text-3xl font-bold">로그인</h1>

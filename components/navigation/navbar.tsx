@@ -1,11 +1,7 @@
-'use client';
-
 import { Navigations } from '@/settings/navigation';
-import { useAppSelector } from '@/store/hooks';
-import { selectIsAuthenticated } from '@/store/slices/auth-slice';
-import { selectCurrentSite } from '@/store/slices/site-slice';
 import { LuArrowUpRight } from 'react-icons/lu';
 
+import { TokenPayload } from '@/types/auth';
 import { SiteModel } from '@/types/models';
 import { SheetClose } from '@/components/ui/sheet';
 import Anchor from '@/components/anchor';
@@ -16,26 +12,31 @@ import { SignInButton } from '@/components/navigation/sign-in-button';
 import { SheetLeft } from '@/components/sidebar';
 import { ModeToggle } from '@/components/theme-toggle';
 
-export function Navbar() {
-  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+interface NavbarProps {
+  isAuthenticated: boolean;
+  userInfo: TokenPayload | null;
+  site: SiteModel | null;
+}
+
+export function Navbar({ isAuthenticated, userInfo, site }: NavbarProps) {
   return (
     <nav className="bg-opacity-5 sticky top-0 z-50 mx-auto flex h-16 w-full items-center justify-between border-b p-1 px-2 backdrop-blur-xl backdrop-filter sm:p-3 md:gap-2 md:px-4">
       <div className="flex items-center gap-5">
-        <SheetLeft />
+        <SheetLeft site={site} />
         <div className="flex items-center gap-6">
           <div className="hidden md:flex">
             <Logo />
           </div>
           <div className="text-muted-foreground hidden items-center gap-5 text-sm font-medium md:flex">
-            <NavMenu />
+            <NavMenu site={site} />
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-2">
-        <Search />
+        <Search isAuthenticated={isAuthenticated} />
         <div className="flex gap-2 sm:ml-0">
-          {isAuthenticated ? <ProfileButton /> : <SignInButton />}
+          {isAuthenticated ? <ProfileButton userInfo={userInfo} /> : <SignInButton />}
           <ModeToggle />
         </div>
       </div>
@@ -43,8 +44,12 @@ export function Navbar() {
   );
 }
 
-export function NavMenu({ isSheet = false }) {
-  const site: SiteModel | null = useAppSelector(selectCurrentSite);
+interface NavMenuProps {
+  isSheet?: boolean;
+  site: SiteModel | null;
+}
+
+export function NavMenu({ isSheet = false, site }: NavMenuProps) {
   const navigations =
     site === null
       ? Navigations

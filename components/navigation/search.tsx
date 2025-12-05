@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Documents } from '@/settings/documents';
-import { useAppSelector } from '@/store/hooks';
-import { selectIsAuthenticated } from '@/store/slices/auth-slice';
 import { LuFileText, LuSearch } from 'react-icons/lu';
 
 import { advanceSearch, cn, debounce, highlight, search } from '@/lib/utils';
@@ -20,8 +18,11 @@ interface Document {
   noLink?: boolean;
 }
 
-export default function Search() {
-  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+interface SearchProps {
+  isAuthenticated: boolean;
+}
+
+export default function Search({ isAuthenticated }: SearchProps) {
   const [searchedInput, setSearchedInput] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [filteredResults, setFilteredResults] = useState<search[]>([]);

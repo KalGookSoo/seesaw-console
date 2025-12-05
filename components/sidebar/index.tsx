@@ -1,5 +1,6 @@
 import { LuAlignLeft } from 'react-icons/lu';
 
+import { SiteModel } from '@/types/models';
 import { Button } from '@/components/ui/button';
 import { DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -19,7 +20,7 @@ export function Sidebar() {
   );
 }
 
-export function SheetLeft() {
+export function SheetLeft({ site }: { site: SiteModel | null }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -36,7 +37,7 @@ export function SheetLeft() {
         </SheetHeader>
         <ScrollArea className="flex h-full flex-col overflow-y-auto">
           <div className="mx-0 mt-3 flex flex-col gap-2.5 px-5">
-            <NavMenu isSheet />
+            <NavMenu isSheet site={site} />
             <Separator className="my-2" />
             <PageMenu isSheet />
           </div>

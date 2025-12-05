@@ -1,11 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectUserInfo, signOut } from '@/store/slices/auth-slice';
+import { logout } from '@/actions/auth';
 import { LuLogOut, LuUser } from 'react-icons/lu';
 
+import { TokenPayload } from '@/types/auth';
 import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -15,15 +14,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import { removeSite } from '@/actions/site';
 
-export function ProfileButton() {
-  const dispatch = useAppDispatch();
-  const userInfo = useAppSelector(selectUserInfo);
-  const router = useRouter();
-
-  const handleSignOut = () => {
-    dispatch(signOut());
-    router.push('/sign-in');
+export function ProfileButton({ userInfo }: { userInfo: TokenPayload | null }) {
+  const handleSignOut = async () => {
+    await logout();
+    await removeSite();
+    window.location.href = '/sign-in';
   };
 
   if (!userInfo) return null;
