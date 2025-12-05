@@ -38,7 +38,12 @@ export function middleware(req: NextRequest) {
       url.pathname = '/sign-in/sites';
       return NextResponse.redirect(url);
     }
-    // 미로그인 상태면 로그인 페이지 보여줌
+    // 미로그인 상태면 로그인 페이지 보여줌 + 남아있는 사이트 쿠키는 정리
+    if (siteExists) {
+      const res = NextResponse.next();
+      res.cookies.delete(COOKIE.CURRENT_SITE);
+      return res;
+    }
     return NextResponse.next();
   }
 
@@ -48,7 +53,11 @@ export function middleware(req: NextRequest) {
       // 로그인 안되어 있으면 로그인 페이지로
       const url = req.nextUrl.clone();
       url.pathname = '/sign-in';
-      return NextResponse.redirect(url);
+      const res = NextResponse.redirect(url);
+      if (siteExists) {
+        res.cookies.delete(COOKIE.CURRENT_SITE);
+      }
+      return res;
     }
     // 로그인 되어 있으면 사이트 선택 페이지 보여줌
     return NextResponse.next();
@@ -59,7 +68,11 @@ export function middleware(req: NextRequest) {
     // 로그인 안되어 있으면 로그인 페이지로
     const url = req.nextUrl.clone();
     url.pathname = '/sign-in';
-    return NextResponse.redirect(url);
+    const res = NextResponse.redirect(url);
+    if (siteExists) {
+      res.cookies.delete(COOKIE.CURRENT_SITE);
+    }
+    return res;
   }
 
   // 로그인 되어 있는데 사이트 선택이 안되어 있으면

@@ -3,6 +3,8 @@
 import { cookies } from 'next/headers';
 
 import type { AuthState, SignInResponse } from '@/types/auth';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
 const COOKIE_KEYS = {
   ACCESS_TOKEN: 'access_token',
@@ -41,6 +43,8 @@ export async function login(data: SignInResponse) {
       path: '/'
     });
   }
+  revalidatePath('/', 'layout');
+  redirect('/cms/dashboard');
 }
 
 export async function logout() {
@@ -48,6 +52,8 @@ export async function logout() {
   cookieStore.delete(COOKIE_KEYS.ACCESS_TOKEN);
   cookieStore.delete(COOKIE_KEYS.REFRESH_TOKEN);
   cookieStore.delete(COOKIE_KEYS.EXPIRES_IN);
+  revalidatePath('/', 'layout');
+  redirect('/sign-in');
 }
 
 export async function getAuthSession(): Promise<AuthState> {

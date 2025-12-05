@@ -35,8 +35,6 @@ export default function SitesClientPage({ accessToken }: { accessToken: string |
 
   const handleSiteSelect = async (site: SiteModel) => {
     await saveSite(site);
-    // Force full reload to update server components (Navbar props)
-    window.location.href = '/';
   };
 
   const handleAddSite = () => {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Documents } from '@/settings/documents';
 import { LuFileText, LuSearch } from 'react-icons/lu';
 
@@ -23,6 +24,7 @@ interface SearchProps {
 }
 
 export default function Search({ isAuthenticated }: SearchProps) {
+  const router = useRouter();
   const [searchedInput, setSearchedInput] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [filteredResults, setFilteredResults] = useState<search[]>([]);
@@ -44,7 +46,7 @@ export default function Search({ isAuthenticated }: SearchProps) {
       if (isOpen && event.key === 'Enter' && filteredResults.length > 2) {
         const selected = filteredResults[0];
         if ('href' in selected) {
-          window.location.href = selected.href;
+          router.push(selected.href!);
           setIsOpen(false);
         }
       }
@@ -55,7 +57,7 @@ export default function Search({ isAuthenticated }: SearchProps) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, filteredResults]);
+  }, [isOpen, filteredResults, router]);
 
   useEffect(() => {
     if (searchedInput.length >= 3) {

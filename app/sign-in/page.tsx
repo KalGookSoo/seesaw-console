@@ -30,10 +30,7 @@ export default function SignInPage() {
     }).then(async (res: Response) => {
       if (res.ok) {
         const data = await res.json();
-        // Server Action을 호출하여 httpOnly 쿠키 설정
         await login(data);
-        // Force full reload to update server components (Navbar props)
-        window.location.href = '/cms/dashboard';
       }
     });
   };

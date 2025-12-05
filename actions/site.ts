@@ -1,6 +1,8 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 import type { SiteModel } from '@/types/models';
 
@@ -21,6 +23,9 @@ export async function saveSite(site: SiteModel) {
     path: '/'
     // No specific maxAge was set in original code (session cookie), keeping it as session cookie or default
   });
+
+  revalidatePath('/', 'layout');
+  redirect('/');
 }
 
 export async function removeSite() {

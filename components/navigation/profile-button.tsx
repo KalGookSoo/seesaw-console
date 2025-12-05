@@ -14,13 +14,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { removeSite } from '@/actions/site';
 
 export function ProfileButton({ userInfo }: { userInfo: TokenPayload | null }) {
   const handleSignOut = async () => {
     await logout();
-    await removeSite();
-    window.location.href = '/sign-in';
   };
 
   if (!userInfo) return null;
