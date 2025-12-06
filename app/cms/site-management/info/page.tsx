@@ -2,7 +2,8 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { FaCircleInfo, FaGlobe, FaMapLocationDot, FaPhone, FaTag } from 'react-icons/fa6';
 
-import type { SiteModel } from '@/types/models';
+import type { CodeModel, SiteModel } from '@/types/models';
+import { getApiUrl } from '@/lib/api';
 
 export default async function SiteInfoPage() {
   // 서버 컴포넌트: 쿠키에서 현재 사이트 정보를 복원
@@ -19,6 +20,11 @@ export default async function SiteInfoPage() {
     redirect('/sign-in/sites');
   }
 
+  const res: Response = await fetch(getApiUrl('/codes?name=SITE_DISTRIBUTION'), {
+    next: { revalidate: 3600 }
+  });
+  const { codes } = (await res.json()) as { codes: CodeModel[] };
+  const distribution = codes.find((code: CodeModel) => code.id === currentSite.distributionCode)?.description;
   return (
     <div className="animate-in fade-in space-y-8 p-8 duration-500">
       {/* Header */}
@@ -122,9 +128,7 @@ export default async function SiteInfoPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
                 <span className="text-sm font-medium">분류 코드</span>
-                <span className="bg-secondary text-secondary-foreground rounded px-2 py-1 font-mono text-xs">
-                  {currentSite.distributionCode || 'NONE'}
-                </span>
+                <span className="bg-secondary text-secondary-foreground rounded px-2 py-1 font-mono text-xs">{distribution}</span>
               </div>
               <div className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
                 <span className="text-sm font-medium">검색엔진 노출</span>
