@@ -21,7 +21,7 @@ export async function saveSite(site: SiteModel) {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/'
-    // No specific maxAge was set in original code (session cookie), keeping it as session cookie or default
+    // TODO No specific maxAge was set in original code (session cookie), keeping it as session cookie or default
   });
 
   revalidatePath('/', 'layout');

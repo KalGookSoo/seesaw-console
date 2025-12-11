@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { logout } from '@/actions/auth';
 import { saveSite } from '@/actions/site';
 import { FaPlus, FaSpinner } from 'react-icons/fa6';
 
@@ -23,12 +24,14 @@ export default function SitesClientPage({ accessToken }: { accessToken: string |
         Authorization: `Bearer ${accessToken}`
       }
     }).then(async (res: Response) => {
+      if (res.status === 401) {
+        await logout();
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         const sites = data.sites as SiteModel[];
         setSites(sites);
-      } else {
-        setSites([]);
       }
     });
   }, [accessToken, executeFetch, abort]);
