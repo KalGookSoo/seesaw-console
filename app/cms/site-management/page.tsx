@@ -9,7 +9,7 @@ export default function SiteManagementPage() {
   const pathname = usePathname();
   const paths = pathname.split('/').filter(Boolean);
   return (
-    <div className="animate-in fade-in space-y-8 p-8 duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500">
       <ArticleBreadcrumb paths={paths} />
       {/* Header Section */}
       <div className="space-y-4 border-b pb-8">

@@ -26,7 +26,7 @@ export default async function SiteInfoPage() {
   const { codes } = (await res.json()) as { codes: CodeModel[] };
   const distribution = codes.find((code: CodeModel) => code.id === currentSite.distributionCode)?.description;
   return (
-    <div className="animate-in fade-in space-y-8 p-8 duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
       <div className="space-y-2 border-b pb-6">
         <h1 className="text-foreground text-3xl font-bold tracking-tight">사이트 정보</h1>
@@ -110,10 +110,10 @@ export default async function SiteInfoPage() {
                 <div className="bg-muted/50 text-foreground flex flex-wrap gap-2 rounded-md border p-3">
                   {currentSite.tags
                     ? currentSite.tags.split(',').map((tag, index) => (
-                        <span key={index} className="bg-background text-muted-foreground rounded-full border px-2 py-1 text-xs">
-                          #{tag.trim()}
-                        </span>
-                      ))
+                      <span key={index} className="bg-background text-muted-foreground rounded-full border px-2 py-1 text-xs">
+                        #{tag.trim()}
+                      </span>
+                    ))
                     : '-'}
                 </div>
               </div>
@@ -133,11 +133,10 @@ export default async function SiteInfoPage() {
               <div className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
                 <span className="text-sm font-medium">검색엔진 노출</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    currentSite.searchEngineExposed
+                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${currentSite.searchEngineExposed
                       ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                       : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                  }`}
+                    }`}
                 >
                   {currentSite.searchEngineExposed ? '허용' : '차단'}
                 </span>
@@ -145,11 +144,10 @@ export default async function SiteInfoPage() {
               <div className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
                 <span className="text-sm font-medium">이미지 노출</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    currentSite.imageExposed
+                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${currentSite.imageExposed
                       ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                       : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                  }`}
+                    }`}
                 >
                   {currentSite.imageExposed ? '허용' : '차단'}
                 </span>

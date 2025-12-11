@@ -8,7 +8,9 @@ export default function Documents({
   return (
     <div className="flex items-start gap-10 pt-10">
       <Sidebar />
-      <div className="flex-1 md:flex-[6]">{children}</div>
+      <div className="flex-1 md:flex-[6]">
+        <section className="min-w-0 flex-[3]">{children}</section>
+      </div>
     </div>
   );
 }
