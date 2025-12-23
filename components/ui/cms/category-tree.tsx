@@ -32,7 +32,7 @@ interface CategoryTreeProps {
 export function CategoryTree({ accessToken, siteId, categories, className }: CategoryTreeProps) {
   const router = useRouter();
 
-  const sortCategories = (items: CategoryModel[]): CategoryModel[] => {
+  const sortCategories = React.useCallback((items: CategoryModel[]): CategoryModel[] => {
     return [...items]
       .sort((a, b) => {
         // 1. sequence 정렬 (오름차순)
@@ -49,9 +49,9 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
         ...item,
         children: item.children ? sortCategories(item.children) : undefined
       }));
-  };
+  }, []);
 
-  const sortedCategories = React.useMemo(() => sortCategories(categories), [categories]);
+  const sortedCategories = React.useMemo(() => sortCategories(categories), [categories, sortCategories]);
 
   const findCategoryById = (items: CategoryModel[], id: string): CategoryModel | null => {
     for (const item of items) {
@@ -126,7 +126,7 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
         const error = await res.text();
         alert(`수정 실패: ${error}`);
       }
-    } catch (err) {
+    } catch (_err) {
       alert('네트워크 오류가 발생했습니다.');
     }
   };
@@ -160,7 +160,7 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
         const error = await res.text();
         alert(` 생성 실패: ${error}`);
       }
-    } catch (err) {
+    } catch {
       alert('네트워크 오류가 발생했습니다.');
     }
   };
