@@ -90,6 +90,6 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     // 앱의 모든 페이지를 대상으로 하되, 정적/이미지/아이콘 등은 제외
-    '/((?!_next/static|_next/image|favicon.ico|manifest.json|icons/|images/|api/).*)'
+    '/((?!_next/static|_next/image|favicon.ico|manifest.json|icons/|images/|api/|sw.js).*)'
   ]
 };
