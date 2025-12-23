@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
 
 import { Settings } from '@/types/settings';
@@ -5,7 +6,14 @@ import { getDocument } from '@/lib/markdown';
 import { PageRoutes } from '@/lib/pageroutes';
 import { Separator } from '@/components/ui/separator';
 import { Typography } from '@/components/ui/typography';
-import { ArticleBreadcrumb } from '@/components/article/breadcrumb';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator
+} from '@/components/ui/breadcrumb';
 import { Pagination } from '@/components/article/pagination';
 import { TableOfContents } from '@/components/toc';
 
@@ -24,8 +32,32 @@ export default async function Pages({ params }: PageProps) {
 
   return (
     <div className="flex items-start gap-10">
-      <section className="flex-[3]">
-        <ArticleBreadcrumb paths={slug} />
+      <section className="flex-3">
+        <div className="pb-5">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/">Home</BreadcrumbLink>
+              </BreadcrumbItem>
+              {slug.map((segment, index) => {
+                const href = `/docs/${slug.slice(0, index + 1).join('/')}`;
+                const isLast = index === slug.length - 1;
+                return (
+                  <Fragment key={segment}>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      {isLast ? (
+                        <BreadcrumbPage>{segment}</BreadcrumbPage>
+                      ) : (
+                        <BreadcrumbLink href={href}>{segment}</BreadcrumbLink>
+                      )}
+                    </BreadcrumbItem>
+                  </Fragment>
+                );
+              })}
+            </BreadcrumbList>
+          </Breadcrumb>
+        </div>
         <div className="space-y-4">
           <h1 className="text-3xl font-semibold">{frontmatter.title}</h1>
           <p className="text-sm">{frontmatter.description}</p>
