@@ -22,7 +22,13 @@ export const Documents: Paths[] = [
     items: [
       {
         title: '카테고리 관리',
-        href: '/category'
+        href: '/category',
+        items: [
+          {
+            title: '카테고리 정보',
+            href: '/info'
+          }
+        ]
       },
       {
         title: '게시글 관리',
@@ -135,6 +141,50 @@ export const Documents: Paths[] = [
       {
         title: 'Tabs',
         href: '/tabs'
+      }
+    ]
+  },
+  {
+    spacer: true
+  },
+  {
+    title: 'CMS Manual',
+    heading: 'Features',
+    href: '/docs/cms',
+    items: [
+      {
+        title: 'Site Management',
+        href: '/site-management',
+        items: [
+          {
+            title: 'Info',
+            href: '/info'
+          }
+        ]
+      },
+      {
+        title: 'Content Management',
+        href: '/content-management',
+        items: [
+          {
+            title: 'Category',
+            href: '/category'
+          },
+          {
+            title: 'Article',
+            href: '/article'
+          }
+        ]
+      },
+      {
+        title: 'System Configuration',
+        href: '/system-configuration',
+        items: [
+          {
+            title: 'Menu',
+            href: '/menu'
+          }
+        ]
       }
     ]
   }
