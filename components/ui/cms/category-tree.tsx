@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { LuChevronDown, LuChevronRight, LuFile, LuFolder, LuFolderOpen, LuGripVertical, LuInfo } from 'react-icons/lu';
+import { LuChevronDown, LuChevronRight, LuFile, LuFolder, LuFolderOpen, LuGripVertical, LuInfo, LuPlus } from 'react-icons/lu';
 
-import type { CategoryModel } from '@/types/models';
+import { CategoryType, type CategoryModel } from '@/types/models';
 import { getApiUrl } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -12,18 +12,24 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface CategoryTreeProps {
   accessToken: string;
+  siteId: string;
   categories: CategoryModel[];
   className?: string;
 }
 
-export function CategoryTree({ accessToken, categories, className }: CategoryTreeProps) {
+export function CategoryTree({ accessToken, siteId, categories, className }: CategoryTreeProps) {
   const router = useRouter();
 
   const sortCategories = (items: CategoryModel[]): CategoryModel[] => {
@@ -91,15 +97,77 @@ export function CategoryTree({ accessToken, categories, className }: CategoryTre
     }
   };
 
-  if (!categories || categories.length === 0) {
-    return <div className="text-muted-foreground text-sm">카테고리가 없습니다.</div>;
-  }
+  const handleUpdate = async (id: string, data: Partial<CategoryModel>) => {
+    try {
+      const res = await fetch(getApiUrl(`/categories/${id}`), {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const error = await res.text();
+        alert(`수정 실패: ${error}`);
+      }
+    } catch (err) {
+      alert('네트워크 오류가 발생했습니다.');
+    }
+  };
+
+  const handleCreate = async (data: Partial<CategoryModel>) => {
+    try {
+      const res = await fetch(getApiUrl('/categories'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({ ...data, siteId })
+      });
+
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const error = await res.text();
+        alert(` 생성 실패: ${error}`);
+      }
+    } catch (err) {
+      alert('네트워크 오류가 발생했습니다.');
+    }
+  };
 
   return (
-    <div className={cn('space-y-1', className)}>
-      {sortedCategories.map((category) => (
-        <CategoryItem key={category.id} category={category} onMove={handleMove} allCategories={sortedCategories} />
-      ))}
+    <div className={cn('space-y-4', className)}>
+      <div className="flex justify-end">
+        <CategoryFormDialog title="루트 카테고리 추가" description="새로운 루트 카테고리를 생성합니다." onSubmit={handleCreate}>
+          <Button size="sm">
+            <LuPlus className="mr-2 h-4 w-4" />
+            루트 카테고리 추가
+          </Button>
+        </CategoryFormDialog>
+      </div>
+
+      <div className="space-y-1">
+        {sortedCategories.length === 0 ? (
+          <div className="text-muted-foreground text-sm">카테고리가 없습니다.</div>
+        ) : (
+          sortedCategories.map((category) => (
+            <CategoryItem
+              key={category.id}
+              category={category}
+              onMove={handleMove}
+              onUpdate={handleUpdate}
+              onCreate={handleCreate}
+              allCategories={sortedCategories}
+            />
+          ))
+        )}
+      </div>
     </div>
   );
 }
@@ -108,10 +176,12 @@ interface CategoryItemProps {
   category: CategoryModel;
   level?: number;
   onMove: (draggedId: string, parentId: string | null, sequence: number) => void;
+  onUpdate: (id: string, data: Partial<CategoryModel>) => Promise<void>;
+  onCreate: (data: Partial<CategoryModel>) => Promise<void>;
   allCategories: CategoryModel[];
 }
 
-function CategoryItem({ category, level = 0, onMove, allCategories }: CategoryItemProps) {
+function CategoryItem({ category, level = 0, onMove, onUpdate, onCreate, allCategories }: CategoryItemProps) {
   const [isOpen, setIsOpen] = React.useState(true);
   const [dropPosition, setDropPosition] = React.useState<'before' | 'inside' | 'after' | null>(null);
   const hasChildren = category.children && category.children.length > 0;
@@ -219,12 +289,12 @@ function CategoryItem({ category, level = 0, onMove, allCategories }: CategoryIt
 
         {hasChildren ? (
           isOpen ? (
-            <LuChevronDown className="mr-1 h-4 w-4 shrink-0" />
+            <LuChevronDown className="mr-2 h-4 w-4 shrink-0" />
           ) : (
-            <LuChevronRight className="mr-1 h-4 w-4 shrink-0" />
+            <LuChevronRight className="mr-2 h-4 w-4 shrink-0" />
           )
         ) : (
-          <div className="mr-1 h-4 w-4 shrink-0" />
+          <div className="mr-2 h-4 w-4 shrink-0" />
         )}
 
         {hasChildren ? (
@@ -243,58 +313,192 @@ function CategoryItem({ category, level = 0, onMove, allCategories }: CategoryIt
         </div>
 
         <div className="ml-2 flex items-center opacity-0 transition-opacity group-hover:opacity-100">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                onClick={(e) => {
-                  e.stopPropagation();
-                }}
-              >
-                <LuInfo className="h-4 w-4" />
-              </Button>
-            </DialogTrigger>
-            <DialogContent onClick={(e) => e.stopPropagation()}>
-              <DialogHeader>
-                <DialogTitle>카테고리 상세 정보</DialogTitle>
-                <DialogDescription>카테고리의 상세 내용을 확인합니다.</DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <span className="text-sm font-semibold">이름</span>
-                  <span className="col-span-3 text-sm">{category.name}</span>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <span className="text-sm font-semibold">설명</span>
-                  <span className="col-span-3 text-sm">{category.description || '-'}</span>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <span className="text-sm font-semibold">타입</span>
-                  <span className="col-span-3 text-sm">{category.type}</span>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <span className="text-sm font-semibold">노출 여부</span>
-                  <span className="col-span-3 text-sm">{category.exposed ? '노출' : '미노출'}</span>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <span className="text-sm font-semibold">순서</span>
-                  <span className="col-span-3 text-sm">{category.sequence}</span>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <CategoryFormDialog
+            title="카테고리 수정"
+            description="카테고리의 정보를 수정합니다."
+            category={category}
+            onSubmit={(data) => onUpdate(category.id!, data)}
+          >
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            >
+              <LuInfo className="h-4 w-4" />
+            </Button>
+          </CategoryFormDialog>
+
+          <CategoryFormDialog
+            title="하위 카테고리 추가"
+            description={`[${category.name}] 하위에 새로운 카테고리를 추가합니다.`}
+            onSubmit={(data) => onCreate({ ...data, parentId: category.id })}
+          >
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            >
+              <LuPlus className="h-4 w-4" />
+            </Button>
+          </CategoryFormDialog>
         </div>
       </div>
 
       {hasChildren && isOpen && (
         <div className="mt-1">
           {category.children!.map((child) => (
-            <CategoryItem key={child.id} category={child} level={level + 1} onMove={onMove} allCategories={allCategories} />
+            <CategoryItem key={child.id} category={child} level={level + 1} onMove={onMove} onUpdate={onUpdate} onCreate={onCreate} allCategories={allCategories} />
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+interface CategoryFormDialogProps {
+  category?: CategoryModel;
+  title: string;
+  description: string;
+  onSubmit: (data: Partial<CategoryModel>) => Promise<void>;
+  children: React.ReactNode;
+}
+
+function CategoryFormDialog({ category, title, description, onSubmit, children }: CategoryFormDialogProps) {
+  const [open, setOpen] = React.useState(false);
+  const [formData, setFormData] = React.useState<Partial<CategoryModel>>({
+    name: '',
+    description: '',
+    type: CategoryType.NONE,
+    exposed: true,
+    siteExposed: false,
+    siteExposedOrder: 0,
+    sequence: 0,
+    ...category
+  });
+
+  React.useEffect(() => {
+    if (open) {
+      setFormData({
+        name: '',
+        description: '',
+        type: CategoryType.NONE,
+        exposed: true,
+        siteExposed: false,
+        siteExposedOrder: 0,
+        sequence: 0,
+        ...category
+      });
+    }
+  }, [open, category]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await onSubmit(formData);
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent onClick={(e) => e.stopPropagation()}>
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="name" className="text-right">
+                이름
+              </Label>
+              <Input
+                id="name"
+                className="col-span-3"
+                value={formData.name || ''}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                required
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="description" className="text-right">
+                설명
+              </Label>
+              <Input
+                id="description"
+                className="col-span-3"
+                value={formData.description || ''}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="type" className="text-right">
+                타입
+              </Label>
+              <Select
+                id="type"
+                className="col-span-3"
+                value={formData.type}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value as CategoryType })}
+              >
+                {Object.values(CategoryType).map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label className="text-right">노출 여부</Label>
+              <div className="col-span-3 flex items-center space-x-4">
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="exposed"
+                    checked={formData.exposed}
+                    onChange={(e) => setFormData({ ...formData, exposed: (e.target as HTMLInputElement).checked })}
+                  />
+                  <Label htmlFor="exposed" className="text-xs font-normal cursor-pointer">
+                    전체 노출
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="siteExposed"
+                    checked={formData.siteExposed}
+                    onChange={(e) => setFormData({ ...formData, siteExposed: (e.target as HTMLInputElement).checked })}
+                  />
+                  <Label htmlFor="siteExposed" className="text-xs font-normal cursor-pointer">
+                    사이트 메뉴 노출
+                  </Label>
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="sequence" className="text-right">
+                순서
+              </Label>
+              <Input
+                id="sequence"
+                type="number"
+                className="col-span-3"
+                value={formData.sequence || 0}
+                onChange={(e) => setFormData({ ...formData, sequence: parseInt(e.target.value) || 0 })}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              취소
+            </Button>
+            <Button type="submit">저장</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
