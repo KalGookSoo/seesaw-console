@@ -27,7 +27,6 @@ export default async function CategoryInfoPage() {
 
   const res: Response = await fetch(getApiUrl(`/categories/by-site-id/${currentSite.id}`));
   const { categories } = (await res.json()) as { categories: CategoryModel[] };
-  console.log(categories);
   return (
     <>
       <div className="space-y-4">
