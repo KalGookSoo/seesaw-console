@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { LuChevronDown, LuChevronRight, LuFile, LuFolder, LuFolderOpen, LuGripVertical, LuInfo, LuPlus } from 'react-icons/lu';
+import { LuChevronDown, LuChevronRight, LuFile, LuFolder, LuFolderOpen, LuGripVertical, LuPencil, LuPlus } from 'react-icons/lu';
 
 import { CategoryType, type CategoryModel } from '@/types/models';
 import { getApiUrl } from '@/lib/api';
@@ -99,13 +99,25 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
 
   const handleUpdate = async (id: string, data: Partial<CategoryModel>) => {
     try {
+      const payload = {
+        name: data.name,
+        description: data.description,
+        type: data.type,
+        siteExposed: data.siteExposed,
+        siteExposedOrder: data.siteExposedOrder,
+        exposed: data.exposed,
+        sequence: data.sequence,
+        siteId: siteId,
+        parentId: data.parentId
+      };
+
       const res = await fetch(getApiUrl(`/categories/${id}`), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${accessToken}`
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(payload)
       });
 
       if (res.ok) {
@@ -121,13 +133,25 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
 
   const handleCreate = async (data: Partial<CategoryModel>) => {
     try {
+      const payload = {
+        name: data.name,
+        description: data.description,
+        type: data.type,
+        siteExposed: data.siteExposed,
+        siteExposedOrder: data.siteExposedOrder,
+        exposed: data.exposed,
+        sequence: data.sequence,
+        siteId: siteId,
+        parentId: data.parentId
+      };
+
       const res = await fetch(getApiUrl('/categories'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${accessToken}`
         },
-        body: JSON.stringify({ ...data, siteId })
+        body: JSON.stringify(payload)
       });
 
       if (res.ok) {
@@ -327,7 +351,7 @@ function CategoryItem({ category, level = 0, onMove, onUpdate, onCreate, allCate
                 e.stopPropagation();
               }}
             >
-              <LuInfo className="h-4 w-4" />
+              <LuPencil className="h-4 w-4" />
             </Button>
           </CategoryFormDialog>
 
@@ -419,6 +443,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
               </Label>
               <Input
                 id="name"
+                name="name"
                 className="col-span-3"
                 value={formData.name || ''}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -431,6 +456,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
               </Label>
               <Input
                 id="description"
+                name="description"
                 className="col-span-3"
                 value={formData.description || ''}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -442,9 +468,11 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
               </Label>
               <Select
                 id="type"
+                name="type"
                 className="col-span-3"
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value as CategoryType })}
+                required
               >
                 {Object.values(CategoryType).map((type) => (
                   <option key={type} value={type}>
@@ -459,6 +487,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="exposed"
+                    name="exposed"
                     checked={formData.exposed}
                     onChange={(e) => setFormData({ ...formData, exposed: (e.target as HTMLInputElement).checked })}
                   />
@@ -469,6 +498,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="siteExposed"
+                    name="siteExposed"
                     checked={formData.siteExposed}
                     onChange={(e) => setFormData({ ...formData, siteExposed: (e.target as HTMLInputElement).checked })}
                   />
@@ -479,15 +509,30 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
               </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="siteExposedOrder" className="text-right">
+                메뉴 순서
+              </Label>
+              <Input
+                id="siteExposedOrder"
+                name="siteExposedOrder"
+                type="number"
+                className="col-span-3"
+                value={formData.siteExposedOrder || 0}
+                onChange={(e) => setFormData({ ...formData, siteExposedOrder: parseInt(e.target.value) || 0 })}
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="sequence" className="text-right">
-                순서
+                정렬 순서
               </Label>
               <Input
                 id="sequence"
+                name="sequence"
                 type="number"
                 className="col-span-3"
                 value={formData.sequence || 0}
                 onChange={(e) => setFormData({ ...formData, sequence: parseInt(e.target.value) || 0 })}
+                required
               />
             </div>
           </div>
