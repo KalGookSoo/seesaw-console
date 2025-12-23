@@ -35,7 +35,7 @@ export default async function CategoryInfoPage() {
         <Separator />
       </div>
       <div className="p-4">
-        <CategoryTree accessToken={session.accessToken!} categories={categories} />
+        <CategoryTree accessToken={session.accessToken!} categories={categories} siteId={currentSite.id!} />
       </div>
     </>
   );
