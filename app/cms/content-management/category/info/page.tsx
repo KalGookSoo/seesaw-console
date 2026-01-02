@@ -1,32 +1,21 @@
 import * as React from 'react';
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import { getAuthSession } from '@/actions/auth';
-
-import type { CategoryModel, SiteModel } from '@/types/models';
-import { getApiUrl } from '@/lib/api';
+import { getCurrentSite } from '@/actions/site';
+import { getCategoriesByCurrentSite } from '@/actions/category';
 import { CategoryTree } from '@/components/ui/cms/category-tree';
 import { Separator } from '@/components/ui/separator';
 
 export default async function CategoryInfoPage() {
   const session = await getAuthSession();
 
-  // 서버 컴포넌트: 쿠키에서 현재 사이트 정보를 복원
-  const cookieStore = await cookies();
-  const raw = cookieStore.get('current_site')?.value;
-  if (!raw) {
-    // 미들웨어가 대부분의 케이스를 처리하지만, 방어적으로 리다이렉트
-    redirect('/sign-in/sites');
-  }
-  let currentSite: SiteModel;
+  let currentSite;
+  let categories;
   try {
-    currentSite = JSON.parse(decodeURIComponent(raw!)) as SiteModel;
+    currentSite = await getCurrentSite();
+    categories = await getCategoriesByCurrentSite();
   } catch {
-    redirect('/sign-in/sites');
+    return <div>사이트 정보를 불러오는데 실패했습니다.</div>;
   }
-
-  const res: Response = await fetch(getApiUrl(`/categories/by-site-id/${currentSite.id}`));
-  const { categories } = (await res.json()) as { categories: CategoryModel[] };
   return (
     <>
       <div className="space-y-4">

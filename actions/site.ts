@@ -42,10 +42,21 @@ export async function getSavedSite(): Promise<{ currentSite: SiteModel | null }>
   }
 
   try {
-    const currentSite = JSON.parse(decodeURIComponent(raw));
+    const currentSite = JSON.parse(decodeURIComponent(raw)) as SiteModel;
     return { currentSite };
   } catch (error) {
     console.error('Failed to parse site cookie:', error);
     return { currentSite: null };
   }
+}
+
+/**
+ * 쿠키에서 현재 사이트 정보를 가져오며, 정보가 없으면 사이트 선택 페이지로 리다이렉트합니다.
+ */
+export async function getCurrentSite(): Promise<SiteModel> {
+  const { currentSite } = await getSavedSite();
+  if (!currentSite) {
+    redirect('/sign-in/sites');
+  }
+  return currentSite;
 }

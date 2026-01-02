@@ -330,6 +330,49 @@ export interface ArticleModel extends AbstractHierarchicalModel<SiteModel> {
  */
 
 /**
+ * 게시글 보기 타입
+ */
+export enum ArticleViewType {
+  TABLE = 'TABLE',
+  CARD = 'CARD'
+}
+
+/**
+ * 게시글 검색 조건
+ */
+export interface ArticleSearch {
+  /** 카테고리 식별자 */
+  categoryId?: string | null;
+  /** 카테고리 타입 */
+  categoryType?: CategoryType | null;
+  /** 보기 타입 */
+  viewType?: ArticleViewType;
+  /** 검색 필드 */
+  keyField?: string | null;
+  /** 검색어 */
+  keyWord?: string | null;
+}
+
+/**
+ * 페이지네이션 응답 타입 (Spring Data Page/PagedModel 호환)
+ */
+export interface PagedModel<T> {
+  /** 콘텐츠 목록 */
+  content: T[];
+  /** 페이지 정보 */
+  page?: {
+    /** 페이지 크기 */
+    size: number;
+    /** 전체 요소 개수 */
+    totalElements: number;
+    /** 전체 페이지 개수 */
+    totalPages: number;
+    /** 현재 페이지 번호 (0부터 시작) */
+    number: number;
+  };
+}
+
+/**
  * 페이지네이션 응답 타입 (Spring Data Page 호환)
  */
 export interface PageResponse<T> {

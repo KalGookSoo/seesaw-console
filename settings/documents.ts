@@ -32,7 +32,13 @@ export const Documents: Paths[] = [
       },
       {
         title: '게시글 관리',
-        href: '/article'
+        href: '/article',
+        items: [
+          {
+            title: '게시글 정보',
+            href: '/info'
+          }
+        ]
       }
     ]
   },

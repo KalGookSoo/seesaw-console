@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
-export default function ContentManagementPage() {
-  redirect('/cms/content-management/category');
+export default async function ContentManagementPage() {
+  redirect('/docs/cms/content-management/article');
 }
