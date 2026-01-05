@@ -7,6 +7,7 @@ import { ArticleModel } from '@/types/models';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ArticleEditDialog } from './page';
 
 export const columns: ColumnDef<ArticleModel>[] = [
   {
@@ -75,27 +76,35 @@ export const columns: ColumnDef<ArticleModel>[] = [
   {
     id: 'actions',
     header: '관리',
-    cell: () => (
-      <div className="flex justify-center">
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-              <LuEllipsis className="h-4 w-4" />
-              <span className="sr-only">Open menu</span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-[120px] p-2">
-            <div className="flex flex-col gap-1">
-              <Button variant="ghost" size="sm" className="justify-start font-normal">
-                수정
+    cell: ({ row }) => {
+      const article = row.original;
+      return (
+        <div className="flex justify-center">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <LuEllipsis className="h-4 w-4" />
+                <span className="sr-only">Open menu</span>
               </Button>
-              <Button variant="ghost" size="sm" className="justify-start font-normal text-destructive hover:text-destructive">
-                삭제
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
-      </div>
-    )
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-[120px] p-2">
+              <div className="flex flex-col gap-1">
+                <ArticleEditDialog
+                  article={article}
+                  trigger={
+                    <Button variant="ghost" size="sm" className="justify-start font-normal">
+                      수정
+                    </Button>
+                  }
+                />
+                <Button variant="ghost" size="sm" className="justify-start font-normal text-destructive hover:text-destructive">
+                  삭제
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
+        </div>
+      );
+    }
   }
 ];

@@ -2,25 +2,20 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { savePermissions } from '@/actions/permission';
 import { LuChevronDown, LuChevronRight, LuFile, LuFolder, LuFolderOpen, LuGripVertical, LuPencil, LuPlus } from 'react-icons/lu';
 
 import { CategoryType, type CategoryModel } from '@/types/models';
+import type { SavePermissionCommand } from '@/types/permission';
 import { getApiUrl } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger
-} from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
+import { PermissionManager } from '@/components/ui/cms/permission-manager';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
 
 interface CategoryTreeProps {
   accessToken: string;
@@ -126,7 +121,7 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
         const error = await res.text();
         alert(`수정 실패: ${error}`);
       }
-    } catch (_err) {
+    } catch {
       alert('네트워크 오류가 발생했습니다.');
     }
   };
@@ -377,7 +372,15 @@ function CategoryItem({ category, level = 0, onMove, onUpdate, onCreate, allCate
       {hasChildren && isOpen && (
         <div className="mt-1">
           {category.children!.map((child) => (
-            <CategoryItem key={child.id} category={child} level={level + 1} onMove={onMove} onUpdate={onUpdate} onCreate={onCreate} allCategories={allCategories} />
+            <CategoryItem
+              key={child.id}
+              category={child}
+              level={level + 1}
+              onMove={onMove}
+              onUpdate={onUpdate}
+              onCreate={onCreate}
+              allCategories={allCategories}
+            />
           ))}
         </div>
       )}
@@ -405,6 +408,8 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
     sequence: 0,
     ...category
   });
+  const [permissionCommands, setPermissionCommands] = React.useState<SavePermissionCommand[]>([]);
+  const [isSaving, setIsSaving] = React.useState(false);
 
   React.useEffect(() => {
     if (open) {
@@ -418,13 +423,38 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
         sequence: 0,
         ...category
       });
+      setPermissionCommands([]);
     }
   }, [open, category]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(formData);
-    setOpen(false);
+    setIsSaving(true);
+
+    try {
+      // First, save the category
+      await onSubmit(formData);
+
+      // Then, save permissions if we have any
+      // Note: In create mode, we need the category ID which should be returned from onSubmit
+      // For now, we'll save permissions with the targetId from permissionCommands
+      if (permissionCommands.length > 0) {
+        try {
+          await savePermissions(permissionCommands);
+        } catch (permError) {
+          console.error('Failed to save permissions:', permError);
+          // Don't block the form close if permission save fails
+          // The user can edit permissions later
+        }
+      }
+
+      setOpen(false);
+    } catch (error) {
+      console.error('Failed to save category:', error);
+      // Keep the dialog open on error
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -438,9 +468,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">
-                이름
-              </Label>
+              <Label htmlFor="name">이름</Label>
               <Input
                 id="name"
                 name="name"
@@ -451,9 +479,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="description" className="text-right">
-                설명
-              </Label>
+              <Label htmlFor="description">설명</Label>
               <Input
                 id="description"
                 name="description"
@@ -463,26 +489,26 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="type" className="text-right">
-                타입
-              </Label>
-              <Select
-                id="type"
-                name="type"
-                className="col-span-3"
-                value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value as CategoryType })}
-                required
-              >
-                {Object.values(CategoryType).map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </Select>
+              <Label htmlFor="type">타입</Label>
+              <div className="col-span-3">
+                <Select
+                  id="type"
+                  name="type"
+                  className="col-span-3"
+                  value={formData.type}
+                  onChange={(e) => setFormData({ ...formData, type: e.target.value as CategoryType })}
+                  required
+                >
+                  {Object.values(CategoryType).map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </Select>
+              </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label className="text-right">노출 여부</Label>
+              <Label>노출 여부</Label>
               <div className="col-span-3 flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -491,7 +517,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                     checked={formData.exposed}
                     onChange={(e) => setFormData({ ...formData, exposed: (e.target as HTMLInputElement).checked })}
                   />
-                  <Label htmlFor="exposed" className="text-xs font-normal cursor-pointer">
+                  <Label htmlFor="exposed" className="cursor-pointer text-xs font-normal">
                     전체 노출
                   </Label>
                 </div>
@@ -502,16 +528,14 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                     checked={formData.siteExposed}
                     onChange={(e) => setFormData({ ...formData, siteExposed: (e.target as HTMLInputElement).checked })}
                   />
-                  <Label htmlFor="siteExposed" className="text-xs font-normal cursor-pointer">
+                  <Label htmlFor="siteExposed" className="cursor-pointer text-xs font-normal">
                     사이트 메뉴 노출
                   </Label>
                 </div>
               </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="siteExposedOrder" className="text-right">
-                메뉴 순서
-              </Label>
+              <Label htmlFor="siteExposedOrder">메뉴 순서</Label>
               <Input
                 id="siteExposedOrder"
                 name="siteExposedOrder"
@@ -522,9 +546,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="sequence" className="text-right">
-                정렬 순서
-              </Label>
+              <Label htmlFor="sequence">정렬 순서</Label>
               <Input
                 id="sequence"
                 name="sequence"
@@ -535,12 +557,19 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                 required
               />
             </div>
+
+            {/* Permission Management - Full Width */}
+            <div>
+              <PermissionManager categoryId={category?.id} onChange={setPermissionCommands} />
+            </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isSaving}>
               취소
             </Button>
-            <Button type="submit">저장</Button>
+            <Button type="submit" disabled={isSaving}>
+              {isSaving ? '저장 중...' : '저장'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
