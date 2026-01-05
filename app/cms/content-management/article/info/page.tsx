@@ -1,15 +1,21 @@
-import { getApiUrl } from '@/lib/api';
-import { ArticleModel, ArticleViewType, CategoryType, PagedModel } from '@/types/models';
 import { findCategory, getCategoriesByCurrentSite } from '@/actions/category';
+
+import { ArticleModel, ArticleViewType, CategoryType, PagedModel } from '@/types/models';
+import { getApiUrl } from '@/lib/api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
+import { CmsPagination } from '@/components/ui/cms/pagination';
 import { DataTable } from '@/components/ui/data-table';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 import { columns } from './columns';
 import { ArticleSearchForm } from './search-form';
 import { ArticleViewTypeToggle } from './view-type-toggle';
-import { CmsPagination } from '@/components/ui/cms/pagination';
 
 interface ArticleInfoPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -71,9 +77,9 @@ export default async function ArticleInfoPage({ searchParams }: ArticleInfoPageP
       {selectedCategory.type === CategoryType.STATIC_CONTENT ? (
         <StaticContentView article={pagedArticles.content[0]} />
       ) : (
-        <BoardView 
-          articles={pagedArticles.content} 
-          totalElements={pagedArticles.page?.totalElements || 0} 
+        <BoardView
+          articles={pagedArticles.content}
+          totalElements={pagedArticles.page?.totalElements || 0}
           totalPages={pagedArticles.page?.totalPages || 0}
           currentPage={pagedArticles.page?.number || 0}
           viewType={viewType}
@@ -94,6 +100,12 @@ export default async function ArticleInfoPage({ searchParams }: ArticleInfoPageP
 
 // 정적 콘텐츠 뷰 (단일 게시글)
 function StaticContentView({ article }: { article?: ArticleModel }) {
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   if (!article) {
     return (
       <Card>
@@ -134,13 +146,13 @@ function StaticContentView({ article }: { article?: ArticleModel }) {
             <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: article.content || '' }} />
           </TabsContent>
           <TabsContent value="html" className="mt-4">
-            <pre className="bg-muted rounded-lg p-4 text-sm overflow-x-auto">
+            <pre className="bg-muted overflow-x-auto rounded-lg p-4 text-sm">
               <code>{article.content}</code>
             </pre>
           </TabsContent>
         </Tabs>
         <div className="mt-6 flex justify-end gap-2">
-          <Button variant="outline">수정</Button>
+          {isClient && <ArticleEditDialog article={article} />}
           <Button variant="destructive">삭제</Button>
         </div>
       </CardContent>
@@ -148,15 +160,100 @@ function StaticContentView({ article }: { article?: ArticleModel }) {
   );
 }
 
+export function ArticleEditDialog({ article, trigger }: { article: ArticleModel; trigger?: React.ReactNode }) {
+  const [open, setOpen] = React.useState(false);
+  const [formData, setFormData] = React.useState({
+    title: article.title || '',
+    content: article.content || '',
+    type: article.type || 'GENERAL',
+    fixed: article.fixed || false,
+    fixedOrder: article.fixedOrder || 0,
+    categoryId: article.categoryId || ''
+  });
+
+  const handleUpdate = async () => {
+    try {
+      const res = await fetch(getApiUrl(`/articles/${article.id}`), {
+        method: 'POST', // ArticleApiController.java line 50 confirms POST for update with /{id}
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+      });
+
+      if (res.ok) {
+        setOpen(false);
+        window.location.reload();
+      } else {
+        alert('게시글 수정에 실패했습니다.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('오류가 발생했습니다.');
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{trigger || <Button variant="outline">수정</Button>}</DialogTrigger>
+      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>게시글 수정</DialogTitle>
+          <DialogDescription>게시글 정보를 수정합니다.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          <div className="grid gap-2">
+            <Label htmlFor="title">제목</Label>
+            <Input id="title" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="content">본문 (HTML)</Label>
+            <textarea
+              id="content"
+              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[200px] w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              value={formData.content}
+              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+            />
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center space-x-2">
+              <Checkbox id="fixed" checked={formData.fixed} onCheckedChange={(checked) => setFormData({ ...formData, fixed: !!checked })} />
+              <Label htmlFor="fixed">상단 고정</Label>
+            </div>
+            {formData.fixed && (
+              <div className="flex items-center gap-2">
+                <Label htmlFor="fixedOrder">고정 순서</Label>
+                <Input
+                  id="fixedOrder"
+                  type="number"
+                  className="w-20"
+                  value={formData.fixedOrder}
+                  onChange={(e) => setFormData({ ...formData, fixedOrder: parseInt(e.target.value) || 0 })}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            취소
+          </Button>
+          <Button onClick={handleUpdate}>저장</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // 게시판 뷰 (게시글 목록)
-function BoardView({ 
-  articles, 
-  totalElements, 
-  totalPages, 
+function BoardView({
+  articles,
+  totalElements,
+  totalPages,
   currentPage,
   viewType
-}: { 
-  articles: ArticleModel[]; 
+}: {
+  articles: ArticleModel[];
   totalElements: number;
   totalPages: number;
   currentPage: number;
@@ -182,12 +279,8 @@ function BoardView({
           </div>
         </CardHeader>
         <CardContent>
-          {viewType === ArticleViewType.TABLE ? (
-            <DataTable columns={columns} data={articles} />
-          ) : (
-            <CardListView articles={articles} />
-          )}
-          
+          {viewType === ArticleViewType.TABLE ? <DataTable columns={columns} data={articles} /> : <CardListView articles={articles} />}
+
           <CmsPagination totalPages={totalPages} currentPage={currentPage} />
         </CardContent>
       </Card>
@@ -199,7 +292,7 @@ function BoardView({
 function CardListView({ articles }: { articles: ArticleModel[] }) {
   if (articles.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center border rounded-md border-dashed">
+      <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-12 text-center">
         <p className="text-muted-foreground text-sm">결과가 없습니다.</p>
       </div>
     );
@@ -208,34 +301,34 @@ function CardListView({ articles }: { articles: ArticleModel[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {articles.map((article) => (
-        <Card key={article.id} className="overflow-hidden flex flex-col">
+        <Card key={article.id} className="flex flex-col overflow-hidden">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-start justify-between gap-2">
-              <Badge variant={article.fixed ? "default" : "outline"} className="shrink-0">
-                {article.fixed ? "고정" : "일반"}
+              <Badge variant={article.fixed ? 'default' : 'outline'} className="shrink-0">
+                {article.fixed ? '고정' : '일반'}
               </Badge>
               <div className="flex gap-1">
-                <Badge variant={article.exposed ? "secondary" : "destructive"} className="text-[10px] px-1 h-4">
-                  {article.exposed ? "노출" : "비노출"}
+                <Badge variant={article.exposed ? 'secondary' : 'destructive'} className="h-4 px-1 text-[10px]">
+                  {article.exposed ? '노출' : '비노출'}
                 </Badge>
               </div>
             </div>
-            <CardTitle className="text-base line-clamp-2 mt-2 min-h-10">
-              {article.title}
-            </CardTitle>
+            <CardTitle className="mt-2 line-clamp-2 min-h-10 text-base">{article.title}</CardTitle>
           </CardHeader>
-          <CardContent className="p-4 pt-0 flex-1">
-            <p className="text-xs text-muted-foreground line-clamp-3 mb-4">
-              {article.content?.replace(/<[^>]*>/g, '') || '내용 없음'}
-            </p>
-            <div className="flex items-center justify-between mt-auto pt-2 border-t text-[10px] text-muted-foreground">
+          <CardContent className="flex-1 p-4 pt-0">
+            <p className="text-muted-foreground mb-4 line-clamp-3 text-xs">{article.content?.replace(/<[^>]*>/g, '') || '내용 없음'}</p>
+            <div className="text-muted-foreground mt-auto flex items-center justify-between border-t pt-2 text-[10px]">
               <span>{article.createdBy}</span>
               <span>{article.createdDate ? new Date(article.createdDate).toLocaleDateString() : ''}</span>
             </div>
           </CardContent>
-          <div className="p-2 bg-muted/30 border-t flex justify-end gap-1">
-            <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px]">수정</Button>
-            <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px] text-destructive hover:text-destructive">삭제</Button>
+          <div className="bg-muted/30 flex justify-end gap-1 border-t p-2">
+            <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px]">
+              수정
+            </Button>
+            <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive h-7 px-2 text-[11px]">
+              삭제
+            </Button>
           </div>
         </Card>
       ))}
