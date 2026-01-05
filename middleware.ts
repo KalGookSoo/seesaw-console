@@ -86,10 +86,13 @@ export function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
-// 모든 라우트에 적용하되, 정적 파일 및 API 등은 필요에 따라 제외 가능
+// 보호가 필요한 경로만 명시 (정적 파일은 자동으로 제외됨)
 export const config = {
   matcher: [
-    // 앱의 모든 페이지를 대상으로 하되, 정적/이미지/아이콘 등은 제외
-    '/((?!_next/static|_next/image|favicon.ico|manifest.json|icons/|images/|api/|sw.js).*)'
+    // CMS 관련 경로 보호
+    '/cms/:path*',
+    // 로그인 관련 경로
+    '/sign-in',
+    '/sign-in/:path*'
   ]
 };
