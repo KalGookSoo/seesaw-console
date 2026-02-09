@@ -83,7 +83,7 @@ export async function savePermission(command: SavePermissionCommand): Promise<Pe
     }
 
     try {
-        const res = await fetch(getApiUrl('/permissions/categories'), {
+        const res = await fetch(getApiUrl('/permissions'), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
