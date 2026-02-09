@@ -126,7 +126,7 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
     }
   };
 
-  const handleCreate = async (data: Partial<CategoryModel>) => {
+  const handleCreate = async (data: Partial<CategoryModel>): Promise<string | void> => {
     try {
       const payload = {
         name: data.name,
@@ -150,10 +150,11 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
       });
 
       if (res.ok) {
-        router.refresh();
+        const data = await res.json();
+        return data.category.id;
       } else {
         const error = await res.text();
-        alert(` 생성 실패: ${error}`);
+        alert(`생성 실패: ${error}`);
       }
     } catch {
       alert('네트워크 오류가 발생했습니다.');
@@ -196,7 +197,7 @@ interface CategoryItemProps {
   level?: number;
   onMove: (draggedId: string, parentId: string | null, sequence: number) => void;
   onUpdate: (id: string, data: Partial<CategoryModel>) => Promise<void>;
-  onCreate: (data: Partial<CategoryModel>) => Promise<void>;
+  onCreate: (data: Partial<CategoryModel>) => Promise<string | void>;
   allCategories: CategoryModel[];
 }
 
@@ -392,11 +393,12 @@ interface CategoryFormDialogProps {
   category?: CategoryModel;
   title: string;
   description: string;
-  onSubmit: (data: Partial<CategoryModel>) => Promise<void>;
+  onSubmit: (data: Partial<CategoryModel>) => Promise<string | void>;
   children: React.ReactNode;
 }
 
 function CategoryFormDialog({ category, title, description, onSubmit, children }: CategoryFormDialogProps) {
+  const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [formData, setFormData] = React.useState<Partial<CategoryModel>>({
     name: '',
@@ -432,23 +434,32 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
     setIsSaving(true);
 
     try {
-      // First, save the category
-      await onSubmit(formData);
+      // First, save the category and get the result (potentially an ID)
+      const result = await onSubmit(formData);
+
+      // Determine the target ID for permissions
+      // If we're in edit mode, use the existing category ID
+      // If we're in create mode, use the returned ID from onSubmit
+      const targetId = category?.id || (typeof result === 'string' ? result : null);
 
       // Then, save permissions if we have any
-      // Note: In create mode, we need the category ID which should be returned from onSubmit
-      // For now, we'll save permissions with the targetId from permissionCommands
-      if (permissionCommands.length > 0) {
+      if (permissionCommands.length > 0 && targetId) {
         try {
-          await savePermissions(permissionCommands);
+          // Update the targetId in the commands with the actual category ID
+          const updatedCommands = permissionCommands.map(cmd => ({
+            ...cmd,
+            targetId: targetId
+          }));
+
+          await savePermissions(updatedCommands);
         } catch (permError) {
           console.error('Failed to save permissions:', permError);
           // Don't block the form close if permission save fails
-          // The user can edit permissions later
         }
       }
 
       setOpen(false);
+      router.refresh();
     } catch (error) {
       console.error('Failed to save category:', error);
       // Keep the dialog open on error
