@@ -446,7 +446,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
       if (permissionCommands.length > 0 && targetId) {
         try {
           // Update the targetId in the commands with the actual category ID
-          const updatedCommands = permissionCommands.map(cmd => ({
+          const updatedCommands = permissionCommands.map((cmd) => ({
             ...cmd,
             targetId: targetId
           }));
@@ -529,7 +529,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                     onChange={(e) => setFormData({ ...formData, exposed: (e.target as HTMLInputElement).checked })}
                   />
                   <Label htmlFor="exposed" className="cursor-pointer text-xs font-normal">
-                    공개 여부
+                    GNB
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">
@@ -540,24 +540,13 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                     onChange={(e) => setFormData({ ...formData, siteExposed: (e.target as HTMLInputElement).checked })}
                   />
                   <Label htmlFor="siteExposed" className="cursor-pointer text-xs font-normal">
-                    사이트 홈 화면 노출 여부
+                    홈 화면
                   </Label>
                 </div>
               </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="siteExposedOrder">메뉴 순서</Label>
-              <Input
-                id="siteExposedOrder"
-                name="siteExposedOrder"
-                type="number"
-                className="col-span-3"
-                value={formData.siteExposedOrder || 0}
-                onChange={(e) => setFormData({ ...formData, siteExposedOrder: parseInt(e.target.value) || 0 })}
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="sequence">정렬 순서</Label>
+              <Label htmlFor="sequence">GNB 정렬 순서</Label>
               <Input
                 id="sequence"
                 name="sequence"
@@ -566,6 +555,17 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                 value={formData.sequence || 0}
                 onChange={(e) => setFormData({ ...formData, sequence: parseInt(e.target.value) || 0 })}
                 required
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="siteExposedOrder">홈 화면 노출 순서</Label>
+              <Input
+                id="siteExposedOrder"
+                name="siteExposedOrder"
+                type="number"
+                className="col-span-3"
+                value={formData.siteExposedOrder || 0}
+                onChange={(e) => setFormData({ ...formData, siteExposedOrder: parseInt(e.target.value) || 0 })}
               />
             </div>
 

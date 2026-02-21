@@ -29,9 +29,7 @@ export function PermissionManager({ categoryId, onChange }: PermissionManagerPro
         // Fetch all roles and filter out admin roles
         const allRoles = await getRoles();
         // Only show regular user roles (exclude 최고관리자, 관리자)
-        const roles = allRoles.filter(
-          (role) => role.name !== 'ROLE_ADMIN' && role.name !== 'ROLE_MANAGER'
-        );
+        const roles = allRoles.filter((role) => role.name !== 'ROLE_ADMIN' && role.name !== 'ROLE_MANAGER');
 
         // Fetch existing permissions if in edit mode
         let existingPermissions: PermissionModel[] = [];
@@ -90,12 +88,12 @@ export function PermissionManager({ categoryId, onChange }: PermissionManagerPro
       prev.map((rp) =>
         rp.roleId === roleId
           ? {
-            ...rp,
-            permissions: {
-              ...rp.permissions,
-              [permission]: checked
+              ...rp,
+              permissions: {
+                ...rp.permissions,
+                [permission]: checked
+              }
             }
-          }
           : rp
       )
     );
@@ -122,7 +120,7 @@ export function PermissionManager({ categoryId, onChange }: PermissionManagerPro
           <div className="w-32 shrink-0">역할</div>
           <div className="flex flex-1 items-center justify-around">
             <span>읽기</span>
-            <span>쓰기</span>
+            <span>수정</span>
             <span>생성</span>
             <span>삭제</span>
           </div>
