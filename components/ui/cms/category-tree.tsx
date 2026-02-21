@@ -529,7 +529,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                     onChange={(e) => setFormData({ ...formData, exposed: (e.target as HTMLInputElement).checked })}
                   />
                   <Label htmlFor="exposed" className="cursor-pointer text-xs font-normal">
-                    전체 노출
+                    공개 여부
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">
@@ -540,7 +540,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
                     onChange={(e) => setFormData({ ...formData, siteExposed: (e.target as HTMLInputElement).checked })}
                   />
                   <Label htmlFor="siteExposed" className="cursor-pointer text-xs font-normal">
-                    사이트 메뉴 노출
+                    사이트 홈 화면 노출 여부
                   </Label>
                 </div>
               </div>
