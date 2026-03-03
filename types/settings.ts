@@ -3,16 +3,12 @@ import {
   companylink,
   companyname,
   description,
-  feedbackedit,
   gtm,
   gtmconnected,
   imagealt,
   keywords,
-  loadfromgithub,
-  rightsidebar,
   siteicon,
   sitename,
-  tableofcontent,
   totopscroll,
   twitterhandle,
   url,
@@ -27,11 +23,7 @@ interface AppSettings {
   branding: boolean;
   gtm: string;
   gtmconnected: boolean;
-  rightbar: boolean;
-  toc: boolean;
-  feedback: boolean;
   totop: boolean;
-  gitload: boolean;
   title: string;
   metadataBase: string;
   description: string;
@@ -48,11 +40,7 @@ export const Settings: AppSettings = {
   branding,
   gtm,
   gtmconnected,
-  rightbar: rightsidebar,
-  toc: tableofcontent,
-  feedback: feedbackedit,
   totop: totopscroll,
-  gitload: loadfromgithub,
 
   title: sitename,
   metadataBase: url,

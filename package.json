@@ -14,9 +14,7 @@
     "build": "npm run build:sw && next build",
     "start": "next start",
     "lint": "eslint --quiet",
-    "lint:fix": "eslint --fix --quiet",
-    "generate-content-json": "ts-node scripts/content.ts",
-    "generate-content-json:ide": "node -r esbuild-register scripts/content.ts"
+    "lint:fix": "eslint --fix --quiet"
   },
   "dependencies": {
     "@next/third-parties": "^15.5.4",

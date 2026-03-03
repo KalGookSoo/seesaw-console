@@ -16,9 +16,4 @@ export const companyname = 'NXCOA';
 export const companylink = 'https://nxcoa.com';
 
 export const branding = true;
-export const rightsidebar = true;
-export const feedbackedit = true;
-export const tableofcontent = true;
 export const totopscroll = true;
-
-export const loadfromgithub = false;

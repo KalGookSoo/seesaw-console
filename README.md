@@ -10,7 +10,7 @@ Seesaw Console is a modern documentation platform built with **Next.js**, **Reac
 
 ## Overview
 
-Seesaw Console provides a scalable and efficient foundation for building documentation websites, product manuals, and knowledge bases. Built for technical and content-driven projects, it supports Markdown (MDX), React components, and a flexible content architecture designed for scale.
+Seesaw Console is a modern content management system console built with Next.js, tailored to meet your project management requirements.
 
 ---
 
@@ -18,7 +18,7 @@ Seesaw Console provides a scalable and efficient foundation for building documen
 
 ### Content Management
 
-- MDX support (Markdown with React components)
+- Efficient content management
 - Reusable custom components
 - Mermaid.js for diagrams and flowcharts
 - Tables and LaTeX math support

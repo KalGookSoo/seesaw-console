@@ -32,9 +32,9 @@ export default function Search({ isAuthenticated }: SearchProps) {
 
   const debouncedSearch = useMemo(
     () =>
-      debounce((input) => {
+      debounce(() => {
         setIsLoading(true);
-        const results = advanceSearch(input.trim());
+        const results = advanceSearch();
         setFilteredResults(results);
         setIsLoading(false);
       }, 300),
@@ -61,7 +61,7 @@ export default function Search({ isAuthenticated }: SearchProps) {
 
   useEffect(() => {
     if (searchedInput.length >= 3) {
-      debouncedSearch(searchedInput);
+      debouncedSearch();
     } else {
       setFilteredResults([]);
     }

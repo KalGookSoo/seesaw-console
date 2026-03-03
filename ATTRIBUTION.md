@@ -92,7 +92,6 @@ Major dependencies include:
 - **Tailwind CSS** - A utility-first CSS framework
 - **TypeScript** - JavaScript with syntax for types
 - **Radix UI** - Unstyled, accessible components for React
-- **MDX** - Markdown for the component era
 
 ---
 
