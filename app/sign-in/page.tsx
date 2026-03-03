@@ -1,19 +1,19 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { login } from '@/actions/auth';
 
-import { getApiUrl } from '@/lib/api';
-import { FetchStatus, useFetch } from '@/lib/use-fetch';
+import { SignInResponse } from '@/types/auth';
+import { api } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 export default function SignInPage() {
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
-  const { status, executeFetch } = useFetch();
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const username = usernameRef.current?.value;
@@ -21,21 +21,22 @@ export default function SignInPage() {
 
     if (!username || !password) return;
 
-    executeFetch(getApiUrl('/sign-in'), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ username, password })
-    }).then(async (res: Response) => {
-      if (res.ok) {
-        const data = await res.json();
-        await login(data);
-      }
-    });
+    setLoading(true);
+    try {
+      const data = await api<SignInResponse>('/sign-in', {
+        method: 'POST',
+        body: JSON.stringify({ username, password })
+      });
+      await login(data);
+    } catch (err: unknown) {
+      console.error(err);
+      alert('로그인에 실패했습니다.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const isLoading = status === FetchStatus.PENDING;
+  const isLoading = loading;
   return (
     <section className="flex min-h-[86.5vh] flex-col items-center justify-center px-2 py-8">
       {' '}

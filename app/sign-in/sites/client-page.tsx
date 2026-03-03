@@ -4,37 +4,42 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { logout } from '@/actions/auth';
 import { saveSite } from '@/actions/site';
-import { FaPlus, FaSpinner } from 'react-icons/fa6';
+import { FaPlus } from 'react-icons/fa6';
 
 import { SiteModel } from '@/types/models';
-import { getApiUrl } from '@/lib/api';
-import { FetchStatus, useFetch } from '@/lib/use-fetch';
+import { api } from '@/lib/api-client';
+import { Spinner } from '@/components/ui/spinner';
 
 export default function SitesClientPage({ accessToken }: { accessToken: string | null }) {
   const router = useRouter();
-  const { executeFetch, status, abort } = useFetch();
+  const [loading, setLoading] = useState(false);
 
   const [sites, setSites] = useState<SiteModel[]>([]);
   useEffect(() => {
     if (!accessToken) return;
-    executeFetch(getApiUrl('/sites'), {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`
+
+    const fetchSites = async () => {
+      setLoading(true);
+      try {
+        const data = await api<{ sites: SiteModel[] }>('/sites', {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${accessToken}`
+          }
+        });
+        setSites(data.sites);
+      } catch (err: unknown) {
+        console.error(err);
+        if (err instanceof Error && err.message?.includes('401')) {
+          await logout();
+        }
+      } finally {
+        setLoading(false);
       }
-    }).then(async (res: Response) => {
-      if (res.status === 401) {
-        await logout();
-        return;
-      }
-      if (res.ok) {
-        const data = await res.json();
-        const sites = data.sites as SiteModel[];
-        setSites(sites);
-      }
-    });
-  }, [accessToken, executeFetch, abort]);
+    };
+
+    fetchSites();
+  }, [accessToken]);
 
   const handleSiteSelect = async (site: SiteModel) => {
     await saveSite(site);
@@ -44,10 +49,10 @@ export default function SitesClientPage({ accessToken }: { accessToken: string |
     router.push('/sign-in/sites/new');
   };
 
-  if (status === FetchStatus.PENDING) {
+  if (loading) {
     return (
       <div className="bg-background flex min-h-screen items-center justify-center">
-        <FaSpinner className="text-primary h-12 w-12 animate-spin" />
+        <Spinner size={48} className="text-primary" />
       </div>
     );
   }
