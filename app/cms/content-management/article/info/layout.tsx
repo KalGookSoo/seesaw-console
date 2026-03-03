@@ -10,7 +10,7 @@ export default async function ArticleInfoLayout({ children }: ArticleInfoLayoutP
   let categories;
   try {
     categories = await getCategoriesByCurrentSite();
-  } catch (error) {
+  } catch {
     return <div>카테고리 정보를 불러오는데 실패했습니다.</div>;
   }
 
