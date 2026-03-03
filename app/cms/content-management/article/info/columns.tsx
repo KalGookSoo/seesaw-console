@@ -1,13 +1,14 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-
 import { LuEllipsis } from 'react-icons/lu';
+
 import { ArticleModel } from '@/types/models';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ArticleEditDialog } from './page';
+
+import { ArticleEditDialog } from './edit-dialog';
 
 export const columns: ColumnDef<ArticleModel>[] = [
   {
@@ -97,7 +98,7 @@ export const columns: ColumnDef<ArticleModel>[] = [
                     </Button>
                   }
                 />
-                <Button variant="ghost" size="sm" className="justify-start font-normal text-destructive hover:text-destructive">
+                <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive justify-start font-normal">
                   삭제
                 </Button>
               </div>
