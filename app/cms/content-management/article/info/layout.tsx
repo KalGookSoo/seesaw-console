@@ -1,6 +1,9 @@
+import { getCategoriesByCurrentSite } from '@/actions/category';
+
 import { CategoryNavigation } from '@/components/ui/cms/category-navigation';
 import { Separator } from '@/components/ui/separator';
-import { getCategoriesByCurrentSite } from '@/actions/category';
+
+import { CollapsibleLayout } from './collapsible-layout';
 
 export interface ArticleInfoLayoutProps {
   children: React.ReactNode;
@@ -26,15 +29,7 @@ export default async function ArticleInfoLayout({ children }: ArticleInfoLayoutP
 
       <Separator />
 
-      <div className="flex flex-1 gap-6 overflow-hidden">
-        {/* 왼쪽 사이드바: 카테고리 내비게이션 */}
-        <aside className="w-64 shrink-0 border-r pr-4">
-          <CategoryNavigation categories={categories} />
-        </aside>
-
-        {/* 오른쪽: 콘텐츠 영역 */}
-        <main className="flex-1 overflow-auto">{children}</main>
-      </div>
+      <CollapsibleLayout sidebar={<CategoryNavigation categories={categories} />} content={children} />
     </div>
   );
 }
