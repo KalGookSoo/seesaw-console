@@ -3,12 +3,32 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { savePermissions } from '@/actions/permission';
-import { LuChevronDown, LuChevronRight, LuFile, LuFolder, LuFolderOpen, LuGripVertical, LuPencil, LuPlus } from 'react-icons/lu';
+import {
+  LuChevronDown,
+  LuChevronRight,
+  LuCircleAlert,
+  LuCircleCheck,
+  LuFile,
+  LuFolder,
+  LuFolderOpen,
+  LuGripVertical,
+  LuPencil,
+  LuPlus
+} from 'react-icons/lu';
 
 import { CategoryType, type CategoryModel } from '@/types/models';
 import type { SavePermissionCommand } from '@/types/permission';
 import { getApiUrl } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PermissionManager } from '@/components/ui/cms/permission-manager';
@@ -26,6 +46,16 @@ interface CategoryTreeProps {
 
 export function CategoryTree({ accessToken, siteId, categories, className }: CategoryTreeProps) {
   const router = useRouter();
+  const [alert, setAlert] = React.useState<{
+    type: 'success' | 'error';
+    title: string;
+    message: string;
+  } | null>(null);
+
+  const showAlert = (type: 'success' | 'error', title: string, message: string) => {
+    setAlert({ type, title, message });
+    // 자동으로 닫히게 하려면 setTimeout 추가 가능 (선택 사항)
+  };
 
   const sortCategories = React.useCallback((items: CategoryModel[]): CategoryModel[] => {
     return [...items]
@@ -59,6 +89,26 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
     return null;
   };
 
+  const handleApiError = async (res: Response, defaultMessage: string) => {
+    let message = defaultMessage;
+    try {
+      const errorData = await res.json();
+      if (errorData.message) {
+        message = errorData.message;
+      }
+    } catch {
+      try {
+        const errorText = await res.text();
+        if (errorText) {
+          message = errorText;
+        }
+      } catch {
+        // 무시
+      }
+    }
+    showAlert('error', '오류 발생', message);
+  };
+
   const handleMove = async (draggedId: string, parentId: string | null, sequence: number) => {
     const category = findCategoryById(categories, draggedId);
     if (!category) return;
@@ -80,15 +130,14 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
 
       if (res.ok) {
         console.log(`[SUCCESS] Category Move: ${draggedId} -> Parent: ${parentId}, Sequence: ${sequence}`);
+        showAlert('success', '성공', '카테고리 이동이 완료되었습니다.');
         router.refresh();
       } else {
-        const error = await res.text();
-        console.error(`[ERROR] Category Move failed: ${error}`);
-        alert('카테고리 이동에 실패했습니다.');
+        await handleApiError(res, '카테고리 이동에 실패했습니다.');
       }
     } catch (err) {
       console.error('[ERROR] Category Move error:', err);
-      alert('네트워크 오류가 발생했습니다.');
+      showAlert('error', '오류 발생', '네트워크 오류가 발생했습니다.');
     }
   };
 
@@ -116,13 +165,13 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
       });
 
       if (res.ok) {
+        showAlert('success', '성공', '카테고리가 수정되었습니다.');
         router.refresh();
       } else {
-        const error = await res.text();
-        alert(`수정 실패: ${error}`);
+        await handleApiError(res, '수정 실패');
       }
     } catch {
-      alert('네트워크 오류가 발생했습니다.');
+      showAlert('error', '오류 발생', '네트워크 오류가 발생했습니다.');
     }
   };
 
@@ -151,18 +200,37 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
 
       if (res.ok) {
         const data = await res.json();
+        showAlert('success', '성공', '카테고리가 생성되었습니다.');
         return data.category.id;
       } else {
-        const error = await res.text();
-        alert(`생성 실패: ${error}`);
+        await handleApiError(res, '생성 실패');
       }
     } catch {
-      alert('네트워크 오류가 발생했습니다.');
+      showAlert('error', '오류 발생', '네트워크 오류가 발생했습니다.');
     }
   };
 
   return (
     <div className={cn('space-y-4', className)}>
+      <AlertDialog open={!!alert} onOpenChange={(open) => !open && setAlert(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              {alert?.type === 'error' ? (
+                <LuCircleAlert className="text-destructive h-5 w-5" />
+              ) : (
+                <LuCircleCheck className="text-primary h-5 w-5" />
+              )}
+              {alert?.title}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{alert?.message}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setAlert(null)}>확인</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <div className="flex justify-end">
         <CategoryFormDialog title="루트 카테고리 추가" description="새로운 루트 카테고리를 생성합니다." onSubmit={handleCreate}>
           <Button size="sm">
@@ -332,7 +400,7 @@ function CategoryItem({ category, level = 0, onMove, onUpdate, onCreate, allCate
           {category.description && <span className="text-muted-foreground truncate text-xs">{category.description}</span>}
         </div>
 
-        <div className="ml-2 flex items-center opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="ml-2 flex items-center lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100">
           <CategoryFormDialog
             title="카테고리 수정"
             description="카테고리의 정보를 수정합니다."

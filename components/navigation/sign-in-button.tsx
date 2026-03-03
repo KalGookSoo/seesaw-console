@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { LuLogIn } from 'react-icons/lu';
 
