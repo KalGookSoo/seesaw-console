@@ -1,6 +1,5 @@
 /// <reference lib="webworker" />
 
-// Properly type the service worker global scope
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
 const CACHE_NAME = 'rubix-docs-v1';
@@ -75,8 +74,3 @@ sw.addEventListener('fetch', (event) => {
       })
   );
 });
-
-// Wrap in IIFE to avoid ES Module compilation
-(function () {
-  // Service worker code is already executed above
-})();
