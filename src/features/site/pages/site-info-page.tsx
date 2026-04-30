@@ -4,7 +4,13 @@ import { siteService } from '@/src/features/site/services/site-service';
 import { FaCircleInfo, FaGlobe, FaMapLocationDot, FaPhone, FaTag } from 'react-icons/fa6';
 import { Navigate } from 'react-router-dom';
 
+
+
 import type { CodeModel } from '@/types/models';
+
+
+
+
 
 export function SiteInfoPage() {
   const { currentSite } = useAuth();
@@ -12,7 +18,7 @@ export function SiteInfoPage() {
 
   React.useEffect(() => {
     void siteService
-      .getDistributionCodes()
+      .getDistributionCodes({ name: 'SITE_DISTRIBUTION', isNested: false })
       .then(setCodes)
       .catch((error) => console.error('Failed to load distribution codes:', error));
   }, []);

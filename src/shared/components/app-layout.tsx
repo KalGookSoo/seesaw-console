@@ -1,7 +1,10 @@
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { SpinnerOverlay } from '@/src/shared/components/spinner-overlay';
 import { ThemeToggle } from '@/src/shared/components/theme-toggle';
-import { LuAlignLeft, LuLogIn, LuLogOut, LuUser } from 'react-icons/lu';
+import { siteService } from '@/src/features/site/services/site-service';
+import type { SiteModel } from '@/types/models';
+import * as React from 'react';
+import { LuAlignLeft, LuLogIn, LuLogOut, LuUser, LuChevronsUpDown, LuCheck } from 'react-icons/lu';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
 import { Settings } from '@/types/settings';
@@ -39,6 +42,56 @@ function Logo() {
       <img src={Settings.siteicon} alt={`${displayName} main logo`} className="h-8.5 w-8.5" />
       <span className="text-md font-semibold">{displayName}</span>
     </Link>
+  );
+}
+
+function SiteSwitcher() {
+  const { currentSite } = useAuth();
+  const [sites, setSites] = React.useState<SiteModel[]>([]);
+
+  React.useEffect(() => {
+    void siteService.getSites().then(setSites).catch(console.error);
+  }, []);
+
+  const handleSiteSwitch = (site: SiteModel) => {
+    // 목킹: 실제 전환 기능은 바인딩하지 않음
+    console.log('Switching to site:', site.name);
+    window.alert(`${site.name} 사이트로 전환 기능을 목킹했습니다.`);
+  };
+
+  if (!currentSite) return null;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="flex items-center gap-2 px-2 hover:bg-accent/50 h-9">
+          <span className="max-w-[120px] truncate text-sm font-medium">{currentSite.name}</span>
+          <LuChevronsUpDown className="h-4 w-4 opacity-50" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-56">
+        <DropdownMenuLabel className="text-xs text-muted-foreground uppercase tracking-wider">내 사이트 목록</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <ScrollArea className="h-[200px]">
+          {sites.map((site) => (
+            <DropdownMenuItem 
+              key={site.id} 
+              className="flex items-center justify-between cursor-pointer"
+              onClick={() => handleSiteSwitch(site)}
+            >
+              <span className="truncate">{site.name}</span>
+              {currentSite.id === site.id && <LuCheck className="h-4 w-4 text-primary" />}
+            </DropdownMenuItem>
+          ))}
+        </ScrollArea>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to="/sign-in/sites" className="w-full cursor-pointer text-primary">
+            모든 사이트 보기
+          </Link>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -164,9 +217,12 @@ function Navbar() {
         <div className="hidden md:flex">
           <Logo />
         </div>
+        
+        {isAuthenticated && <SiteSwitcher />}
+
         {currentSite && (
           <a
-            className="text-muted-foreground hover:text-foreground hidden text-sm font-medium md:block"
+            className="text-muted-foreground hover:text-foreground hidden text-sm font-medium md:block border-l pl-5 ml-2"
             href={`https://${currentSite.domainName}`}
             target="_blank"
             rel="noreferrer"

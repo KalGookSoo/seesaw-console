@@ -1,16 +1,24 @@
 import * as React from 'react';
 import { Alert } from '@/services/alert';
 import { siteService } from '@/src/features/site/services/site-service';
-import { LuGlobe, LuInfo, LuLayoutTemplate, LuMapPin, LuPhone, LuPlus, LuTag } from 'react-icons/lu';
+import { LuGlobe, LuImage, LuInfo, LuLayoutTemplate, LuMapPin, LuPhone, LuPlus, LuSettings2, LuTag, LuX } from 'react-icons/lu';
 import { useNavigate } from 'react-router-dom';
 
+
+
+import type { CodeModel } from '@/types/models';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+
+
+
+
 
 interface NewSiteFormData {
   name: string;
@@ -25,11 +33,20 @@ interface NewSiteFormData {
   imageExposed: boolean;
   zipcode: string;
   addressValue: string;
+  profileImage: File | null;
+  backgroundImage: File | null;
 }
 
 export function NewSitePage() {
   const navigate = useNavigate();
   const [loading, setLoading] = React.useState(false);
+  const [codes, setCodes] = React.useState<CodeModel[]>([]);
+  const [selectedPath, setSelectedPath] = React.useState<string[]>([]);
+  const [previews, setPreviews] = React.useState<{ profile: string | null; background: string | null }>({
+    profile: null,
+    background: null
+  });
+
   const [formData, setFormData] = React.useState<NewSiteFormData>({
     name: '',
     domainName: '',
@@ -42,8 +59,24 @@ export function NewSitePage() {
     searchEngineExposed: true,
     imageExposed: true,
     zipcode: '',
-    addressValue: ''
+    addressValue: '',
+    profileImage: null,
+    backgroundImage: null
   });
+
+  React.useEffect(() => {
+    siteService
+      .getDistributionCodes({ name: 'SITE_DISTRIBUTION', isNested: true })
+      .then(setCodes)
+      .catch((error) => console.error('Failed to load distribution codes:', error));
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      if (previews.profile) URL.revokeObjectURL(previews.profile);
+      if (previews.background) URL.revokeObjectURL(previews.background);
+    };
+  }, [previews]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -54,12 +87,52 @@ export function NewSitePage() {
     }
   };
 
+  const handleHierarchicalSelect = (value: string, level: number) => {
+    const newPath = selectedPath.slice(0, level);
+    newPath[level] = value;
+    setSelectedPath(newPath);
+    setFormData((prev) => ({ ...prev, distributionCode: value }));
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, files } = e.target;
+    if (files && files.length > 0) {
+      const file = files[0];
+      const previewUrl = URL.createObjectURL(file);
+
+      setFormData((prev) => ({ ...prev, [name]: file }));
+      setPreviews((prev) => {
+        const key = name === 'profileImage' ? 'profile' : 'background';
+        if (prev[key]) URL.revokeObjectURL(prev[key]!);
+        return { ...prev, [key]: previewUrl };
+      });
+    }
+  };
+
+  const removeFile = (name: 'profileImage' | 'backgroundImage') => {
+    setFormData((prev) => ({ ...prev, [name]: null }));
+    setPreviews((prev) => {
+      const key = name === 'profileImage' ? 'profile' : 'background';
+      if (prev[key]) URL.revokeObjectURL(prev[key]!);
+      return { ...prev, [key]: null };
+    });
+
+    // Reset file input value
+    const element = document.getElementById(name) as HTMLInputElement;
+    if (element) element.value = '';
+  };
+
   const handleCheckboxChange = (name: 'searchEngineExposed' | 'imageExposed', checked: boolean) => {
     setFormData((prev) => ({ ...prev, [name]: checked }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
+    if (!formData.distributionCode) {
+      window.alert('분류 코드를 선택해주세요.');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -77,7 +150,9 @@ export function NewSitePage() {
         address: {
           zipcode: formData.zipcode,
           value: formData.addressValue
-        }
+        },
+        profileImage: formData.profileImage,
+        backgroundImage: formData.backgroundImage
       });
 
       window.alert('사이트가 성공적으로 생성되었습니다.');
@@ -87,6 +162,21 @@ export function NewSitePage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const getOptionsForLevel = (level: number) => {
+    if (level === 0) return codes;
+    let current = codes;
+    for (let i = 0; i < level; i++) {
+      const selectedId = selectedPath[i];
+      const found = current.find(c => c.id === selectedId);
+      if (found && found.children && found.children.length > 0) {
+        current = found.children;
+      } else {
+        return [];
+      }
+    }
+    return current;
   };
 
   return (
@@ -149,31 +239,150 @@ export function NewSitePage() {
 
             <section className="space-y-4">
               <h3 className="flex items-center gap-2 font-semibold">
-                <LuTag className="h-4 w-4" /> 분류 및 노출 설정
+                <LuImage className="h-4 w-4" /> 이미지 설정
+              </h3>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="profileImage">프로필 이미지</Label>
+                  <div className="flex flex-col gap-3">
+                    {previews.profile ? (
+                      <div className="relative h-40 w-40 overflow-hidden rounded-lg border bg-muted">
+                        <img src={previews.profile} alt="Profile preview" className="h-full w-full object-cover" />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute top-2 right-2 h-6 w-6 rounded-full"
+                          onClick={() => removeFile('profileImage')}
+                        >
+                          <LuX className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex h-40 w-40 flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 text-muted-foreground">
+                        <LuImage className="mb-2 h-8 w-8 opacity-20" />
+                        <span className="text-xs">미리보기 없음</span>
+                      </div>
+                    )}
+                    <Input
+                      id="profileImage"
+                      name="profileImage"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="cursor-pointer"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="backgroundImage">배경 이미지</Label>
+                  <div className="flex flex-col gap-3">
+                    {previews.background ? (
+                      <div className="relative h-40 w-full overflow-hidden rounded-lg border bg-muted">
+                        <img src={previews.background} alt="Background preview" className="h-full w-full object-cover" />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute top-2 right-2 h-6 w-6 rounded-full"
+                          onClick={() => removeFile('backgroundImage')}
+                        >
+                          <LuX className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex h-40 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 text-muted-foreground">
+                        <LuImage className="mb-2 h-8 w-8 opacity-20" />
+                        <span className="text-xs">미리보기 없음</span>
+                      </div>
+                    )}
+                    <Input
+                      id="backgroundImage"
+                      name="backgroundImage"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <Separator />
+
+            <section className="space-y-4">
+              <h3 className="flex items-center gap-2 font-semibold">
+                <LuTag className="h-4 w-4" /> 분류 설정
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="distributionCode">분류 코드</Label>
-                  <Input
-                    id="distributionCode"
-                    name="distributionCode"
-                    placeholder="분류 코드를 입력하세요"
-                    required
-                    value={formData.distributionCode}
-                    onChange={handleChange}
-                  />
+                <div className="space-y-4">
+                  <Label>분류 코드</Label>
+                  <div className="space-y-2">
+                    {/* Render level 0 */}
+                    <Select
+                      value={selectedPath[0] || ''}
+                      onValueChange={(val) => handleHierarchicalSelect(val, 0)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="1단계 분류 선택" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {getOptionsForLevel(0).map((code) => (
+                          <SelectItem key={code.id} value={code.id!}>
+                            {code.description}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    {/* Render subsequent levels if options exist */}
+                    {[1, 2, 3].map((level) => {
+                      const options = getOptionsForLevel(level);
+                      if (options.length === 0) return null;
+                      return (
+                        <Select
+                          key={level}
+                          value={selectedPath[level] || ''}
+                          onValueChange={(val) => handleHierarchicalSelect(val, level)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder={`${level + 1}단계 분류 선택`} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {options.map((code) => (
+                              <SelectItem key={code.id} value={code.id!}>
+                                {code.description}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      );
+                    })}
+                  </div>
+                  {/* Hidden input to store final distributionCode for form submission if needed by native form tools,
+                      but here we use formData state directly in handleSubmit */}
+                  <input type="hidden" name="distributionCode" value={formData.distributionCode} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="tags">태그 (쉼표로 구분)</Label>
                   <Input id="tags" name="tags" placeholder="태그1, 태그2, 태그3" required value={formData.tags} onChange={handleChange} />
                 </div>
               </div>
+            </section>
+
+            <Separator />
+
+            <section className="space-y-4">
+              <h3 className="flex items-center gap-2 font-semibold">
+                <LuSettings2 className="h-4 w-4" /> 노출 설정
+              </h3>
               <div className="flex gap-6 pt-2">
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="searchEngineExposed"
                     checked={formData.searchEngineExposed}
-                    onChange={(e) => handleCheckboxChange('searchEngineExposed', e.target.checked)}
+                    onCheckedChange={(checked) => handleCheckboxChange('searchEngineExposed', checked as boolean)}
                   />
                   <Label htmlFor="searchEngineExposed" className="cursor-pointer">
                     검색엔진 노출
@@ -183,7 +392,7 @@ export function NewSitePage() {
                   <Checkbox
                     id="imageExposed"
                     checked={formData.imageExposed}
-                    onChange={(e) => handleCheckboxChange('imageExposed', e.target.checked)}
+                    onCheckedChange={(checked) => handleCheckboxChange('imageExposed', checked as boolean)}
                   />
                   <Label htmlFor="imageExposed" className="cursor-pointer">
                     이미지 노출
@@ -255,7 +464,7 @@ export function NewSitePage() {
                   id="content"
                   name="content"
                   rows={5}
-                  className="min-h-[120px]"
+                  className="min-h-30"
                   placeholder="상세 내용을 입력하세요"
                   required
                   value={formData.content}
