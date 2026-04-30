@@ -1,9 +1,9 @@
 'use client';
 
 import { ComponentProps } from 'react';
-import { usePathname } from 'next/navigation';
-import { Link } from 'lib/transition';
+import { useLocation } from 'react-router-dom';
 
+import { Link } from '@/lib/transition';
 import { cn } from '@/lib/utils';
 
 type AnchorProps = ComponentProps<typeof Link> & {
@@ -13,10 +13,11 @@ type AnchorProps = ComponentProps<typeof Link> & {
 };
 
 export default function Anchor({ absolute, className = '', activeClassName = '', disabled, children, ...props }: AnchorProps) {
-  const path = usePathname();
-  let isMatch = absolute ? props.href.toString().split('/')[1] == path.split('/')[1] : path === props.href;
+  const { pathname } = useLocation();
+  const hrefStr = props.to.toString();
+  let isMatch = absolute ? hrefStr.split('/')[1] == pathname.split('/')[1] : pathname === hrefStr;
 
-  if (props.href.toString().includes('http')) isMatch = false;
+  if (hrefStr.includes('http')) isMatch = false;
 
   if (disabled) return <div className={cn(className, 'cursor-not-allowed')}>{children}</div>;
 

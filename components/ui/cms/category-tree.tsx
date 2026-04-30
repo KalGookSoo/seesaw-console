@@ -1,8 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
-import { savePermissions } from '@/actions/permission';
+import { contentService } from '@/src/features/content/services/content-service';
 import {
   LuChevronDown,
   LuChevronRight,
@@ -18,7 +17,6 @@ import {
 
 import { CategoryType, type CategoryModel } from '@/types/models';
 import type { SavePermissionCommand } from '@/types/permission';
-import { getApiUrl } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import {
   AlertDialog,
@@ -36,16 +34,16 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 
 interface CategoryTreeProps {
-  accessToken: string;
   siteId: string;
   categories: CategoryModel[];
   className?: string;
+  onChanged?: () => void;
 }
 
-export function CategoryTree({ accessToken, siteId, categories, className }: CategoryTreeProps) {
-  const router = useRouter();
+export function CategoryTree({ siteId, categories, className, onChanged }: CategoryTreeProps) {
   const [alert, setAlert] = React.useState<{
     type: 'success' | 'error';
     title: string;
@@ -89,26 +87,6 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
     return null;
   };
 
-  const handleApiError = async (res: Response, defaultMessage: string) => {
-    let message = defaultMessage;
-    try {
-      const errorData = await res.json();
-      if (errorData.message) {
-        message = errorData.message;
-      }
-    } catch {
-      try {
-        const errorText = await res.text();
-        if (errorText) {
-          message = errorText;
-        }
-      } catch {
-        // 무시
-      }
-    }
-    showAlert('error', '오류 발생', message);
-  };
-
   const handleMove = async (draggedId: string, parentId: string | null, sequence: number) => {
     const category = findCategoryById(categories, draggedId);
     if (!category) return;
@@ -119,22 +97,10 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
     };
 
     try {
-      const res = await fetch(getApiUrl(`/categories/${draggedId}/move`), {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
-        console.log(`[SUCCESS] Category Move: ${draggedId} -> Parent: ${parentId}, Sequence: ${sequence}`);
-        showAlert('success', '성공', '카테고리 이동이 완료되었습니다.');
-        router.refresh();
-      } else {
-        await handleApiError(res, '카테고리 이동에 실패했습니다.');
-      }
+      await contentService.moveCategory(draggedId, payload.parentId, payload.sequence);
+      console.log(`[SUCCESS] Category Move: ${draggedId} -> Parent: ${parentId}, Sequence: ${sequence}`);
+      showAlert('success', '성공', '카테고리 이동이 완료되었습니다.');
+      onChanged?.();
     } catch (err) {
       console.error('[ERROR] Category Move error:', err);
       showAlert('error', '오류 발생', '네트워크 오류가 발생했습니다.');
@@ -155,21 +121,9 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
         parentId: data.parentId
       };
 
-      const res = await fetch(getApiUrl(`/categories/${id}`), {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
-        showAlert('success', '성공', '카테고리가 수정되었습니다.');
-        router.refresh();
-      } else {
-        await handleApiError(res, '수정 실패');
-      }
+      await contentService.updateCategory(id, payload);
+      showAlert('success', '성공', '카테고리가 수정되었습니다.');
+      onChanged?.();
     } catch {
       showAlert('error', '오류 발생', '네트워크 오류가 발생했습니다.');
     }
@@ -189,22 +143,10 @@ export function CategoryTree({ accessToken, siteId, categories, className }: Cat
         parentId: data.parentId
       };
 
-      const res = await fetch(getApiUrl('/categories'), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        showAlert('success', '성공', '카테고리가 생성되었습니다.');
-        return data.category.id;
-      } else {
-        await handleApiError(res, '생성 실패');
-      }
+      const id = await contentService.createCategory(payload);
+      showAlert('success', '성공', '카테고리가 생성되었습니다.');
+      onChanged?.();
+      return id;
     } catch {
       showAlert('error', '오류 발생', '네트워크 오류가 발생했습니다.');
     }
@@ -466,7 +408,6 @@ interface CategoryFormDialogProps {
 }
 
 function CategoryFormDialog({ category, title, description, onSubmit, children }: CategoryFormDialogProps) {
-  const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [formData, setFormData] = React.useState<Partial<CategoryModel>>({
     name: '',
@@ -519,7 +460,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
             targetId: targetId
           }));
 
-          await savePermissions(updatedCommands);
+          await contentService.savePermissions(updatedCommands);
         } catch (permError) {
           console.error('Failed to save permissions:', permError);
           // Don't block the form close if permission save fails
@@ -527,7 +468,6 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
       }
 
       setOpen(false);
-      router.refresh();
     } catch (error) {
       console.error('Failed to save category:', error);
       // Keep the dialog open on error
@@ -559,7 +499,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="description">설명</Label>
-              <Input
+              <Textarea
                 id="description"
                 name="description"
                 className="col-span-3"

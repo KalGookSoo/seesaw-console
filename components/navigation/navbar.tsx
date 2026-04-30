@@ -1,4 +1,5 @@
 import { Navigations } from '@/settings/navigation';
+import { ThemeToggle } from '@/src/shared/components/theme-toggle';
 import { LuArrowUpRight } from 'react-icons/lu';
 
 import { TokenPayload } from '@/types/auth';
@@ -10,7 +11,6 @@ import { ProfileButton } from '@/components/navigation/profile-button';
 import Search from '@/components/navigation/search';
 import { SignInButton } from '@/components/navigation/sign-in-button';
 import { SheetLeft } from '@/components/sidebar';
-import { ModeToggle } from '@/components/theme-toggle';
 
 interface NavbarProps {
   isAuthenticated: boolean;
@@ -37,7 +37,7 @@ export function Navbar({ isAuthenticated, userInfo, site }: NavbarProps) {
         <Search isAuthenticated={isAuthenticated} />
         <div className="flex gap-2 sm:ml-0">
           {isAuthenticated ? <ProfileButton userInfo={userInfo} /> : <SignInButton />}
-          <ModeToggle />
+          <ThemeToggle />
         </div>
       </div>
     </nav>
@@ -69,7 +69,7 @@ export function NavMenu({ isSheet = false, site }: NavMenuProps) {
             absolute
             activeClassName="font-bold text-primary"
             className="flex items-center gap-1 text-sm"
-            href={item.href}
+            to={item.href}
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noopener noreferrer' : undefined}
           >

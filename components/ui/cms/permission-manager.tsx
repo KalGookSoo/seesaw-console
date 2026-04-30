@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { getPermissions, getRoles } from '@/actions/permission';
+import { contentService } from '@/src/features/content/services/content-service';
 
 import type { PermissionModel } from '@/types/models';
 import { calculateMask, getPermissionsFromMask, Permission, type RolePermission, type SavePermissionCommand } from '@/types/permission';
@@ -27,14 +27,14 @@ export function PermissionManager({ categoryId, onChange }: PermissionManagerPro
         setError(null);
 
         // Fetch all roles and filter out admin roles
-        const allRoles = await getRoles();
+        const allRoles = await contentService.getRoles();
         // Only show regular user roles (exclude 최고관리자, 관리자)
         const roles = allRoles.filter((role) => role.name !== 'ROLE_ADMIN' && role.name !== 'ROLE_MANAGER');
 
         // Fetch existing permissions if in edit mode
         let existingPermissions: PermissionModel[] = [];
         if (categoryId) {
-          existingPermissions = await getPermissions(categoryId);
+          existingPermissions = await contentService.getPermissions(categoryId);
         }
 
         // Create permission map for quick lookup

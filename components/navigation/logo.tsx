@@ -1,24 +1,21 @@
-import Image from 'next/image';
-import { getSavedSite } from '@/actions/site';
-import { Link } from 'lib/transition';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
 
 import { Settings } from '@/types/settings';
+import { Link } from '@/lib/transition';
 
-export async function Logo() {
-  const { currentSite } = await getSavedSite();
+export function Logo() {
+  const { currentSite } = useAuth();
   const displayName = currentSite?.name || Settings.title;
 
   return (
-    <Link href="/" title={`${displayName} main logo`} aria-label={`${displayName} main logo`} className="flex items-center gap-2.5">
-      <Image
+    <Link to="/" title={`${displayName} main logo`} aria-label={`${displayName} main logo`} className="flex items-center gap-2.5">
+      <img
         src={Settings.siteicon}
         alt={`${displayName} main logo`}
         title={`${displayName} main logo`}
         aria-label={`${displayName} main logo`}
         width={34}
         height={34}
-        loading="lazy"
-        decoding="async"
       />
       <span className="text-md font-semibold">{displayName}</span>
     </Link>

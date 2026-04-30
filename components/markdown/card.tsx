@@ -1,8 +1,8 @@
 import { PropsWithChildren } from 'react';
-import Image from 'next/image';
 import { iconMap } from '@/settings/icons';
 import clsx from 'clsx';
-import { Link } from 'lib/transition';
+
+import { Link } from '@/lib/transition';
 
 type CardProps = PropsWithChildren & {
   subtitle?: string;
@@ -57,7 +57,7 @@ export function Card({
       <div>
         {subtitle && variant === 'normal' && <p className="!my-1 text-xs font-semibold text-gray-500 dark:text-gray-400">{subtitle}</p>}
         {image && variant === 'image' && (
-          <Image
+          <img
             src={image}
             alt={title}
             width={400}
@@ -80,13 +80,22 @@ export function Card({
     </div>
   );
 
-  return href ? (
-    <Link href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} className="!no-underline">
-      {content}
-    </Link>
-  ) : (
-    content
-  );
+  if (href) {
+    if (external) {
+      return (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="!no-underline">
+          {content}
+        </a>
+      );
+    }
+    return (
+      <Link to={href} className="!no-underline">
+        {content}
+      </Link>
+    );
+  }
+
+  return content;
 }
 
 export function CardGrid({ children }: PropsWithChildren) {

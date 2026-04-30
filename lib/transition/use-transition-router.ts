@@ -1,6 +1,5 @@
 import { startTransition, useCallback, useMemo } from 'react';
-import { AppRouterInstance, NavigateOptions } from 'next/dist/shared/lib/app-router-context.shared-runtime';
-import { useRouter as useNextRouter } from 'next/navigation';
+import { useNavigate, type NavigateOptions } from 'react-router-dom';
 
 import { useSetFinishViewTransition } from './transition-context';
 
@@ -10,18 +9,22 @@ export type TransitionOptions = {
 
 type NavigateOptionsWithTransition = NavigateOptions & TransitionOptions;
 
-export type TransitionRouter = AppRouterInstance & {
+export type TransitionRouter = {
   push: (href: string, options?: NavigateOptionsWithTransition) => void;
   replace: (href: string, options?: NavigateOptionsWithTransition) => void;
+  back: () => void;
+  forward: () => void;
 };
 
 export function useTransitionRouter() {
-  const router = useNextRouter();
+  const navigate = useNavigate();
   const finishViewTransition = useSetFinishViewTransition();
 
   const triggerTransition = useCallback(
     (cb: () => void, { onTransitionReady }: TransitionOptions = {}) => {
-      if ('startViewTransition' in document) {
+      // @ts-ignore - document.startViewTransition is not in all type definitions yet
+      if (document.startViewTransition) {
+        // @ts-ignore
         const transition = document.startViewTransition(
           () =>
             new Promise<void>((resolve) => {
@@ -44,28 +47,37 @@ export function useTransitionRouter() {
 
   const push = useCallback(
     (href: string, { onTransitionReady, ...options }: NavigateOptionsWithTransition = {}) => {
-      triggerTransition(() => router.push(href, options), {
+      triggerTransition(() => navigate(href, { ...options, replace: false }), {
         onTransitionReady
       });
     },
-    [triggerTransition, router]
+    [triggerTransition, navigate]
   );
 
   const replace = useCallback(
     (href: string, { onTransitionReady, ...options }: NavigateOptionsWithTransition = {}) => {
-      triggerTransition(() => router.replace(href, options), {
+      triggerTransition(() => navigate(href, { ...options, replace: true }), {
         onTransitionReady
       });
     },
-    [triggerTransition, router]
+    [triggerTransition, navigate]
   );
+
+  const back = useCallback(() => {
+    triggerTransition(() => navigate(-1));
+  }, [triggerTransition, navigate]);
+
+  const forward = useCallback(() => {
+    triggerTransition(() => navigate(1));
+  }, [triggerTransition, navigate]);
 
   return useMemo<TransitionRouter>(
     () => ({
-      ...router,
       push,
-      replace
+      replace,
+      back,
+      forward
     }),
-    [push, replace, router]
+    [push, replace, back, forward]
   );
 }

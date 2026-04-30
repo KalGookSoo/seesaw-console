@@ -1,7 +1,11 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import * as React from 'react';
 
-export const FileTree = dynamic(() => import('@/components/markdown/filetree/component'), {
-  ssr: false
-});
+const FileTreeComponent = React.lazy(() => import('@/components/markdown/filetree/component'));
+
+export const FileTree = (props: any) => (
+  <React.Suspense fallback={null}>
+    <FileTreeComponent {...props} />
+  </React.Suspense>
+);

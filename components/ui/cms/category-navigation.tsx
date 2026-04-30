@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { LuChevronDown, LuChevronRight, LuFile, LuFolder, LuFolderOpen } from 'react-icons/lu';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+
 import { CategoryType, type CategoryModel } from '@/types/models';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -13,7 +14,7 @@ interface CategoryNavigationProps {
 }
 
 export function CategoryNavigation({ categories, className }: CategoryNavigationProps) {
-  const searchParams = useSearchParams();
+  const [searchParams] = useSearchParams();
   const selectedCategoryId = searchParams.get('categoryId') || categories[0]?.id;
 
   const sortCategories = React.useCallback((items: CategoryModel[]): CategoryModel[] => {
@@ -37,23 +38,13 @@ export function CategoryNavigation({ categories, className }: CategoryNavigation
   return (
     <div className={cn('flex h-full flex-col space-y-2', className)}>
       <div className="py-2">
-        <h2 className="mb-4 px-2 text-sm font-semibold tracking-tight text-muted-foreground uppercase">
-          카테고리
-        </h2>
+        <h2 className="text-muted-foreground mb-4 px-2 text-sm font-semibold tracking-tight uppercase">카테고리</h2>
         <ScrollArea className="h-[calc(100vh-280px)]">
           <div className="space-y-1 pr-3">
             {sortedCategories.length === 0 ? (
-              <div className="text-muted-foreground px-2 py-4 text-xs text-center italic">
-                카테고리가 없습니다.
-              </div>
+              <div className="text-muted-foreground px-2 py-4 text-center text-xs italic">카테고리가 없습니다.</div>
             ) : (
-              sortedCategories.map((category) => (
-                <CategoryNavItem
-                  key={category.id}
-                  category={category}
-                  selectedId={selectedCategoryId}
-                />
-              ))
+              sortedCategories.map((category) => <CategoryNavItem key={category.id} category={category} selectedId={selectedCategoryId} />)
             )}
           </div>
         </ScrollArea>
@@ -69,11 +60,11 @@ interface CategoryNavItemProps {
 }
 
 function CategoryNavItem({ category, level = 0, selectedId }: CategoryNavItemProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
   const [isOpen, setIsOpen] = React.useState(true);
-  
+
   const hasChildren = category.children && category.children.length > 0;
   const isSelected = selectedId === category.id;
 
@@ -81,7 +72,7 @@ function CategoryNavItem({ category, level = 0, selectedId }: CategoryNavItemPro
     e.stopPropagation();
     const params = new URLSearchParams(searchParams.toString());
     params.set('categoryId', category.id!);
-    router.push(`${pathname}?${params.toString()}`);
+    navigate(`${pathname}?${params.toString()}`);
   };
 
   const toggle = (e: React.MouseEvent) => {
@@ -95,28 +86,24 @@ function CategoryNavItem({ category, level = 0, selectedId }: CategoryNavItemPro
     <div className="select-none">
       <div
         className={cn(
-          'group flex items-center rounded-md px-2 py-1.5 text-sm transition-colors cursor-pointer mb-0.5',
-          isSelected 
-            ? 'bg-primary text-primary-foreground font-medium shadow-sm' 
+          'group mb-0.5 flex cursor-pointer items-center rounded-md px-2 py-1.5 text-sm transition-colors',
+          isSelected
+            ? 'bg-primary text-primary-foreground font-medium shadow-sm'
             : 'hover:bg-accent hover:text-accent-foreground text-muted-foreground hover:text-foreground'
         )}
         style={{ paddingLeft: `${level * 1.25 + 0.5}rem` }}
         onClick={handleSelect}
       >
-        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           {hasChildren ? (
-            <div 
-              onClick={toggle} 
+            <div
+              onClick={toggle}
               className={cn(
-                "p-0.5 rounded transition-colors",
-                isSelected ? "hover:bg-primary-foreground/20" : "hover:bg-accent-foreground/10"
+                'rounded p-0.5 transition-colors',
+                isSelected ? 'hover:bg-primary-foreground/20' : 'hover:bg-accent-foreground/10'
               )}
             >
-              {isOpen ? (
-                <LuChevronDown className="h-3.5 w-3.5 shrink-0" />
-              ) : (
-                <LuChevronRight className="h-3.5 w-3.5 shrink-0" />
-              )}
+              {isOpen ? <LuChevronDown className="h-3.5 w-3.5 shrink-0" /> : <LuChevronRight className="h-3.5 w-3.5 shrink-0" />}
             </div>
           ) : (
             <div className="w-4.5" />
@@ -124,14 +111,12 @@ function CategoryNavItem({ category, level = 0, selectedId }: CategoryNavItemPro
 
           {category.type === CategoryType.STATIC_CONTENT ? (
             <LuFile className={cn('h-4 w-4 shrink-0', isSelected ? 'text-primary-foreground' : 'text-muted-foreground')} />
+          ) : isOpen ? (
+            <LuFolderOpen className={cn('h-4 w-4 shrink-0', isSelected ? 'text-primary-foreground' : 'text-primary')} />
           ) : (
-            isOpen ? (
-              <LuFolderOpen className={cn('h-4 w-4 shrink-0', isSelected ? 'text-primary-foreground' : 'text-primary')} />
-            ) : (
-              <LuFolder className={cn('h-4 w-4 shrink-0', isSelected ? 'text-primary-foreground' : 'text-primary')} />
-            )
+            <LuFolder className={cn('h-4 w-4 shrink-0', isSelected ? 'text-primary-foreground' : 'text-primary')} />
           )}
-          
+
           <span className="truncate">{category.name}</span>
         </div>
       </div>
@@ -139,12 +124,7 @@ function CategoryNavItem({ category, level = 0, selectedId }: CategoryNavItemPro
       {hasChildren && isOpen && (
         <div className="mt-0.5">
           {category.children!.map((child) => (
-            <CategoryNavItem
-              key={child.id}
-              category={child}
-              level={level + 1}
-              selectedId={selectedId}
-            />
+            <CategoryNavItem key={child.id} category={child} level={level + 1} selectedId={selectedId} />
           ))}
         </div>
       )}

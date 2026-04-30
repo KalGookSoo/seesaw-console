@@ -17,12 +17,7 @@ export function decodeJwtPayload(token: string): TokenPayload | null {
     const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
     let json;
 
-    if (typeof window !== 'undefined') {
-      json = atob(base64);
-    } else {
-      // Server-side (Node.js)
-      json = Buffer.from(base64, 'base64').toString('utf-8');
-    }
+    json = atob(base64);
 
     return JSON.parse(json) as TokenPayload;
   } catch {

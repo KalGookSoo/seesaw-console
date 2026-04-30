@@ -1,11 +1,10 @@
-import type { UrlObject } from 'url';
-
-import { useCallback } from 'react';
-import NextLink from 'next/link';
+import React, { useCallback } from 'react';
+import { Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom';
 
 import { useTransitionRouter } from './use-transition-router';
 
-const supportsViewTransitions = typeof document !== 'undefined' && 'startViewTransition' in document;
+// @ts-ignore
+const supportsViewTransitions = typeof document !== 'undefined' && !!document.startViewTransition;
 
 function isModifiedEvent(event: React.MouseEvent): boolean {
   const eventTarget = event.currentTarget as HTMLAnchorElement | SVGAElement;
@@ -24,13 +23,10 @@ function shouldPreserveDefault(e: React.MouseEvent<HTMLAnchorElement>): boolean 
   return e.currentTarget.nodeName.toUpperCase() === 'A' && isModifiedEvent(e);
 }
 
-const formatUrl = (url: string | UrlObject): string =>
-  typeof url === 'string' ? url : new URL(url.pathname || '', window.location.href).toString();
-
-export function Link(props: React.ComponentProps<typeof NextLink>) {
+export function Link(props: RouterLinkProps) {
   const router = useTransitionRouter();
 
-  const { href, as, replace, scroll, onClick, ...rest } = props;
+  const { to, replace, onClick, ...rest } = props;
 
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -45,10 +41,10 @@ export function Link(props: React.ComponentProps<typeof NextLink>) {
       e.preventDefault();
 
       const navigate = replace ? router.replace : router.push;
-      navigate(formatUrl(as ?? href), { scroll: scroll ?? true });
+      navigate(to.toString());
     },
-    [onClick, href, as, replace, scroll, router]
+    [onClick, to, replace, router]
   );
 
-  return <NextLink {...rest} href={href} as={as} onClick={handleClick} />;
+  return <RouterLink {...rest} to={to} replace={replace} onClick={handleClick} />;
 }

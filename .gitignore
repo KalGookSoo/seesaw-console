@@ -45,3 +45,4 @@ next-env.d.ts
 /.aiassistant/
 /.agent/
 /.vscode/
+/local-changes.md

@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Documents } from '@/settings/documents';
 import { LuFileText, LuSearch } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
 
 import { advanceSearch, cn, debounce, highlight, search } from '@/lib/utils';
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -24,7 +24,7 @@ interface SearchProps {
 }
 
 export default function Search({ isAuthenticated }: SearchProps) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [searchedInput, setSearchedInput] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [filteredResults, setFilteredResults] = useState<search[]>([]);
@@ -46,7 +46,7 @@ export default function Search({ isAuthenticated }: SearchProps) {
       if (isOpen && event.key === 'Enter' && filteredResults.length > 2) {
         const selected = filteredResults[0];
         if ('href' in selected) {
-          router.push(selected.href!);
+          navigate(selected.href!);
           setIsOpen(false);
         }
       }
@@ -57,7 +57,7 @@ export default function Search({ isAuthenticated }: SearchProps) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, filteredResults, router]);
+  }, [isOpen, filteredResults, navigate]);
 
   useEffect(() => {
     if (searchedInput.length >= 3) {
@@ -86,7 +86,7 @@ export default function Search({ isAuthenticated }: SearchProps) {
               className={cn(
                 'flex w-full items-center gap-2.5 rounded-sm px-3 text-[15px] transition-all duration-300 hover:bg-neutral-100 dark:hover:bg-neutral-900'
               )}
-              href={href}
+              to={href}
             >
               <div className="flex h-full w-fit items-center gap-1.5 py-3 whitespace-nowrap">
                 <LuFileText className="h-[1.1rem] w-[1.1rem]" /> {doc.title}
@@ -157,7 +157,7 @@ export default function Search({ isAuthenticated }: SearchProps) {
                             className={cn(
                               'flex w-full max-w-[310px] flex-col gap-0.5 rounded-sm p-3 text-[15px] transition-all duration-300 hover:bg-neutral-100 sm:max-w-[480px] dark:hover:bg-neutral-900'
                             )}
-                            href={item.href}
+                            to={item.href}
                           >
                             <div className="flex h-full items-center gap-x-2">
                               <LuFileText className="h-[1.1rem] w-[1.1rem]" />

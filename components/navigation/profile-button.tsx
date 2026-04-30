@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { logout } from '@/actions/auth';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { LuLogOut, LuUser } from 'react-icons/lu';
 
 import { TokenPayload } from '@/types/auth';
@@ -16,8 +16,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export function ProfileButton({ userInfo }: { userInfo: TokenPayload | null }) {
+  const { signOut } = useAuth();
+
   const handleSignOut = async () => {
-    await logout();
+    await signOut();
   };
 
   if (!userInfo) return null;

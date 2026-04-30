@@ -1,14 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import { LuLogIn } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
 
 import { buttonVariants } from '@/components/ui/button';
 
 export function SignInButton() {
   return (
     <Link
-      href="/sign-in"
+      to="/sign-in"
       className={buttonVariants({ variant: 'outline', size: 'icon' })}
       aria-label="Sign in to your account"
       title="Sign In"

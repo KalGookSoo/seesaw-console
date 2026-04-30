@@ -1,5 +1,5 @@
 import { use, useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useLocation } from 'react-router-dom';
 
 import { useHash } from './use-hash';
 
@@ -21,12 +21,13 @@ export function useTrackSuspense(id: string) {
 }
 
 export function useBrowserNativeTransitions() {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const currentPathname = useRef(pathname);
 
   const [currentViewTransition, setCurrentViewTransition] = useState<null | [Promise<void>, () => void]>(null);
 
   useEffect(() => {
+    // @ts-ignore
     if (!('startViewTransition' in document)) {
       return;
     }
@@ -38,7 +39,9 @@ export function useBrowserNativeTransitions() {
         pendingViewTransitionResolve = resolve;
       });
 
+      // @ts-ignore
       const pendingStartViewTransition = new Promise<void>((resolve) => {
+        // @ts-ignore
         document.startViewTransition(() => {
           resolve();
           return pendingViewTransition;

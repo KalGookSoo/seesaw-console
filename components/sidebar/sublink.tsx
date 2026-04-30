@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import { LuChevronDown, LuChevronRight } from 'react-icons/lu';
+import { useLocation } from 'react-router-dom';
 
 import { Paths } from '@/lib/pageroutes';
 import { cn } from '@/lib/utils';
@@ -14,14 +14,14 @@ function isRoute(item: Paths): item is Extract<Paths, { title: string; href: str
 }
 
 export default function SubLink(props: Paths & { level: number; isSheet: boolean }) {
-  const path = usePathname();
+  const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(true);
 
   useEffect(() => {
-    if (isRoute(props) && props.href && path !== props.href && path.includes(props.href)) {
+    if (isRoute(props) && props.href && pathname !== props.href && pathname.includes(props.href)) {
       setIsOpen(true);
     }
-  }, [path, props]);
+  }, [pathname, props]);
 
   if (!isRoute(props)) {
     return null;
@@ -30,7 +30,7 @@ export default function SubLink(props: Paths & { level: number; isSheet: boolean
   const { title, href, items, noLink, level, isSheet } = props;
 
   const Comp = (
-    <Anchor activeClassName="text-primary text-sm font-semibold" href={href}>
+    <Anchor activeClassName="text-primary text-sm font-semibold" to={href}>
       {title}
     </Anchor>
   );

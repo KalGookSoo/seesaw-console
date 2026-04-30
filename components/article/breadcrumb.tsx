@@ -1,9 +1,9 @@
 import { Fragment } from 'react';
 import { toTitleCase } from '@/utils/toTitleCase';
-import { Link } from 'lib/transition';
 import { LuHouse } from 'react-icons/lu';
 
 import { PageRoutes } from '@/lib/pageroutes';
+import { Link } from '@/lib/transition';
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -21,7 +21,7 @@ export function ArticleBreadcrumb({ paths }: { paths: string[] }) {
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link title="Documentation Home" aria-label="Documentation Home" href={PageRoutes[0].href}>
+              <Link title="Documentation Home" aria-label="Documentation Home" to={PageRoutes[0].href}>
                 <LuHouse className="h-4" />
               </Link>
             </BreadcrumbLink>
@@ -32,7 +32,7 @@ export function ArticleBreadcrumb({ paths }: { paths: string[] }) {
               <BreadcrumbSeparator />
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
-                  <Link title={toTitleCase(paths[0])} aria-label={toTitleCase(paths[0])} href={paths[0]}>
+                  <Link title={toTitleCase(paths[0])} aria-label={toTitleCase(paths[0])} to={paths[0]}>
                     {toTitleCase(paths[0])}
                   </Link>
                 </BreadcrumbLink>
@@ -53,7 +53,7 @@ export function ArticleBreadcrumb({ paths }: { paths: string[] }) {
                     <BreadcrumbItem>
                       {index < paths.length - 1 ? (
                         <BreadcrumbLink asChild>
-                          <Link title={toTitleCase(path)} aria-label={toTitleCase(path)} href={href}>
+                          <Link title={toTitleCase(path)} aria-label={toTitleCase(path)} to={href}>
                             {toTitleCase(path)}
                           </Link>
                         </BreadcrumbLink>
@@ -75,7 +75,7 @@ export function ArticleBreadcrumb({ paths }: { paths: string[] }) {
                   <BreadcrumbItem>
                     {index < paths.length - 1 ? (
                       <BreadcrumbLink asChild>
-                        <Link title={toTitleCase(path)} aria-label={toTitleCase(path)} href={href}>
+                        <Link title={toTitleCase(path)} aria-label={toTitleCase(path)} to={href}>
                           {toTitleCase(path)}
                         </Link>
                       </BreadcrumbLink>
