@@ -1,5 +1,3 @@
-'use client';
-
 import * as React from 'react';
 import { contentService } from '@/src/features/content/services/content-service';
 import {
@@ -438,7 +436,7 @@ function CategoryFormDialog({ category, title, description, onSubmit, children }
     }
   }, [open, category]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setIsSaving(true);
 

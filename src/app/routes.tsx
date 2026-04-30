@@ -50,9 +50,7 @@ function HomePage() {
   return (
     <section className="flex min-h-[86.5vh] flex-col items-center justify-center px-2 py-8 text-center">
       <h1 className="mb-4 text-4xl font-bold sm:text-7xl">Seesaw Console</h1>
-      <p className="text-foreground mb-8 max-w-[600px] sm:text-base">
-        Manage your content and site settings efficiently with Seesaw Console.
-      </p>
+      <p className="text-foreground mb-8 max-w-150 sm:text-base">Manage your content and site settings efficiently with Seesaw Console.</p>
 
       <div className="flex items-center gap-5">
         <Link to={href} className={buttonVariants({ className: 'px-6', size: 'lg' })}>

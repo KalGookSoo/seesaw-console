@@ -1,5 +1,3 @@
-'use client';
-
 import * as React from 'react';
 import { LuChevronDown, LuChevronRight, LuFile, LuFolder, LuFolderOpen } from 'react-icons/lu';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';

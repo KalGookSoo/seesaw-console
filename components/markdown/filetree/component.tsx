@@ -1,5 +1,3 @@
-'use client';
-
 import { createContext, memo, ReactElement, ReactNode, useCallback, useContext, useState } from 'react';
 import cn from 'clsx';
 import { FiFileText } from 'react-icons/fi';

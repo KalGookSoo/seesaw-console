@@ -36,7 +36,7 @@ function Logo() {
 
   return (
     <Link to="/" className="flex items-center gap-2.5">
-      <img src={Settings.siteicon} alt={`${displayName} main logo`} className="h-[34px] w-[34px]" />
+      <img src={Settings.siteicon} alt={`${displayName} main logo`} className="h-8.5 w-8.5" />
       <span className="text-md font-semibold">{displayName}</span>
     </Link>
   );
@@ -143,7 +143,7 @@ function Navbar() {
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="flex cursor-pointer md:hidden">
-              <LuAlignLeft className="!size-6" />
+              <LuAlignLeft className="size-6!" />
             </Button>
           </SheetTrigger>
           <SheetContent className="flex h-full flex-col gap-0 px-0" side="left">
@@ -255,10 +255,7 @@ export function RootLayout() {
 export function CmsLayout() {
   return (
     <div className="flex items-start gap-10 pt-10">
-      <aside
-        className="sticky top-26 hidden h-[100vh] min-w-[230px] flex-[1] flex-col overflow-y-auto md:flex"
-        aria-label="Page navigation"
-      >
+      <aside className="sticky top-26 hidden h-screen min-w-57.5 flex-1 flex-col overflow-y-auto md:flex" aria-label="Page navigation">
         <ScrollArea>
           <PageMenu />
         </ScrollArea>

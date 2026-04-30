@@ -1,5 +1,3 @@
-'use client';
-
 import * as React from 'react';
 import { contentService } from '@/src/features/content/services/content-service';
 
@@ -130,7 +128,7 @@ export function PermissionManager({ categoryId, onChange }: PermissionManagerPro
         <div className="divide-y">
           {rolePermissions.map((rp) => (
             <div key={rp.roleId} className="flex items-center gap-4 px-4 py-3">
-              <div className="w-32 flex-shrink-0">
+              <div className="w-32 shrink-0">
                 <div className="text-sm font-medium">{rp.roleAlias}</div>
                 <div className="text-muted-foreground text-xs">{rp.roleName}</div>
               </div>

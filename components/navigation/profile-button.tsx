@@ -1,5 +1,3 @@
-'use client';
-
 import * as React from 'react';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { LuLogOut, LuUser } from 'react-icons/lu';

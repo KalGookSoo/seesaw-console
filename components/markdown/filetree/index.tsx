@@ -1,5 +1,3 @@
-'use client';
-
 import * as React from 'react';
 
 const FileTreeComponent = React.lazy(() => import('@/components/markdown/filetree/component'));

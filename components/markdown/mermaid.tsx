@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import mermaid from 'mermaid';

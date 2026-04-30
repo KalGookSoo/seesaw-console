@@ -123,7 +123,7 @@ function ArticlePanel({ categories }: { categories: CategoryModel[] }) {
 
       {loading ? (
         <Card>
-          <CardContent className="flex min-h-[400px] items-center justify-center py-12">
+          <CardContent className="flex min-h-100 items-center justify-center py-12">
             <Spinner size={40} />
           </CardContent>
         </Card>
@@ -152,7 +152,7 @@ function ArticleSearchForm() {
   const [keyField, setKeyField] = React.useState(searchParams.get('keyField') || 'title');
   const [keyWord, setKeyWord] = React.useState(searchParams.get('keyWord') || '');
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = (e: React.SubmitEvent) => {
     e.preventDefault();
     const params = new URLSearchParams(searchParams.toString());
     if (keyWord) {
@@ -168,7 +168,7 @@ function ArticleSearchForm() {
 
   return (
     <form onSubmit={handleSearch} className="flex items-center gap-2">
-      <Select value={keyField} onChange={(e) => setKeyField(e.target.value)} className="h-9 w-[120px]">
+      <Select value={keyField} onChange={(e) => setKeyField(e.target.value)} className="h-9 w-30">
         <option value="title">제목</option>
         <option value="content">내용</option>
         <option value="createdBy">작성자</option>

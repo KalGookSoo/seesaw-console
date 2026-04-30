@@ -11,7 +11,7 @@ export function SpinnerOverlay() {
   if (!loading) return null;
 
   return (
-    <div className="bg-background/40 fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-sm">
+    <div className="bg-background/40 fixed inset-0 z-100 flex items-center justify-center backdrop-blur-sm">
       <Spinner size={44} />
     </div>
   );

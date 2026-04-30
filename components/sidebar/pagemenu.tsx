@@ -1,5 +1,3 @@
-'use client';
-
 import { Routes } from '@/lib/pageroutes';
 import { Separator } from '@/components/ui/separator';
 import SubLink from '@/components/sidebar/sublink';

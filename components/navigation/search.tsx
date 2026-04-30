@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useMemo, useState } from 'react';
 import { Documents } from '@/settings/documents';
 import { LuFileText, LuSearch } from 'react-icons/lu';
