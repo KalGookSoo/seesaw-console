@@ -40,7 +40,7 @@ interface NewSiteFormData {
 export function NewSitePage() {
   const navigate = useNavigate();
   const [loading, setLoading] = React.useState(false);
-  const [codes, setCodes] = React.useState<CodeModel[]>([]);
+  const [codeTree, setCodeTree] = React.useState<CodeModel[]>([]);
   const [selectedPath, setSelectedPath] = React.useState<string[]>([]);
   const [previews, setPreviews] = React.useState<{ profile: string | null; background: string | null }>({
     profile: null,
@@ -65,9 +65,10 @@ export function NewSitePage() {
   });
 
   React.useEffect(() => {
-    siteService
-      .getDistributionCodes({ name: 'SITE_DISTRIBUTION', isNested: true })
-      .then(setCodes)
+    siteService.getDistributionCodes({ name: 'SITE_DISTRIBUTION', isNested: true })
+      .then((codes) => {
+        setCodeTree(codes);
+      })
       .catch((error) => console.error('Failed to load distribution codes:', error));
   }, []);
 
@@ -85,13 +86,6 @@ export function NewSitePage() {
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
-  };
-
-  const handleHierarchicalSelect = (value: string, level: number) => {
-    const newPath = selectedPath.slice(0, level);
-    newPath[level] = value;
-    setSelectedPath(newPath);
-    setFormData((prev) => ({ ...prev, distributionCode: value }));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -117,7 +111,6 @@ export function NewSitePage() {
       return { ...prev, [key]: null };
     });
 
-    // Reset file input value
     const element = document.getElementById(name) as HTMLInputElement;
     if (element) element.value = '';
   };
@@ -129,7 +122,7 @@ export function NewSitePage() {
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!formData.distributionCode) {
-      window.alert('분류 코드를 선택해주세요.');
+      Alert.alert('입력 확인', '분류 코드를 선택해주세요.');
       return;
     }
 
@@ -155,8 +148,9 @@ export function NewSitePage() {
         backgroundImage: formData.backgroundImage
       });
 
-      window.alert('사이트가 성공적으로 생성되었습니다.');
-      navigate('/sign-in/sites');
+      Alert.alert('성공', '사이트가 성공적으로 생성되었습니다.', [
+        { text: '확인', onPress: () => navigate('/sign-in/sites') }
+      ]);
     } catch (error) {
       Alert.handleApiError(error, '사이트 생성 실패');
     } finally {
@@ -164,19 +158,39 @@ export function NewSitePage() {
     }
   };
 
-  const getOptionsForLevel = (level: number) => {
-    if (level === 0) return codes;
-    let current = codes;
-    for (let i = 0; i < level; i++) {
-      const selectedId = selectedPath[i];
-      const found = current.find(c => c.id === selectedId);
-      if (found && found.children && found.children.length > 0) {
-        current = found.children;
-      } else {
-        return [];
-      }
-    }
-    return current;
+  const renderHierarchicalSelects = (options: CodeModel[] = codeTree, path: string[] = []): React.ReactNode => {
+    if (options.length === 0) return null;
+
+    const level = path.length;
+    const selectedId = selectedPath[level] || '';
+    const selectedNode = options.find((c) => c.id === selectedId);
+
+    return (
+      <React.Fragment key={`level-${level}`}>
+        <Select
+          value={selectedId}
+          onValueChange={(val) => {
+            const newPath = [...path, val];
+            setSelectedPath(newPath);
+            setFormData((prev) => ({ ...prev, distributionCode: val }));
+          }}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder={`${level + 1}단계 분류 선택`} />
+          </SelectTrigger>
+          <SelectContent className="max-h-60 overflow-y-auto">
+            {options.map((code) => (
+              <SelectItem key={code.id} value={code.id!}>
+                {code.description}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {selectedNode && selectedNode.children && selectedNode.children.length > 0 && (
+          renderHierarchicalSelects(selectedNode.children, [...path, selectedId])
+        )}
+      </React.Fragment>
+    );
   };
 
   return (
@@ -197,41 +211,19 @@ export function NewSitePage() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="name">사이트 이름</Label>
-                  <Input
-                    id="name"
-                    name="name"
-                    placeholder="사이트 이름을 입력하세요"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                  />
+                  <Input id="name" name="name" placeholder="사이트 이름을 입력하세요" required value={formData.name} onChange={handleChange} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="domainName">도메인 이름</Label>
                   <div className="relative">
                     <LuGlobe className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-                    <Input
-                      id="domainName"
-                      name="domainName"
-                      placeholder="example.com"
-                      className="pl-10"
-                      required
-                      value={formData.domainName}
-                      onChange={handleChange}
-                    />
+                    <Input id="domainName" name="domainName" placeholder="example.com" className="pl-10" required value={formData.domainName} onChange={handleChange} />
                   </div>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="description">사이트 설명</Label>
-                <Input
-                  id="description"
-                  name="description"
-                  placeholder="사이트에 대한 간단한 설명을 입력하세요"
-                  required
-                  value={formData.description}
-                  onChange={handleChange}
-                />
+                <Input id="description" name="description" placeholder="사이트에 대한 간단한 설명을 입력하세요" value={formData.description} onChange={handleChange} />
               </div>
             </section>
 
@@ -248,13 +240,7 @@ export function NewSitePage() {
                     {previews.profile ? (
                       <div className="relative h-40 w-40 overflow-hidden rounded-lg border bg-muted">
                         <img src={previews.profile} alt="Profile preview" className="h-full w-full object-cover" />
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="icon"
-                          className="absolute top-2 right-2 h-6 w-6 rounded-full"
-                          onClick={() => removeFile('profileImage')}
-                        >
+                        <Button type="button" size="icon" className="absolute top-2 right-2 h-6 w-6 rounded-full" onClick={() => removeFile('profileImage')}>
                           <LuX className="h-4 w-4" />
                         </Button>
                       </div>
@@ -264,14 +250,7 @@ export function NewSitePage() {
                         <span className="text-xs">미리보기 없음</span>
                       </div>
                     )}
-                    <Input
-                      id="profileImage"
-                      name="profileImage"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className="cursor-pointer"
-                    />
+                    <Input id="profileImage" name="profileImage" type="file" accept="image/*" onChange={handleFileChange} className="cursor-pointer" />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -280,13 +259,7 @@ export function NewSitePage() {
                     {previews.background ? (
                       <div className="relative h-40 w-full overflow-hidden rounded-lg border bg-muted">
                         <img src={previews.background} alt="Background preview" className="h-full w-full object-cover" />
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="icon"
-                          className="absolute top-2 right-2 h-6 w-6 rounded-full"
-                          onClick={() => removeFile('backgroundImage')}
-                        >
+                        <Button type="button"  size="icon" className="absolute top-2 right-2 h-6 w-6 rounded-full" onClick={() => removeFile('backgroundImage')}>
                           <LuX className="h-4 w-4" />
                         </Button>
                       </div>
@@ -296,14 +269,7 @@ export function NewSitePage() {
                         <span className="text-xs">미리보기 없음</span>
                       </div>
                     )}
-                    <Input
-                      id="backgroundImage"
-                      name="backgroundImage"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className="cursor-pointer"
-                    />
+                    <Input id="backgroundImage" name="backgroundImage" type="file" accept="image/*" onChange={handleFileChange} className="cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -319,50 +285,9 @@ export function NewSitePage() {
                 <div className="space-y-4">
                   <Label>분류 코드</Label>
                   <div className="space-y-2">
-                    {/* Render level 0 */}
-                    <Select
-                      value={selectedPath[0] || ''}
-                      onValueChange={(val) => handleHierarchicalSelect(val, 0)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="1단계 분류 선택" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {getOptionsForLevel(0).map((code) => (
-                          <SelectItem key={code.id} value={code.id!}>
-                            {code.description}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-
-                    {/* Render subsequent levels if options exist */}
-                    {[1, 2, 3].map((level) => {
-                      const options = getOptionsForLevel(level);
-                      if (options.length === 0) return null;
-                      return (
-                        <Select
-                          key={level}
-                          value={selectedPath[level] || ''}
-                          onValueChange={(val) => handleHierarchicalSelect(val, level)}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder={`${level + 1}단계 분류 선택`} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {options.map((code) => (
-                              <SelectItem key={code.id} value={code.id!}>
-                                {code.description}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      );
-                    })}
+                    {renderHierarchicalSelects()}
                   </div>
-                  {/* Hidden input to store final distributionCode for form submission if needed by native form tools,
-                      but here we use formData state directly in handleSubmit */}
-                  <input type="hidden" name="distributionCode" value={formData.distributionCode} />
+                  <input type="hidden" name="distributionCode" value={formData.distributionCode} required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="tags">태그 (쉼표로 구분)</Label>
@@ -379,24 +304,12 @@ export function NewSitePage() {
               </h3>
               <div className="flex gap-6 pt-2">
                 <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="searchEngineExposed"
-                    checked={formData.searchEngineExposed}
-                    onCheckedChange={(checked) => handleCheckboxChange('searchEngineExposed', checked as boolean)}
-                  />
-                  <Label htmlFor="searchEngineExposed" className="cursor-pointer">
-                    검색엔진 노출
-                  </Label>
+                  <Checkbox id="searchEngineExposed" checked={formData.searchEngineExposed} onCheckedChange={(checked) => handleCheckboxChange('searchEngineExposed', checked as boolean)} />
+                  <Label htmlFor="searchEngineExposed" className="cursor-pointer">검색엔진 노출</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="imageExposed"
-                    checked={formData.imageExposed}
-                    onCheckedChange={(checked) => handleCheckboxChange('imageExposed', checked as boolean)}
-                  />
-                  <Label htmlFor="imageExposed" className="cursor-pointer">
-                    이미지 노출
-                  </Label>
+                  <Checkbox id="imageExposed" checked={formData.imageExposed} onCheckedChange={(checked) => handleCheckboxChange('imageExposed', checked as boolean)} />
+                  <Label htmlFor="imageExposed" className="cursor-pointer">이미지 노출</Label>
                 </div>
               </div>
             </section>
@@ -412,32 +325,17 @@ export function NewSitePage() {
                   <Label htmlFor="contactNumber">연락처</Label>
                   <div className="relative">
                     <LuPhone className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-                    <Input
-                      id="contactNumber"
-                      name="contactNumber"
-                      placeholder="010-1234-5678"
-                      className="pl-10"
-                      required
-                      value={formData.contactNumber}
-                      onChange={handleChange}
-                    />
+                    <Input id="contactNumber" name="contactNumber" placeholder="010-1234-5678" className="pl-10" value={formData.contactNumber} onChange={handleChange} />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="zipcode">우편번호</Label>
-                  <Input id="zipcode" name="zipcode" placeholder="우편번호" required value={formData.zipcode} onChange={handleChange} />
+                  <Input id="zipcode" name="zipcode" placeholder="우편번호" value={formData.zipcode} onChange={handleChange} />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="addressValue">상세 주소</Label>
-                <Input
-                  id="addressValue"
-                  name="addressValue"
-                  placeholder="상세 주소를 입력하세요"
-                  required
-                  value={formData.addressValue}
-                  onChange={handleChange}
-                />
+                <Input id="addressValue" name="addressValue" placeholder="상세 주소를 입력하세요" value={formData.addressValue} onChange={handleChange} />
               </div>
             </section>
 
@@ -449,37 +347,17 @@ export function NewSitePage() {
               </h3>
               <div className="space-y-2">
                 <Label htmlFor="intro">소개글</Label>
-                <Input
-                  id="intro"
-                  name="intro"
-                  placeholder="짧은 소개글을 입력하세요"
-                  required
-                  value={formData.intro}
-                  onChange={handleChange}
-                />
+                <Input id="intro" name="intro" placeholder="짧은 소개글을 입력하세요" value={formData.intro} onChange={handleChange} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="content">본문 내용</Label>
-                <Textarea
-                  id="content"
-                  name="content"
-                  rows={5}
-                  className="min-h-30"
-                  placeholder="상세 내용을 입력하세요"
-                  required
-                  value={formData.content}
-                  onChange={handleChange}
-                />
+                <Textarea id="content" name="content" rows={5} className="min-h-30" placeholder="상세 내용을 입력하세요" value={formData.content} onChange={handleChange} />
               </div>
             </section>
           </CardContent>
           <CardFooter className="flex justify-between border-t p-6">
-            <Button variant="outline" type="button" onClick={() => navigate(-1)} disabled={loading}>
-              취소
-            </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? '생성 중...' : '사이트 생성'}
-            </Button>
+            <Button variant="outline" type="button" onClick={() => navigate(-1)} disabled={loading}>취소</Button>
+            <Button type="submit" disabled={loading}>{loading ? '생성 중...' : '사이트 생성'}</Button>
           </CardFooter>
         </Card>
       </form>

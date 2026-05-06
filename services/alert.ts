@@ -1,24 +1,64 @@
 import { ApiError } from '@/services/api-client';
 
-
-
-
-
-type AlertButton = {
+export type AlertButton = {
   text: string;
   onPress?: () => void;
-  style?: 'default' | 'cancel' | 'destructive';
+  variant?: 'default' | 'outline' | 'destructive' | 'secondary' | 'ghost' | 'link';
+  style?: 'default' | 'cancel' | 'destructive'; // 하위 호환성 유지
 };
+
+export type AlertState = {
+  isOpen: boolean;
+  title: string;
+  message?: string;
+  buttons?: AlertButton[];
+};
+
+type AlertObserver = (state: AlertState) => void;
+let observer: AlertObserver | null = null;
 
 function getMessage(error: unknown): string {
   return error instanceof Error ? error.message : '일시적인 문제가 발생했습니다.';
 }
 
 export const Alert = {
+  _subscribe: (cb: AlertObserver) => {
+    observer = cb;
+  },
+
+  /**
+   * 일반 알림창을 띄웁니다.
+   */
   alert: (title: string, message?: string, buttons?: AlertButton[]) => {
-    window.alert(message ? `${title}\n\n${message}` : title);
-    const confirmButton = buttons?.find((button) => button.style !== 'cancel') ?? buttons?.[0];
-    confirmButton?.onPress?.();
+    if (observer) {
+      observer({
+        isOpen: true,
+        title,
+        message,
+        buttons: buttons || [{ text: '확인', variant: 'default' }]
+      });
+    }
+  },
+
+  /**
+   * 확인/취소가 있는 확인창을 띄웁니다.
+   */
+  confirm: (title: string, message: string, onConfirm: () => void, confirmText = '확인', cancelText = '취소') => {
+    Alert.alert(title, message, [
+      { text: cancelText, variant: 'outline', style: 'cancel' },
+      { text: confirmText, variant: 'default', onPress: onConfirm }
+    ]);
+  },
+
+  close: () => {
+    if (observer) {
+      observer({
+        isOpen: false,
+        title: '',
+        message: '',
+        buttons: []
+      });
+    }
   },
 
   handleApiError: (error: unknown, defaultTitle = '알림') => {

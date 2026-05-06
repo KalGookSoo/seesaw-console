@@ -1,7 +1,7 @@
 import { spinnerService } from '@/services/spinner';
 import { tokenStorage } from '@/services/storage';
 
-import { getApiBaseUrl } from '@/lib/api';
+import { getApiUrl } from '@/lib/api';
 
 export interface JwtPayload {
   sub?: string;
@@ -91,7 +91,8 @@ async function performTokenRefresh(signal?: AbortSignal): Promise<string | null>
   const refreshToken = await tokenStorage.getRefreshToken();
   if (!refreshToken) return null;
 
-  const response = await fetch(`${BASE_URL}/token/refresh`, {
+  const url = getApiUrl('/token/refresh');
+  const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refreshToken }),
@@ -174,11 +175,13 @@ export async function request<T = void>(path: string, options: RequestOptions = 
 
   try {
     const headers = await prepareHeaders(fetchOptions, controller.signal);
-    const response = await fetch(`${BASE_URL}${path}`, {
+    const url = getApiUrl(path);
+    const response = await fetch(url, {
       ...fetchOptions,
       headers,
       signal: controller.signal
     });
+
 
     const body = await parseBody(response);
 

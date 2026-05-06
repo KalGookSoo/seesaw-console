@@ -42,8 +42,15 @@ export const siteService = {
   },
 
   async getSites(): Promise<SiteModel[]> {
-    const data = await apiClient.get<{ sites: SiteModel[] }>('/sites');
-    return data.sites ?? [];
+    return apiClient.get<SiteModel[]>('/api/sites');
+  },
+
+  async getSiteById(id: string): Promise<SiteModel | null> {
+    return apiClient.get<SiteModel>(`/api/sites/${id}`);
+  },
+
+  async getSiteContext(domainName: string): Promise<SiteModel | null> {
+    return apiClient.get<SiteModel>(`/api/sites/by-domain/${domainName}`);
   },
 
   async createSite(payload: CreateSitePayload): Promise<SiteModel | null> {
@@ -70,15 +77,25 @@ export const siteService = {
       formData.append('backgroundImage', payload.backgroundImage);
     }
 
-    const data = await request<{ site?: SiteModel }>('/sites', {
+    return request<SiteModel>('/api/sites', {
       method: 'POST',
       body: formData
     });
-    return data.site ?? null;
   },
 
-  async getDistributionCodes({name, isNested}: {name: string, isNested: boolean}): Promise<CodeModel[]> {
-    const data = await apiClient.get<{ codes: CodeModel[] }>(`/codes?name=${name}&isNested=${isNested}`, { skipSpinner: true });
+  async updateSite(id: string, payload: CreateSitePayload): Promise<SiteModel | null> {
+    // updateSite in yaml uses CreateSiteCommand, but it's application/json
+    // However, if we want to support images, we might need multipart or just use json if no files
+    // If the server expects CreateSiteCommand as JSON for PUT:
+    return apiClient.put<SiteModel>(`/api/sites/${id}`, payload);
+  },
+
+  async deleteSite(id: string): Promise<void> {
+    await apiClient.delete(`/api/sites/${id}`);
+  },
+
+  async getDistributionCodes({ name, isNested }: { name: string; isNested: boolean }): Promise<CodeModel[]> {
+    const data = await apiClient.get<{ codes: CodeModel[] }>(`/api/codes?name=${name}&isNested=${isNested}`, { skipSpinner: true });
     return data.codes ?? [];
   }
 };
