@@ -39,8 +39,6 @@ let isRefreshing = false;
 let refreshSubscribers: Array<(token: string | null) => void> = [];
 let unauthorizedHandler: (() => void) | null = null;
 
-export const BASE_URL = getApiBaseUrl();
-
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -181,7 +179,6 @@ export async function request<T = void>(path: string, options: RequestOptions = 
       headers,
       signal: controller.signal
     });
-
 
     const body = await parseBody(response);
 

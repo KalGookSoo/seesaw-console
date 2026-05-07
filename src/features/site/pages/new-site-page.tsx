@@ -4,8 +4,6 @@ import { siteService } from '@/src/features/site/services/site-service';
 import { LuGlobe, LuImage, LuInfo, LuLayoutTemplate, LuMapPin, LuPhone, LuPlus, LuSettings2, LuTag, LuX } from 'react-icons/lu';
 import { useNavigate } from 'react-router-dom';
 
-
-
 import type { CodeModel } from '@/types/models';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,10 +13,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
-
-
-
-
 
 interface NewSiteFormData {
   name: string;
@@ -65,7 +59,8 @@ export function NewSitePage() {
   });
 
   React.useEffect(() => {
-    siteService.getDistributionCodes({ name: 'SITE_DISTRIBUTION', isNested: true })
+    siteService
+      .getDistributionCodes({ name: 'SITE_DISTRIBUTION', isNested: true })
       .then((codes) => {
         setCodeTree(codes);
       })
@@ -149,7 +144,7 @@ export function NewSitePage() {
       });
 
       Alert.alert('성공', '사이트가 성공적으로 생성되었습니다.', [
-        { text: '확인', onPress: () => navigate('/sign-in/sites') }
+        { text: '확인', onPress: () => navigate('/sign-in/sites', { replace: true }) }
       ]);
     } catch (error) {
       Alert.handleApiError(error, '사이트 생성 실패');
@@ -186,9 +181,10 @@ export function NewSitePage() {
             ))}
           </SelectContent>
         </Select>
-        {selectedNode && selectedNode.children && selectedNode.children.length > 0 && (
-          renderHierarchicalSelects(selectedNode.children, [...path, selectedId])
-        )}
+        {selectedNode &&
+          selectedNode.children &&
+          selectedNode.children.length > 0 &&
+          renderHierarchicalSelects(selectedNode.children, [...path, selectedId])}
       </React.Fragment>
     );
   };
@@ -211,19 +207,40 @@ export function NewSitePage() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="name">사이트 이름</Label>
-                  <Input id="name" name="name" placeholder="사이트 이름을 입력하세요" required value={formData.name} onChange={handleChange} />
+                  <Input
+                    id="name"
+                    name="name"
+                    placeholder="사이트 이름을 입력하세요"
+                    required
+                    value={formData.name}
+                    onChange={handleChange}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="domainName">도메인 이름</Label>
                   <div className="relative">
                     <LuGlobe className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-                    <Input id="domainName" name="domainName" placeholder="example.com" className="pl-10" required value={formData.domainName} onChange={handleChange} />
+                    <Input
+                      id="domainName"
+                      name="domainName"
+                      placeholder="example.com"
+                      className="pl-10"
+                      required
+                      value={formData.domainName}
+                      onChange={handleChange}
+                    />
                   </div>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="description">사이트 설명</Label>
-                <Input id="description" name="description" placeholder="사이트에 대한 간단한 설명을 입력하세요" value={formData.description} onChange={handleChange} />
+                <Input
+                  id="description"
+                  name="description"
+                  placeholder="사이트에 대한 간단한 설명을 입력하세요"
+                  value={formData.description}
+                  onChange={handleChange}
+                />
               </div>
             </section>
 
@@ -238,38 +255,62 @@ export function NewSitePage() {
                   <Label htmlFor="profileImage">프로필 이미지</Label>
                   <div className="flex flex-col gap-3">
                     {previews.profile ? (
-                      <div className="relative h-40 w-40 overflow-hidden rounded-lg border bg-muted">
+                      <div className="bg-muted relative h-40 w-40 overflow-hidden rounded-lg border">
                         <img src={previews.profile} alt="Profile preview" className="h-full w-full object-cover" />
-                        <Button type="button" size="icon" className="absolute top-2 right-2 h-6 w-6 rounded-full" onClick={() => removeFile('profileImage')}>
+                        <Button
+                          type="button"
+                          size="icon"
+                          className="absolute top-2 right-2 h-6 w-6 rounded-full"
+                          onClick={() => removeFile('profileImage')}
+                        >
                           <LuX className="h-4 w-4" />
                         </Button>
                       </div>
                     ) : (
-                      <div className="flex h-40 w-40 flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 text-muted-foreground">
+                      <div className="bg-muted/50 text-muted-foreground flex h-40 w-40 flex-col items-center justify-center rounded-lg border-2 border-dashed">
                         <LuImage className="mb-2 h-8 w-8 opacity-20" />
                         <span className="text-xs">미리보기 없음</span>
                       </div>
                     )}
-                    <Input id="profileImage" name="profileImage" type="file" accept="image/*" onChange={handleFileChange} className="cursor-pointer" />
+                    <Input
+                      id="profileImage"
+                      name="profileImage"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="cursor-pointer"
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="backgroundImage">배경 이미지</Label>
                   <div className="flex flex-col gap-3">
                     {previews.background ? (
-                      <div className="relative h-40 w-full overflow-hidden rounded-lg border bg-muted">
+                      <div className="bg-muted relative h-40 w-full overflow-hidden rounded-lg border">
                         <img src={previews.background} alt="Background preview" className="h-full w-full object-cover" />
-                        <Button type="button"  size="icon" className="absolute top-2 right-2 h-6 w-6 rounded-full" onClick={() => removeFile('backgroundImage')}>
+                        <Button
+                          type="button"
+                          size="icon"
+                          className="absolute top-2 right-2 h-6 w-6 rounded-full"
+                          onClick={() => removeFile('backgroundImage')}
+                        >
                           <LuX className="h-4 w-4" />
                         </Button>
                       </div>
                     ) : (
-                      <div className="flex h-40 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 text-muted-foreground">
+                      <div className="bg-muted/50 text-muted-foreground flex h-40 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed">
                         <LuImage className="mb-2 h-8 w-8 opacity-20" />
                         <span className="text-xs">미리보기 없음</span>
                       </div>
                     )}
-                    <Input id="backgroundImage" name="backgroundImage" type="file" accept="image/*" onChange={handleFileChange} className="cursor-pointer" />
+                    <Input
+                      id="backgroundImage"
+                      name="backgroundImage"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="cursor-pointer"
+                    />
                   </div>
                 </div>
               </div>
@@ -284,14 +325,12 @@ export function NewSitePage() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-4">
                   <Label>분류 코드</Label>
-                  <div className="space-y-2">
-                    {renderHierarchicalSelects()}
-                  </div>
-                  <input type="hidden" name="distributionCode" value={formData.distributionCode} required />
+                  <div className="space-y-2">{renderHierarchicalSelects()}</div>
+                  <input type="hidden" name="distributionCode" value={formData.distributionCode} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="tags">태그 (쉼표로 구분)</Label>
-                  <Input id="tags" name="tags" placeholder="태그1, 태그2, 태그3" required value={formData.tags} onChange={handleChange} />
+                  <Input id="tags" name="tags" placeholder="태그1, 태그2, 태그3" value={formData.tags} onChange={handleChange} />
                 </div>
               </div>
             </section>
@@ -304,12 +343,24 @@ export function NewSitePage() {
               </h3>
               <div className="flex gap-6 pt-2">
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="searchEngineExposed" checked={formData.searchEngineExposed} onCheckedChange={(checked) => handleCheckboxChange('searchEngineExposed', checked as boolean)} />
-                  <Label htmlFor="searchEngineExposed" className="cursor-pointer">검색엔진 노출</Label>
+                  <Checkbox
+                    id="searchEngineExposed"
+                    checked={formData.searchEngineExposed}
+                    onCheckedChange={(checked) => handleCheckboxChange('searchEngineExposed', checked as boolean)}
+                  />
+                  <Label htmlFor="searchEngineExposed" className="cursor-pointer">
+                    검색엔진 노출
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="imageExposed" checked={formData.imageExposed} onCheckedChange={(checked) => handleCheckboxChange('imageExposed', checked as boolean)} />
-                  <Label htmlFor="imageExposed" className="cursor-pointer">이미지 노출</Label>
+                  <Checkbox
+                    id="imageExposed"
+                    checked={formData.imageExposed}
+                    onCheckedChange={(checked) => handleCheckboxChange('imageExposed', checked as boolean)}
+                  />
+                  <Label htmlFor="imageExposed" className="cursor-pointer">
+                    이미지 노출
+                  </Label>
                 </div>
               </div>
             </section>
@@ -325,7 +376,14 @@ export function NewSitePage() {
                   <Label htmlFor="contactNumber">연락처</Label>
                   <div className="relative">
                     <LuPhone className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-                    <Input id="contactNumber" name="contactNumber" placeholder="010-1234-5678" className="pl-10" value={formData.contactNumber} onChange={handleChange} />
+                    <Input
+                      id="contactNumber"
+                      name="contactNumber"
+                      placeholder="010-1234-5678"
+                      className="pl-10"
+                      value={formData.contactNumber}
+                      onChange={handleChange}
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -335,7 +393,13 @@ export function NewSitePage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="addressValue">상세 주소</Label>
-                <Input id="addressValue" name="addressValue" placeholder="상세 주소를 입력하세요" value={formData.addressValue} onChange={handleChange} />
+                <Input
+                  id="addressValue"
+                  name="addressValue"
+                  placeholder="상세 주소를 입력하세요"
+                  value={formData.addressValue}
+                  onChange={handleChange}
+                />
               </div>
             </section>
 
@@ -351,13 +415,25 @@ export function NewSitePage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="content">본문 내용</Label>
-                <Textarea id="content" name="content" rows={5} className="min-h-30" placeholder="상세 내용을 입력하세요" value={formData.content} onChange={handleChange} />
+                <Textarea
+                  id="content"
+                  name="content"
+                  rows={5}
+                  className="min-h-30"
+                  placeholder="상세 내용을 입력하세요"
+                  value={formData.content}
+                  onChange={handleChange}
+                />
               </div>
             </section>
           </CardContent>
           <CardFooter className="flex justify-between border-t p-6">
-            <Button variant="outline" type="button" onClick={() => navigate(-1)} disabled={loading}>취소</Button>
-            <Button type="submit" disabled={loading}>{loading ? '생성 중...' : '사이트 생성'}</Button>
+            <Button variant="outline" type="button" onClick={() => navigate(-1)} disabled={loading}>
+              취소
+            </Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? '생성 중...' : '사이트 생성'}
+            </Button>
           </CardFooter>
         </Card>
       </form>
