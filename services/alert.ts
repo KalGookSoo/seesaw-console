@@ -75,11 +75,11 @@ export const Alert = {
           message = serverMsg || '입력하신 정보를 다시 확인해주세요.';
           break;
         case 401:
-          title = '로그인 필요';
+          title = '신원 확인 필요';
           message = '세션이 만료되었습니다. 다시 로그인해주세요.';
           break;
         case 403:
-          title = '권한 부족';
+          title = '권한 없음';
           message = '해당 작업을 수행할 권한이 없습니다.';
           break;
         case 404:
