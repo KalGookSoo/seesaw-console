@@ -10,10 +10,10 @@ export const description =
 export const keywords = ['React', 'Vite', 'documentation', 'Seesaw', 'open source', 'SEO'];
 export const urlimage = '/images/og-image.png';
 export const imagealt = 'SEESAW Console';
-export const twitterhandle = '@NXCOA';
+export const twitterhandle = '@dorffdoyevskyi';
 
-export const companyname = 'NXCOA';
-export const companylink = 'https://nxcoa.com';
+export const companyname = 'dorffdoyevskyi';
+export const companylink = 'https://github.com/KalGookSoo';
 
 export const branding = true;
 export const totopscroll = true;
