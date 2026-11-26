@@ -1,0 +1,54 @@
+name: 유즈케이스
+description: 사용자의 목표와 시스템의 행위를 정의합니다.
+title: "[유즈케이스] "
+labels: []
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 목표와 범위
+      description: 사용자가 달성할 목표와 대상 기능을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: actors
+    attributes:
+      label: 주체 및 권한
+      description: 주체, 사이트와 필요한 권한을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: preconditions
+    attributes:
+      label: 전제 조건
+      description: 유즈케이스 시작 전에 필요한 상태를 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: flow
+    attributes:
+      label: 기본 흐름
+      description: 사용자 행동과 시스템 응답을 순서대로 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 대안 및 예외 흐름
+      description: 실패, 권한 없음, 빈 상태 등을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 완료 조건
+      description: 성공과 실패 시 결과 및 검증 기준을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 관련 문서 및 미결 사항
+      description: 관련 API, 설계 문서와 정책 결정을 적어 주세요.
+    validations:
+      required: false
