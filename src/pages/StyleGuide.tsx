@@ -1,0 +1,43 @@
+const colors = [
+  ['배경', '--color-background', '#F5F6F3'],
+  ['표면', '--color-surface', '#FFFFFF'],
+  ['기본 글자', '--color-text', '#202722'],
+  ['보조 글자', '--color-muted', '#59665C'],
+  ['테두리', '--color-border', '#CBD2CA'],
+  ['강조', '--color-primary', '#4F6855'],
+  ['오류', '--color-error', '#A43832'],
+  ['성공', '--color-success', '#306A48'],
+  ['주의', '--color-warning', '#805B13'],
+] as const
+
+const sections = [
+  { id: 'atoms', number: '01', title: 'Atoms', description: '버튼, 입력란, 배지 등 가장 작은 인터페이스 요소', examples: ['버튼', '입력 요소', '배지'] },
+  { id: 'molecules', number: '02', title: 'Molecules', description: '기본 요소를 조합한 입력과 탐색 단위', examples: ['입력 필드', '검색 필드', '버튼 그룹'] },
+  { id: 'organisms', number: '03', title: 'Organisms', description: '독립적인 기능을 구성하는 인터페이스', examples: ['로그인 폼', '사이트 카드', '데이터 테이블'] },
+  { id: 'templates', number: '04', title: 'Templates', description: '공통 화면 구조와 반응형 레이아웃', examples: ['인증 화면', '사이트 선택', '관리 화면'] },
+  { id: 'pages', number: '05', title: 'Pages', description: '실제 사용자 흐름을 담은 화면', examples: ['로그인', '사이트 선택', '대시보드'] },
+]
+
+export default function StyleGuide() {
+  return (
+    <div className="guide-layout">
+      <header className="guide-header"><a className="guide-brand" href="/">seesaw <span>console</span></a><span className="guide-header-label">DESIGN SYSTEM / 초안</span></header>
+      <div className="guide-body">
+        <aside className="guide-sidebar" aria-label="스타일 가이드 탐색">
+          <p className="guide-sidebar-label">STYLE GUIDE</p>
+          <nav><a href="#tokens">디자인 토큰</a>{sections.map((section) => <a key={section.id} href={`#${section.id}`}><span>{section.number}</span> {section.title}</a>)}</nav>
+        </aside>
+        <main className="guide-main">
+          <div className="guide-intro"><p className="guide-eyebrow">SEESAW CONSOLE / DESIGN SYSTEM</p><h1>스타일 가이드</h1><p>차분하고 명확한 관리 경험을 위한 디자인 기준입니다.</p><span className="guide-theme">● &nbsp; Sage Workspace</span></div>
+          <section id="tokens" className="guide-section" aria-labelledby="tokens-title">
+            <div className="section-heading"><div><p className="guide-eyebrow">FOUNDATION</p><h2 id="tokens-title">디자인 토큰</h2><p>일관된 화면을 만드는 기본 색상과 시각적 기준입니다.</p></div><span className="section-status">초안</span></div>
+            <h3>색상 팔레트</h3><div className="color-grid">{colors.map(([name, variable, value]) => <div className="color-card" key={variable}><div className="color-swatch" style={{ backgroundColor: `var(${variable})` }} /><div className="color-info"><strong>{name}</strong><span>{value}</span><code>{variable}</code></div></div>)}</div>
+            <div className="foundation-grid"><div><h3>타이포그래피</h3><p className="type-example">명확한 정보, 편안한 작업</p><p>시스템 산세리프 · 본문 14–16px</p></div><div><h3>간격</h3><p>4px 단위를 기준으로 사용합니다.</p><div className="spacing-list">{[4, 8, 12, 16, 24, 32].map((size) => <span key={size}>{size}</span>)}</div></div></div>
+          </section>
+          {sections.map((section) => <section id={section.id} className="guide-section" key={section.id} aria-labelledby={`${section.id}-title`}><div className="section-heading"><div><p className="guide-eyebrow">{section.number} / ATOMIC DESIGN</p><h2 id={`${section.id}-title`}>{section.title}</h2><p>{section.description}</p></div><span className="section-status">준비 중</span></div><div className="placeholder-grid">{section.examples.map((example) => <div className="placeholder-card" key={example}><span className="placeholder-icon" aria-hidden="true">＋</span><strong>{example}</strong><span>컴포넌트 추가 예정</span></div>)}</div></section>)}
+          <footer className="guide-footer">SEESAW CONSOLE <span>·</span> STYLE GUIDE</footer>
+        </main>
+      </div>
+    </div>
+  )
+}
