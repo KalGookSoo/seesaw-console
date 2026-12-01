@@ -19,7 +19,7 @@ export function Dropdown({ id, name, value, defaultValue, onValueChange, disable
   return (
     <Select.Root name={name} value={value} defaultValue={defaultValue} onValueChange={onValueChange} disabled={disabled} required={required}>
       <Select.Trigger id={id} className="dropdown-trigger" aria-label={ariaLabel} aria-describedby={ariaDescribedBy} aria-invalid={invalid || undefined}>
-        <Select.Value placeholder={placeholder} /><Select.Icon aria-hidden="true">⌄</Select.Icon>
+        <Select.Value placeholder={placeholder} /><Select.Icon className="dropdown-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></Select.Icon>
       </Select.Trigger>
       <Select.Portal><Select.Content className="dropdown-content" position="popper" sideOffset={4}>
         <Select.Viewport>{options.map((option) => <Select.Item key={option.value} value={option.value} disabled={option.disabled} className="dropdown-item"><Select.ItemText>{option.label}</Select.ItemText><Select.ItemIndicator aria-hidden="true">✓</Select.ItemIndicator></Select.Item>)}</Select.Viewport>
