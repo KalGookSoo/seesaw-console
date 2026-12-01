@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from './Button'
 import { FormField } from './FormField'
 
@@ -15,8 +15,15 @@ export function SignInForm({ onSubmit, pending = false, error }: SignInFormProps
   const [submitted, setSubmitted] = useState(false)
   const usernameRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
+  const previousError = useRef(error)
   const usernameError = submitted && !username.trim() ? '아이디를 입력해 주세요.' : undefined
-  const passwordError = submitted && !password ? '패스워드를 입력해 주세요.' : undefined
+  const passwordError = submitted && !password ? '패스워드를 입력해 주세요.' : error
+
+  useEffect(() => {
+    if (pending) return
+    if (error && error !== previousError.current) passwordRef.current?.focus()
+    previousError.current = error
+  }, [error, pending])
 
   return <form className="sign-in-form" noValidate aria-label="Sign in" aria-busy={pending} onSubmit={(event) => {
     event.preventDefault()
@@ -33,7 +40,7 @@ export function SignInForm({ onSubmit, pending = false, error }: SignInFormProps
         <button className="sign-in-password-toggle" type="button" disabled={pending} aria-label={showPassword ? '패스워드 숨기기' : '패스워드 보기'} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{!showPassword && <path d="M4 4l16 16" />}</svg></button>
       </div>
     </div>
-    {error && <p className="sign-in-form-error" role="alert">{error}</p>}
+    {error && <span className="visually-hidden" role="alert">{error}</span>}
     <Button type="submit" block disabled={pending}>{pending ? '확인 중…' : 'Sign in'}</Button>
   </form>
 }
