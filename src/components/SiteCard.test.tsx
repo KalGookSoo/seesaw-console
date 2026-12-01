@@ -1,0 +1,26 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { SiteCard } from './SiteCard'
+
+afterEach(cleanup)
+
+test('사이트 정보와 허용된 동작을 표시하고 선택을 전달한다', () => {
+  const select = vi.fn()
+  const edit = vi.fn()
+  render(<SiteCard name="독서 모임" domain="reading.example.com" role="사이트 관리자" onSelect={select} onEdit={edit} />)
+  expect(screen.getByRole('heading', { name: '독서 모임' })).toBeInTheDocument()
+  expect(screen.getByText('reading.example.com')).toBeInTheDocument()
+  expect(screen.getByText('사이트 관리자')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '독서 모임 선택' }))
+  fireEvent.click(screen.getByRole('button', { name: '독서 모임 수정' }))
+  expect(select).toHaveBeenCalledOnce()
+  expect(edit).toHaveBeenCalledOnce()
+  expect(screen.queryByRole('button', { name: '독서 모임 삭제' })).not.toBeInTheDocument()
+})
+
+test('선택 중에는 모든 동작을 비활성화한다', () => {
+  render(<SiteCard name="사이트" role="관리자" onSelect={() => {}} onDelete={() => {}} selecting />)
+  expect(screen.getByRole('article')).toHaveAttribute('aria-busy', 'true')
+  expect(screen.getByRole('button', { name: '사이트 선택 중' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: '사이트 삭제' })).toBeDisabled()
+})
