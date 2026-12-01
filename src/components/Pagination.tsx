@@ -1,4 +1,4 @@
-import * as Popover from '@radix-ui/react-popover'
+import { Popover, PopoverContent, PopoverTrigger } from './Popover'
 import { useId, useState } from 'react'
 import { Button } from './Button'
 import { Input } from './Input'
@@ -34,17 +34,17 @@ export function Pagination({ page, totalPages, onPageChange, label = '페이지 
       <button type="button" className="pagination-button pagination-arrow" aria-label="이전 페이지" disabled={current === 1} onClick={() => onPageChange(current - 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
       <span className="pagination-count" aria-label={`현재 ${current} / ${validTotal} 페이지`} style={{ minWidth: `${String(validTotal).length * 2 + 3}ch` }}>{current} / {validTotal}</span>
       <button type="button" className="pagination-button pagination-arrow" aria-label="다음 페이지" disabled={current === validTotal} onClick={() => onPageChange(current + 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
-      <Popover.Root open={open} onOpenChange={(next) => { if (next) { setDraft(String(current)); setInvalid(false) } setOpen(next) }}>
-        <Popover.Trigger asChild><button type="button" className="pagination-button pagination-arrow" aria-label="페이지 바로가기" title="페이지 바로가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h10M16 9l4 3-4 3M20 12h-7" /></svg></button></Popover.Trigger>
-        <Popover.Portal><Popover.Content className="pagination-popover" aria-label="페이지 바로가기" sideOffset={8} collisionPadding={12} align="end">
+      <Popover open={open} onOpenChange={(next) => { if (next) { setDraft(String(current)); setInvalid(false) } setOpen(next) }}>
+        <PopoverTrigger asChild><button type="button" className="pagination-button pagination-arrow" aria-label="페이지 바로가기" title="페이지 바로가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h10M16 9l4 3-4 3M20 12h-7" /></svg></button></PopoverTrigger>
+        <PopoverContent className="pagination-popover" aria-label="페이지 바로가기" align="end">
           <form onSubmit={(event) => { event.preventDefault(); jump() }}>
             <label htmlFor={inputId}>페이지 바로가기</label>
             <p>1부터 {validTotal}까지 입력하세요.</p>
             <div className="pagination-jump-fields"><Input id={inputId} type="text" inputMode="numeric" value={draft} invalid={invalid} aria-invalid={invalid || undefined} aria-describedby={invalid ? messageId : undefined} onChange={(event) => { setDraft(event.target.value); setInvalid(false) }} /><Button type="submit" size="small">이동</Button></div>
             {invalid && <p className="pagination-jump-error" id={messageId} role="alert">1부터 {validTotal} 사이의 정수를 입력하세요.</p>}
           </form>
-        </Popover.Content></Popover.Portal>
-      </Popover.Root>
+        </PopoverContent>
+      </Popover>
     </div>}
   </nav>
 }

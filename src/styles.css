@@ -192,3 +192,18 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .pagination-jump-fields { display: flex; align-items: center; gap: .5rem; }
 .pagination-jump-fields .input { min-width: 0; flex: 1; }
 .pagination-popover .pagination-jump-error { margin: .5rem 0 0; color: var(--color-error); }
+
+.popover-content { z-index: var(--layer-popover); width: min(20rem, var(--radix-popover-content-available-width)); max-height: var(--radix-popover-content-available-height); overflow: auto; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-surface); background: var(--color-surface); box-shadow: var(--shadow-popover); }
+.popover-content p { margin: .5rem 0 0; color: var(--color-muted); font-size: .875rem; }
+.popover-guide > h4:not(:first-child) { margin-top: 2rem; }
+.popover-guide-example { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 1rem 0; }
+.popover-guide-example > p { margin: 0; }
+.popover-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.popover-heading strong { font-size: .875rem; }
+.popover-close { display: grid; place-items: center; width: 2rem; height: 2rem; margin: -.375rem -.375rem -.375rem 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-muted); font-size: 1.25rem; cursor: pointer; }
+.popover-close:hover { background: #edf1ed; color: var(--color-text); }
+.popover-close:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.popover-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+.popover-content.pagination-popover { width: min(16rem, var(--radix-popover-content-available-width)); }
+.popover-content.pagination-popover p { margin: .25rem 0 .75rem; font-size: .75rem; }
+.popover-content.pagination-popover .pagination-jump-error { margin: .5rem 0 0; }
