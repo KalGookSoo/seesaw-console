@@ -21,27 +21,28 @@ const sections = [
 export default function StyleGuide() {
   return (
     <div className="guide-layout">
-      <header className="guide-header"><a className="guide-brand" href="/">seesaw <span>console</span></a><span className="guide-header-label">DESIGN SYSTEM / 초안</span></header>
+      <header className="guide-header"><h1><a className="guide-brand" href="/">seesaw <span>console</span></a></h1><span className="guide-header-label">DESIGN SYSTEM / 초안</span></header>
       <div className="guide-body">
         <aside className="guide-sidebar" aria-label="스타일 가이드 탐색">
           <p className="guide-sidebar-label">STYLE GUIDE</p>
           <nav><a href="#tokens">디자인 토큰</a>{sections.map((section) => <a key={section.id} href={`#${section.id}`}><span>{section.number}</span> {section.title}</a>)}</nav>
         </aside>
         <main className="guide-main">
-          <div className="guide-intro"><p className="guide-eyebrow">SEESAW CONSOLE / DESIGN SYSTEM</p><h1>스타일 가이드</h1><p>차분하고 명확한 관리 경험을 위한 디자인 기준입니다.</p><span className="guide-theme">● &nbsp; Sage Workspace</span></div>
+          <div className="guide-intro"><p className="guide-eyebrow">SEESAW CONSOLE / DESIGN SYSTEM</p><h2 className="guide-title">스타일 가이드</h2><p>차분하고 명확한 관리 경험을 위한 디자인 기준입니다.</p><span className="guide-theme">● &nbsp; Sage Workspace</span></div>
           <section id="tokens" className="guide-section" aria-labelledby="tokens-title">
-            <div className="section-heading"><div><p className="guide-eyebrow">FOUNDATION</p><h2 id="tokens-title">디자인 토큰</h2><p>일관된 화면을 만드는 기본 색상과 시각적 기준입니다.</p></div><span className="section-status">초안</span></div>
-            <h3>색상 팔레트</h3><div className="color-grid">{colors.map(([name, variable, value]) => <div className="color-card" key={variable}><div className="color-swatch" style={{ backgroundColor: `var(${variable})` }} /><div className="color-info"><strong>{name}</strong><span>{value}</span><code>{variable}</code></div></div>)}</div>
-            <div className="foundation-grid"><div><h3>타이포그래피</h3><p className="type-example">명확한 정보, 편안한 작업</p><p>시스템 산세리프 · 본문 1rem / 0.875rem</p></div><div><h3>간격</h3><p>0.25rem 단위를 기준으로 사용합니다.</p><div className="spacing-list">{['0.25', '0.5', '0.75', '1', '1.5', '2'].map((size) => <span key={size}>{size}rem</span>)}</div></div></div>
+            <div className="section-heading"><div><p className="guide-eyebrow">FOUNDATION</p><h3 id="tokens-title">디자인 토큰</h3><p>일관된 화면을 만드는 기본 색상과 시각적 기준입니다.</p></div><span className="section-status">초안</span></div>
+            <h4>색상 팔레트</h4><div className="color-grid">{colors.map(([name, variable, value]) => <div className="color-card" key={variable}><div className="color-swatch" style={{ backgroundColor: `var(${variable})` }} /><div className="color-info"><strong>{name}</strong><span>{value}</span><code>{variable}</code></div></div>)}</div>
+            <div className="foundation-grid"><div><h4>타이포그래피</h4><p className="type-example">명확한 정보, 편안한 작업</p><p>시스템 산세리프 · 본문 1rem / 0.875rem</p></div><div><h4>간격</h4><p>0.25rem 단위를 기준으로 사용합니다.</p><div className="spacing-list">{['0.25', '0.5', '0.75', '1', '1.5', '2'].map((size) => <span key={size}>{size}rem</span>)}</div></div></div>
+            <div className="foundation-grid"><div><h4>상태별 색상</h4><p>호버 · 포커스 · 비활성</p><div className="token-samples"><span className="state-hover">호버</span><span className="state-focus">포커스</span><span className="state-disabled">비활성</span></div></div><div><h4>형태와 텍스트</h4><p>모서리 0.375 / 0.5rem · 테두리 1px</p><p>그림자: 기본 / 팝오버 · 줄 높이: 1.2 / 1.5 · 굵기: 400 / 500 / 700</p></div></div>
             <div className="grid-guide" aria-labelledby="grid-title">
-              <h3 id="grid-title">반응형 그리드</h3>
+              <h4 id="grid-title">반응형 그리드</h4>
               <p>화면 너비에 따라 열 수와 열 사이 간격, 양쪽 여백이 바뀝니다.</p>
               <div className="grid-rules"><span>모바일 · 768px 미만 · 4열 · 간격 1rem · 여백 1.25rem</span><span>태블릿 · 768–1199px · 8열 · 간격 1.25rem · 여백 2rem</span><span>데스크톱 · 1200px 이상 · 12열 · 간격 1.5rem · 여백 3rem</span></div>
               <div className="grid-preview" aria-label="현재 화면 크기에 따른 그리드 미리보기"><div className="layout-grid">{Array.from({ length: 12 }, (_, index) => <div className="grid-column" key={index} aria-hidden="true">{index + 1}</div>)}</div></div>
               <p className="grid-preview-note">현재 화면 크기에 맞춰 표시됩니다. 최대 콘텐츠 너비는 90rem입니다.</p>
             </div>
           </section>
-          {sections.map((section) => <section id={section.id} className="guide-section" key={section.id} aria-labelledby={`${section.id}-title`}><div className="section-heading"><div><p className="guide-eyebrow">{section.number} / ATOMIC DESIGN</p><h2 id={`${section.id}-title`}>{section.title}</h2><p>{section.description}</p></div><span className="section-status">준비 중</span></div><div className="placeholder-grid">{section.examples.map((example) => <div className="placeholder-card" key={example}><span className="placeholder-icon" aria-hidden="true">＋</span><strong>{example}</strong><span>컴포넌트 추가 예정</span></div>)}</div></section>)}
+          {sections.map((section) => <section id={section.id} className="guide-section" key={section.id} aria-labelledby={`${section.id}-title`}><div className="section-heading"><div><p className="guide-eyebrow">{section.number} / ATOMIC DESIGN</p><h3 id={`${section.id}-title`}>{section.title}</h3><p>{section.description}</p></div><span className="section-status">준비 중</span></div><div className="placeholder-grid">{section.examples.map((example) => <div className="placeholder-card" key={example}><span className="placeholder-icon" aria-hidden="true">＋</span><strong>{example}</strong><span>컴포넌트 추가 예정</span></div>)}</div></section>)}
           <footer className="guide-footer">SEESAW CONSOLE <span>·</span> STYLE GUIDE</footer>
         </main>
       </div>
