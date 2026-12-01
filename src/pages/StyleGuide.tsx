@@ -1,5 +1,6 @@
 import { Link, NavLink, useParams } from 'react-router'
 import { Button, ButtonLink } from '../components/Button'
+import { GuideIllustration } from '../components/GuideIllustration'
 import { Input } from '../components/Input'
 import { Dropdown } from '../components/Dropdown'
 import { Badge } from '../components/Badge'
@@ -75,6 +76,6 @@ export default function StyleGuide() {
               <p className="grid-preview-note">현재 화면 크기에 맞춰 표시됩니다. 최대 콘텐츠 너비는 90rem입니다.</p>
             </div>
           </section>
-      ) : group && item ? <section className="guide-detail" aria-label={`${item.title} 상세`}>{item.ready ? <><h3 className="guide-preview-title">컴포넌트 예시</h3><Preview slug={item.slug} /></> : <div className="placeholder-card"><strong>{item.title}</strong><span>컴포넌트 추가 예정</span></div>}<div className="guide-detail-info"><h3>사용 방법</h3><p>사용 기준과 접근성 안내는 컴포넌트 구현 시 정리합니다.</p></div></section> : group ? <ItemList group={group} /> : <div className="guide-overview"><Link className="guide-item" to="/style-guide/foundation"><strong>디자인 토큰</strong><span>색상 · 타이포그래피 · 간격 · 그리드 →</span></Link>{groups.map((entry) => <Link className="guide-item" key={entry.slug} to={`/style-guide/${entry.slug}`}><strong>{entry.title}</strong><span>{entry.description} →</span></Link>)}</div>}
+      ) : group && item ? <section className="guide-detail" aria-label={`${item.title} 상세`}>{item.ready ? <><h3 className="guide-preview-title">컴포넌트 예시</h3><Preview slug={item.slug} /></> : <div className="placeholder-card"><strong>{item.title}</strong><span>컴포넌트 추가 예정</span></div>}<div className="guide-detail-info"><h3>사용 방법</h3><p>사용 기준과 접근성 안내는 컴포넌트 구현 시 정리합니다.</p></div></section> : group ? <ItemList group={group} /> : <div className="guide-overview"><Link className="guide-item" to="/style-guide/foundation"><GuideIllustration kind="foundation" /><strong>디자인 토큰</strong><span>색상 · 타이포그래피 · 간격 · 그리드 →</span></Link>{groups.map((entry) => <Link className="guide-item" key={entry.slug} to={`/style-guide/${entry.slug}`}><GuideIllustration kind={entry.slug} /><strong>{entry.title}</strong><span>{entry.description} →</span></Link>)}</div>}
       <footer className="guide-footer">SEESAW CONSOLE <span>·</span> STYLE GUIDE</footer></main></div></div>
 }
