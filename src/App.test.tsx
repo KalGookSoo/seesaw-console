@@ -19,3 +19,9 @@ test('미구현 상세 페이지에 예정 상태를 표시한다', () => {
   expect(screen.getByRole('heading', { name: '툴팁', level: 2 })).toBeInTheDocument()
   expect(screen.getByText('컴포넌트 추가 예정')).toBeInTheDocument()
 })
+
+test('상태와 콘텐츠는 별도 페이지로 표시한다', () => {
+  render(<MemoryRouter initialEntries={['/style-guide/atoms/content']}><App /></MemoryRouter>)
+  expect(screen.getByRole('heading', { name: '텍스트와 콘텐츠', level: 2 })).toBeInTheDocument()
+  expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+})
