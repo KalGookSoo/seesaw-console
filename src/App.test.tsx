@@ -1,7 +1,13 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+})
 
 test('홈 화면을 렌더링한다', () => {
   render(<MemoryRouter><App /></MemoryRouter>)
@@ -24,4 +30,13 @@ test('상태와 콘텐츠는 별도 페이지로 표시한다', () => {
   render(<MemoryRouter initialEntries={['/style-guide/atoms/content']}><App /></MemoryRouter>)
   expect(screen.getByRole('heading', { name: '텍스트와 콘텐츠', level: 2 })).toBeInTheDocument()
   expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+})
+
+
+test('스타일 가이드 상세 페이지에서 계층 경로를 제공한다', () => {
+  render(<MemoryRouter initialEntries={['/style-guide/molecules/form-field']}><App /></MemoryRouter>)
+  const breadcrumb = screen.getByRole('navigation', { name: '스타일 가이드 경로' })
+  expect(within(breadcrumb).getByRole('link', { name: '스타일 가이드' })).toHaveAttribute('href', '/style-guide')
+  expect(within(breadcrumb).getByRole('link', { name: 'Molecules' })).toHaveAttribute('href', '/style-guide/molecules')
+  expect(breadcrumb.querySelector('[aria-current="page"]')).toHaveTextContent('입력 필드')
 })

@@ -8,6 +8,7 @@ import { SearchFiltersGuide } from '../components/SearchFiltersGuide'
 import { ButtonGroupGuide } from '../components/ButtonGroupGuide'
 import { AlertGuide } from '../components/AlertGuide'
 import { BreadcrumbGuide } from '../components/BreadcrumbGuide'
+import { Breadcrumb } from '../components/Breadcrumb'
 import { FormField } from '../components/FormField'
 import { Input } from '../components/Input'
 import { Dropdown } from '../components/Dropdown'
@@ -73,9 +74,10 @@ export default function StyleGuide() {
   const item = group?.items.find((entry) => entry.slug === itemSlug)
   const missing = (groupSlug && groupSlug !== 'foundation' && !group) || (itemSlug && (!group || !item)) || (groupSlug === 'foundation' && itemSlug)
   const title = missing ? '페이지를 찾을 수 없습니다' : item?.title ?? (groupSlug === 'foundation' ? '디자인 토큰' : group?.title ?? '스타일 가이드')
+  const breadcrumbItems = groupSlug ? [{ label: '스타일 가이드', to: '/style-guide' }, ...(group && itemSlug ? [{ label: group.title, to: `/style-guide/${group.slug}` }] : [])] : []
   return <div className="guide-layout">
     <div className="guide-body"><aside className="guide-sidebar"><p className="guide-sidebar-label">STYLE GUIDE</p><details className="guide-mobile-nav"><summary>가이드 메뉴</summary><Navigation /></details><div className="guide-desktop-nav"><Navigation /></div></aside>
-      <main className="guide-main"><div className="guide-intro"><p className="guide-eyebrow">SEESAW CONSOLE / DESIGN SYSTEM</p><h2 className="guide-title">{title}</h2><p>{item ? `${group?.title} / ${item.title}` : group?.description ?? 'Seesaw Console의 기본 스타일 가이드입니다. CMS API를 사용하는 다른 웹앱은 각자의 목적에 맞게 별도의 디자인을 적용할 수 있습니다.'}</p>{!groupSlug && <span className="guide-theme">● &nbsp; Sage Workspace</span>}</div>
+      <main className="guide-main"><div className="guide-intro"><Breadcrumb items={breadcrumbItems} current={title} label="스타일 가이드 경로" /><p className="guide-eyebrow">SEESAW CONSOLE / DESIGN SYSTEM</p><h2 className="guide-title">{title}</h2>{!item && <p>{group?.description ?? 'Seesaw Console의 기본 스타일 가이드입니다. CMS API를 사용하는 다른 웹앱은 각자의 목적에 맞게 별도의 디자인을 적용할 수 있습니다.'}</p>}{!groupSlug && <span className="guide-theme">● &nbsp; Sage Workspace</span>}</div>
       {missing ? <Link className="text-link" to="/style-guide">스타일 가이드로 돌아가기</Link> : groupSlug === 'foundation' ? (
 <section id="tokens" className="guide-section" aria-labelledby="tokens-title">
             <div className="section-heading"><div><p className="guide-eyebrow">FOUNDATION</p><h3 id="tokens-title">디자인 토큰</h3><p>일관된 화면을 만드는 기본 색상과 시각적 기준입니다.</p></div></div>
