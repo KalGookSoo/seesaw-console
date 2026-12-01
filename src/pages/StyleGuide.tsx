@@ -33,6 +33,13 @@ export default function StyleGuide() {
             <div className="section-heading"><div><p className="guide-eyebrow">FOUNDATION</p><h2 id="tokens-title">디자인 토큰</h2><p>일관된 화면을 만드는 기본 색상과 시각적 기준입니다.</p></div><span className="section-status">초안</span></div>
             <h3>색상 팔레트</h3><div className="color-grid">{colors.map(([name, variable, value]) => <div className="color-card" key={variable}><div className="color-swatch" style={{ backgroundColor: `var(${variable})` }} /><div className="color-info"><strong>{name}</strong><span>{value}</span><code>{variable}</code></div></div>)}</div>
             <div className="foundation-grid"><div><h3>타이포그래피</h3><p className="type-example">명확한 정보, 편안한 작업</p><p>시스템 산세리프 · 본문 14–16px</p></div><div><h3>간격</h3><p>4px 단위를 기준으로 사용합니다.</p><div className="spacing-list">{[4, 8, 12, 16, 24, 32].map((size) => <span key={size}>{size}</span>)}</div></div></div>
+            <div className="grid-guide" aria-labelledby="grid-title">
+              <h3 id="grid-title">반응형 그리드</h3>
+              <p>화면 너비에 따라 열 수와 열 사이 간격, 양쪽 여백이 바뀝니다.</p>
+              <div className="grid-rules"><span>모바일 · 768px 미만 · 4열 · 간격 16px · 여백 20px</span><span>태블릿 · 768–1199px · 8열 · 간격 20px · 여백 32px</span><span>데스크톱 · 1200px 이상 · 12열 · 간격 24px · 여백 48px</span></div>
+              <div className="grid-preview" aria-label="현재 화면 크기에 따른 그리드 미리보기"><div className="layout-grid">{Array.from({ length: 12 }, (_, index) => <div className="grid-column" key={index} aria-hidden="true">{index + 1}</div>)}</div></div>
+              <p className="grid-preview-note">현재 화면 크기에 맞춰 표시됩니다. 최대 콘텐츠 너비는 1440px입니다.</p>
+            </div>
           </section>
           {sections.map((section) => <section id={section.id} className="guide-section" key={section.id} aria-labelledby={`${section.id}-title`}><div className="section-heading"><div><p className="guide-eyebrow">{section.number} / ATOMIC DESIGN</p><h2 id={`${section.id}-title`}>{section.title}</h2><p>{section.description}</p></div><span className="section-status">준비 중</span></div><div className="placeholder-grid">{section.examples.map((example) => <div className="placeholder-card" key={example}><span className="placeholder-icon" aria-hidden="true">＋</span><strong>{example}</strong><span>컴포넌트 추가 예정</span></div>)}</div></section>)}
           <footer className="guide-footer">SEESAW CONSOLE <span>·</span> STYLE GUIDE</footer>
