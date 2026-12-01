@@ -17,7 +17,7 @@ test('바로가기에서 페이지 번호를 제출하면 이동하고 팝오버
   const change = vi.fn()
   render(<Pagination page={99} totalPages={1000} onPageChange={change} />)
   expect(screen.getByText(/99 \/ 1000/)).toHaveStyle({ minWidth: '11ch' })
-  fireEvent.click(screen.getByRole('button', { name: '바로가기' }))
+  fireEvent.click(screen.getByRole('button', { name: /페이지 바로가기/ }))
   const popup = screen.getByRole('dialog', { name: '페이지 바로가기' })
   const input = within(popup).getByLabelText('페이지 바로가기')
   fireEvent.change(input, { target: { value: '100' } })
@@ -29,7 +29,7 @@ test('바로가기에서 페이지 번호를 제출하면 이동하고 팝오버
 test('범위 밖이나 숫자가 아닌 값은 이동하지 않고 오류를 안내한다', () => {
   const change = vi.fn()
   render(<Pagination page={3} totalPages={10} onPageChange={change} />)
-  fireEvent.click(screen.getByRole('button', { name: '바로가기' }))
+  fireEvent.click(screen.getByRole('button', { name: /페이지 바로가기/ }))
   const input = screen.getByLabelText('페이지 바로가기', { selector: 'input' })
   for (const value of ['', '0', '11', '1.5', 'abc']) {
     fireEvent.change(input, { target: { value } })

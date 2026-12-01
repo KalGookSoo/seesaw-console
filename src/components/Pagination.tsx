@@ -32,10 +32,8 @@ export function Pagination({ page, totalPages, onPageChange, label = '페이지 
   return <nav className="pagination" aria-label={label}>
     {validTotal === 0 ? <span className="pagination-empty">표시할 페이지가 없습니다.</span> : <div className="pagination-controls">
       <button type="button" className="pagination-button pagination-arrow" aria-label="이전 페이지" disabled={current === 1} onClick={() => onPageChange(current - 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
-      <span className="pagination-count" aria-live="polite" aria-atomic="true" style={{ minWidth: `${String(validTotal).length * 2 + 3}ch` }}><span className="sr-only">현재 페이지 </span>{current} / {validTotal}<span className="sr-only"> 페이지</span></span>
-      <button type="button" className="pagination-button pagination-arrow" aria-label="다음 페이지" disabled={current === validTotal} onClick={() => onPageChange(current + 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
       <Popover.Root open={open} onOpenChange={(next) => { if (next) { setDraft(String(current)); setInvalid(false) } setOpen(next) }}>
-        <Popover.Trigger asChild><Button variant="secondary" size="small" className="pagination-jump">바로가기</Button></Popover.Trigger>
+        <Popover.Trigger asChild><button type="button" className="pagination-count" aria-label={`현재 ${current} / ${validTotal} 페이지, 페이지 바로가기`} style={{ minWidth: `${String(validTotal).length * 2 + 3}ch` }}>{current} / {validTotal}</button></Popover.Trigger>
         <Popover.Portal><Popover.Content className="pagination-popover" aria-label="페이지 바로가기" sideOffset={8} collisionPadding={12} align="end">
           <form onSubmit={(event) => { event.preventDefault(); jump() }}>
             <label htmlFor={inputId}>페이지 바로가기</label>
@@ -45,6 +43,7 @@ export function Pagination({ page, totalPages, onPageChange, label = '페이지 
           </form>
         </Popover.Content></Popover.Portal>
       </Popover.Root>
+      <button type="button" className="pagination-button pagination-arrow" aria-label="다음 페이지" disabled={current === validTotal} onClick={() => onPageChange(current + 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     </div>}
   </nav>
 }
