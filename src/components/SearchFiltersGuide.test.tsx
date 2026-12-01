@@ -1,17 +1,19 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import { SearchFiltersGuide } from './SearchFiltersGuide'
 
 afterEach(cleanup)
+beforeAll(() => { vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} }) })
 
-test('검색 조건과 정렬 기준을 표시하고 검색어와 함께 적용한다', () => {
+test('팝오버에서 키워드와 기간을 적용하고 개별 제거한다', () => {
   render(<SearchFiltersGuide />)
-  expect(screen.getByRole('combobox', { name: '검색 대상' })).toHaveTextContent('전체')
-  expect(screen.getByRole('combobox', { name: '정렬 기준' })).toHaveTextContent('최신순')
-  fireEvent.change(screen.getByRole('searchbox', { name: '검색어' }), { target: { value: '사이트' } })
-  fireEvent.submit(screen.getByRole('search', { name: '검색어' }))
-  expect(screen.getByRole('status')).toHaveTextContent('검색 대상: 전체 · 정렬: 최신순 · 검색어: 사이트')
-  fireEvent.click(screen.getByRole('button', { name: '조건 초기화' }))
-  expect(screen.getByRole('searchbox', { name: '검색어' })).toHaveValue('')
-  expect(screen.getByRole('status')).toHaveTextContent('검색 조건이 초기화되었습니다.')
+  fireEvent.click(screen.getByRole('button', { name: '필터' }))
+  fireEvent.change(screen.getByLabelText('키워드'), { target: { value: '  seesaw  ' } })
+  fireEvent.change(screen.getByLabelText('시작일'), { target: { value: '2026-12-01' } })
+  fireEvent.click(screen.getByRole('button', { name: '적용하기' }))
+  expect(screen.getByText('검색어: seesaw')).toBeInTheDocument()
+  expect(screen.getByText('시작일: 2026-12-01')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '검색어: seesaw 필터 제거' }))
+  expect(screen.queryByText('검색어: seesaw')).not.toBeInTheDocument()
+  expect(screen.getByText('시작일: 2026-12-01')).toBeInTheDocument()
 })
