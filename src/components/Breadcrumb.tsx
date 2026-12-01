@@ -16,29 +16,46 @@ function Separator() {
 
 export function Breadcrumb({ items, current, label = '현재 위치' }: BreadcrumbProps) {
   const containerRef = useRef<HTMLElement>(null)
-  const measureRef = useRef<HTMLOListElement>(null)
   const [collapsed, setCollapsed] = useState(false)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
     const container = containerRef.current
-    const measure = measureRef.current
-    if (!container || !measure) return
-    const update = () => setCollapsed(items.length > 1 && measure.scrollWidth > container.clientWidth)
+    if (!container) return
+    const update = () => {
+      if (items.length < 2) { setCollapsed(false); return }
+      const measure = document.createElement('ol')
+      measure.className = 'breadcrumb-list breadcrumb-measure'
+      measure.setAttribute('aria-hidden', 'true')
+      measure.style.cssText = 'position:fixed;left:-10000px;top:0;width:max-content;max-width:none;visibility:hidden;pointer-events:none;flex-wrap:nowrap;white-space:nowrap'
+      for (const item of items) {
+        const entry = document.createElement('li')
+        entry.className = 'breadcrumb-item'
+        const text = document.createElement('span')
+        text.textContent = item.label
+        const separator = document.createElement('span')
+        separator.style.cssText = 'width:1rem;height:1rem;flex:none'
+        entry.append(text, separator)
+        measure.append(entry)
+      }
+      const last = document.createElement('li')
+      last.className = 'breadcrumb-current'
+      last.textContent = current
+      measure.append(last)
+      container.append(measure)
+      const needsCollapse = measure.scrollWidth > container.clientWidth
+      measure.remove()
+      setCollapsed(needsCollapse)
+    }
     update()
     const observer = new ResizeObserver(update)
     observer.observe(container)
-    observer.observe(measure)
     return () => observer.disconnect()
   }, [items, current])
 
   const visibleItems = collapsed ? items.slice(0, 1) : items
   const hiddenItems = collapsed ? items.slice(1) : []
   return <nav ref={containerRef} className="breadcrumb" aria-label={label}>
-    <ol ref={measureRef} className="breadcrumb-list breadcrumb-measure" aria-hidden="true" inert>
-      {items.map((item, index) => <li className="breadcrumb-item" key={`${item.to}-${index}`}><span>{item.label}</span><Separator /></li>)}
-      <li className="breadcrumb-current">{current}</li>
-    </ol>
     <ol className="breadcrumb-list">
       {visibleItems.map((item, index) => <li className="breadcrumb-item" key={`${item.to}-${index}`}><Link to={item.to}>{item.label}</Link><Separator /></li>)}
       {hiddenItems.length > 0 && <li className="breadcrumb-item"><Popover.Root open={open} onOpenChange={setOpen}>

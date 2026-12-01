@@ -17,6 +17,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 test('상위 경로는 링크이고 현재 페이지는 링크가 아닌 현재 위치로 표시한다', () => {
   render(<MemoryRouter><Breadcrumb items={[{ label: '홈', to: '/' }, { label: '사이트', to: '/sites' }]} current="설정" /></MemoryRouter>)
   const nav = screen.getByRole('navigation', { name: '현재 위치' })
+  expect(nav.querySelectorAll('ol')).toHaveLength(1)
   expect(within(nav).getByRole('link', { name: '홈' })).toHaveAttribute('href', '/')
   expect(within(nav).getByRole('link', { name: '사이트' })).toHaveAttribute('href', '/sites')
   expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent('설정')
