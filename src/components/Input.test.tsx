@@ -17,3 +17,9 @@ test('오류와 설명을 접근 가능한 속성으로 전달한다', () => {
   expect(screen.getByRole('textbox', { name: '아이디' })).toHaveAttribute('aria-invalid', 'true')
   expect(screen.getByRole('textbox', { name: '아이디' })).toHaveAccessibleDescription('아이디를 확인하세요.')
 })
+
+test('체크박스와 날짜 입력에 고유 타입과 상태를 유지한다', () => {
+  render(<><Input type="checkbox" aria-label="동의" disabled /><Input type="date" aria-label="날짜" /></>)
+  expect(screen.getByRole('checkbox', { name: '동의' })).toBeDisabled()
+  expect(screen.getByLabelText('날짜')).toHaveAttribute('type', 'date')
+})

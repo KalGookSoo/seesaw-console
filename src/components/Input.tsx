@@ -5,5 +5,11 @@ type InputProps = ComponentPropsWithRef<'input'> & {
 }
 
 export function Input({ invalid = false, className = '', type = 'text', ...props }: InputProps) {
-  return <input type={type} className={`input ${className}`.trim()} aria-invalid={invalid || undefined} {...props} />
+  const appearance = type === 'checkbox' || type === 'radio' ? 'input-choice'
+    : type === 'range' ? 'input-range'
+    : type === 'color' ? 'input-color'
+    : type === 'hidden' ? ''
+    : type === 'button' || type === 'submit' || type === 'reset' || type === 'image' ? ''
+    : 'input'
+  return <input type={type} className={`${appearance} ${className}`.trim()} aria-invalid={invalid || undefined} {...props} />
 }
