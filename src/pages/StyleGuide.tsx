@@ -51,16 +51,20 @@ const groups: { slug: string; title: string; description: string; items: Item[] 
   { slug: 'pages', title: 'Pages', description: '실제 사용자 흐름을 담은 화면', items: [{ slug: 'login', title: '로그인' }, { slug: 'site-selection', title: '사이트 선택' }, { slug: 'dashboard', title: '대시보드' }] },
 ]
 
+function orderedItems(items: Item[]) {
+  return [...items.filter((item) => !item.platform), ...items.filter((item) => item.platform)]
+}
+
 function PlatformBadge() {
   return <span className="guide-platform-badge" title="Seesaw 플랫폼 특화 항목" aria-label="Seesaw 플랫폼 특화">S</span>
 }
 
 function Navigation() {
-  return <nav aria-label="스타일 가이드 탐색"><NavLink end to="/style-guide">전체 개요</NavLink><NavLink to="/style-guide/foundation">디자인 토큰</NavLink>{groups.map((group) => <div key={group.slug}><NavLink end to={`/style-guide/${group.slug}`}>{group.title}</NavLink><div className="guide-nav-items">{group.items.map((item) => <NavLink key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`} title={item.title}><span className="guide-nav-item-label">{item.title}</span>{item.platform && <PlatformBadge />}</NavLink>)}</div></div>)}</nav>
+  return <nav aria-label="스타일 가이드 탐색"><NavLink end to="/style-guide">전체 개요</NavLink><NavLink to="/style-guide/foundation">디자인 토큰</NavLink>{groups.map((group) => <div key={group.slug}><NavLink end to={`/style-guide/${group.slug}`}>{group.title}</NavLink><div className="guide-nav-items">{orderedItems(group.items).map((item) => <NavLink key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`} title={item.title}><span className="guide-nav-item-label">{item.title}</span>{item.platform && <PlatformBadge />}</NavLink>)}</div></div>)}</nav>
 }
 
 function ItemList({ group }: { group: typeof groups[number] }) {
-  return <div className="guide-item-list">{group.items.map((item) => <Link className="guide-item" key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`}><strong>{item.title} {item.platform && <PlatformBadge />}</strong><span>{item.ready ? '예시 보기' : '추가 예정'} <span aria-hidden="true">→</span></span></Link>)}</div>
+  return <div className="guide-item-list">{orderedItems(group.items).map((item) => <Link className="guide-item" key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`}><strong>{item.title} {item.platform && <PlatformBadge />}</strong><span>{item.ready ? '예시 보기' : '추가 예정'} <span aria-hidden="true">→</span></span></Link>)}</div>
 }
 
 function Preview({ slug }: { slug: string }) {

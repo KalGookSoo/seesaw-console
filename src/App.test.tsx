@@ -60,3 +60,16 @@ test('플랫폼 특화 항목만 별도 표식을 제공한다', () => {
   const common = screen.getAllByRole('link', { name: /데이터 테이블/ }).at(-1)!
   expect(within(common).queryByLabelText('Seesaw 플랫폼 특화')).not.toBeInTheDocument()
 })
+
+test('공통 항목 다음에 플랫폼 특화 항목을 표시한다', () => {
+  render(<MemoryRouter initialEntries={['/style-guide/organisms']}><App /></MemoryRouter>)
+  const list = document.querySelector<HTMLElement>('.guide-item-list')!
+  const links = within(list).getAllByRole('link')
+  const labels = links.map((link) => link.hasAttribute('href') && link.querySelector('[aria-label="Seesaw 플랫폼 특화"]') !== null)
+  const firstPlatform = labels.indexOf(true)
+  expect(firstPlatform).toBeGreaterThan(0)
+  expect(labels.slice(firstPlatform).every(Boolean)).toBe(true)
+  const navLinks = [...document.querySelectorAll('.guide-desktop-nav .guide-nav-items a')].filter((link) => link.getAttribute('href')?.startsWith('/style-guide/organisms/'))
+  const platformIndex = navLinks.findIndex((link) => link.querySelector('[aria-label="Seesaw 플랫폼 특화"]'))
+  expect(navLinks.slice(platformIndex).every((link) => link.querySelector('[aria-label="Seesaw 플랫폼 특화"]'))).toBe(true)
+})
