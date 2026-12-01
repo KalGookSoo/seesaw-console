@@ -12,7 +12,7 @@ type ModalContentProps = ComponentPropsWithoutRef<typeof Dialog.Content> & { siz
 
 export function ModalContent({ children, className = '', size = 'medium', ...props }: ModalContentProps) {
   return <Dialog.Portal><Dialog.Overlay className="modal-overlay" /><Dialog.Content aria-modal="true" className={`modal-content modal-content--${size} ${className}`.trim()} {...props}>
-    <Dialog.Close asChild><CloseButton className="modal-close" label="모달 닫기" /></Dialog.Close>
+    <Dialog.Close asChild><CloseButton className="modal-close" label="모달 닫기" size="small" /></Dialog.Close>
     {children}
   </Dialog.Content></Dialog.Portal>
 }
