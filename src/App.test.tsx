@@ -49,6 +49,14 @@ test.each([
   ['/style-guide/templates/settings-permissions', '설정·권한 관리 화면'],
 ])('추가 예정 페이지 %s를 탐색할 수 있다', (path, title) => {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-  expect(screen.getByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: new RegExp(title), level: 2 })).toBeInTheDocument()
   expect(screen.getByText('컴포넌트 추가 예정')).toBeInTheDocument()
+})
+
+test('플랫폼 특화 항목만 별도 표식을 제공한다', () => {
+  render(<MemoryRouter initialEntries={['/style-guide/organisms']}><App /></MemoryRouter>)
+  const cards = screen.getAllByRole('link', { name: /패스워드 발급 결과/ }).at(-1)!
+  expect(within(cards).getByLabelText('Seesaw 플랫폼 특화')).toBeInTheDocument()
+  const common = screen.getAllByRole('link', { name: /데이터 테이블/ }).at(-1)!
+  expect(within(common).queryByLabelText('Seesaw 플랫폼 특화')).not.toBeInTheDocument()
 })

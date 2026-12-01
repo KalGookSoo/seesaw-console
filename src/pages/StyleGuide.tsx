@@ -35,7 +35,7 @@ const colors = [
 ] as const
 
 
-type Item = { slug: string; title: string; ready?: boolean }
+type Item = { slug: string; title: string; ready?: boolean; platform?: boolean }
 const groups: { slug: string; title: string; description: string; items: Item[] }[] = [
   { slug: 'atoms', title: 'Atoms', description: '인터페이스를 이루는 기본 요소', items: [
     { slug: 'button', title: '버튼', ready: true }, { slug: 'input', title: '입력 요소', ready: true }, { slug: 'badge', title: '배지', ready: true }, { slug: 'status', title: '상태와 진행', ready: true }, { slug: 'content', title: '텍스트와 콘텐츠', ready: true },
@@ -44,18 +44,22 @@ const groups: { slug: string; title: string; description: string; items: Item[] 
     { slug: 'form-field', title: '입력 필드', ready: true }, { slug: 'search-field', title: '검색 필드', ready: true }, { slug: 'search-filters', title: '검색 및 정렬 조건', ready: true }, { slug: 'button-group', title: '버튼 그룹', ready: true }, { slug: 'alert', title: '알림', ready: true }, { slug: 'breadcrumb', title: '브레드크럼', ready: true }, { slug: 'pagination', title: '페이지네이션', ready: true }, { slug: 'popover', title: '팝오버', ready: true }, { slug: 'toast', title: '토스트', ready: true }, { slug: 'tooltip', title: '툴팁', ready: true },
   ] },
   { slug: 'organisms', title: 'Organisms', description: '화면의 독립적인 기능 영역', items: [
-    { slug: 'login-form', title: '로그인 폼', ready: true }, { slug: 'site-card', title: '사이트 카드' }, { slug: 'site-list', title: '사이트 목록' }, { slug: 'site-form', title: '사이트 생성·수정 폼' }, { slug: 'site-deletion', title: '사이트 삭제 확인' }, { slug: 'workspace-navigation', title: '워크스페이스 내비게이션' }, { slug: 'data-table', title: '데이터 테이블' }, { slug: 'account-role-management', title: '계정·사이트 역할 관리' }, { slug: 'password-issuance', title: '패스워드 발급 결과' }, { slug: 'password-change', title: '패스워드 변경 폼' }, { slug: 'category-menu-tree', title: '카테고리·메뉴 트리' }, { slug: 'permission-settings', title: '권한 설정' }, { slug: 'content-editor', title: '콘텐츠 편집' }, { slug: 'dashboard-summary', title: '대시보드 요약' }, { slug: 'system-status', title: '시스템 상태' }, { slug: 'confirmation-dialog', title: '확인 대화상자' }, { slug: 'accordion', title: '아코디언' }, { slug: 'card', title: '카드' }, { slug: 'carousel', title: '캐러셀' }, { slug: 'collapse', title: '접기' }, { slug: 'list-group', title: '리스트 그룹' }, { slug: 'modal', title: '모달' }, { slug: 'tabs', title: '내비게이션과 탭' }, { slug: 'navbar', title: '내비게이션 바' }, { slug: 'offcanvas', title: '오프캔버스' }, { slug: 'scrollspy', title: '스크롤스파이' },
+    { slug: 'login-form', title: '로그인 폼', ready: true }, { slug: 'site-card', title: '사이트 카드' }, { slug: 'site-list', title: '사이트 목록', platform: true }, { slug: 'site-form', title: '사이트 생성·수정 폼', platform: true }, { slug: 'site-deletion', title: '사이트 삭제 확인', platform: true }, { slug: 'workspace-navigation', title: '워크스페이스 내비게이션', platform: true }, { slug: 'data-table', title: '데이터 테이블' }, { slug: 'account-role-management', title: '계정·사이트 역할 관리', platform: true }, { slug: 'password-issuance', title: '패스워드 발급 결과', platform: true }, { slug: 'password-change', title: '패스워드 변경 폼', platform: true }, { slug: 'category-menu-tree', title: '카테고리·메뉴 트리', platform: true }, { slug: 'permission-settings', title: '권한 설정', platform: true }, { slug: 'content-editor', title: '콘텐츠 편집', platform: true }, { slug: 'dashboard-summary', title: '대시보드 요약', platform: true }, { slug: 'system-status', title: '시스템 상태', platform: true }, { slug: 'confirmation-dialog', title: '확인 대화상자', platform: true }, { slug: 'accordion', title: '아코디언' }, { slug: 'card', title: '카드' }, { slug: 'carousel', title: '캐러셀' }, { slug: 'collapse', title: '접기' }, { slug: 'list-group', title: '리스트 그룹' }, { slug: 'modal', title: '모달' }, { slug: 'tabs', title: '내비게이션과 탭' }, { slug: 'navbar', title: '내비게이션 바' }, { slug: 'offcanvas', title: '오프캔버스' }, { slug: 'scrollspy', title: '스크롤스파이' },
   ] },
-  { slug: 'templates', title: 'Templates', description: '공통 화면 구조와 레이아웃', items: [{ slug: 'auth', title: '인증 화면' }, { slug: 'site-selection', title: '사이트 선택' }, { slug: 'management', title: '워크스페이스 공통 화면' }, { slug: 'list-management', title: '목록 관리 화면' }, { slug: 'detail-edit', title: '상세·편집 화면' }, { slug: 'dashboard', title: '대시보드 화면' }, { slug: 'settings-permissions', title: '설정·권한 관리 화면' }] },
+  { slug: 'templates', title: 'Templates', description: '공통 화면 구조와 레이아웃', items: [{ slug: 'auth', title: '인증 화면' }, { slug: 'site-selection', title: '사이트 선택' }, { slug: 'management', title: '워크스페이스 공통 화면' }, { slug: 'list-management', title: '목록 관리 화면', platform: true }, { slug: 'detail-edit', title: '상세·편집 화면', platform: true }, { slug: 'dashboard', title: '대시보드 화면', platform: true }, { slug: 'settings-permissions', title: '설정·권한 관리 화면', platform: true }] },
   { slug: 'pages', title: 'Pages', description: '실제 사용자 흐름을 담은 화면', items: [{ slug: 'login', title: '로그인' }, { slug: 'site-selection', title: '사이트 선택' }, { slug: 'dashboard', title: '대시보드' }] },
 ]
 
+function PlatformBadge() {
+  return <span className="guide-platform-badge" title="Seesaw 플랫폼 특화 항목" aria-label="Seesaw 플랫폼 특화">S</span>
+}
+
 function Navigation() {
-  return <nav aria-label="스타일 가이드 탐색"><NavLink end to="/style-guide">전체 개요</NavLink><NavLink to="/style-guide/foundation">디자인 토큰</NavLink>{groups.map((group) => <div key={group.slug}><NavLink end to={`/style-guide/${group.slug}`}>{group.title}</NavLink><div className="guide-nav-items">{group.items.map((item) => <NavLink key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`}>{item.title}</NavLink>)}</div></div>)}</nav>
+  return <nav aria-label="스타일 가이드 탐색"><NavLink end to="/style-guide">전체 개요</NavLink><NavLink to="/style-guide/foundation">디자인 토큰</NavLink>{groups.map((group) => <div key={group.slug}><NavLink end to={`/style-guide/${group.slug}`}>{group.title}</NavLink><div className="guide-nav-items">{group.items.map((item) => <NavLink key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`}>{item.title}{item.platform && <PlatformBadge />}</NavLink>)}</div></div>)}</nav>
 }
 
 function ItemList({ group }: { group: typeof groups[number] }) {
-  return <div className="guide-item-list">{group.items.map((item) => <Link className="guide-item" key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`}><strong>{item.title}</strong><span>{item.ready ? '예시 보기' : '추가 예정'} <span aria-hidden="true">→</span></span></Link>)}</div>
+  return <div className="guide-item-list">{group.items.map((item) => <Link className="guide-item" key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`}><strong>{item.title} {item.platform && <PlatformBadge />}</strong><span>{item.ready ? '예시 보기' : '추가 예정'} <span aria-hidden="true">→</span></span></Link>)}</div>
 }
 
 function Preview({ slug }: { slug: string }) {
@@ -86,8 +90,8 @@ export default function StyleGuide() {
   const title = missing ? '페이지를 찾을 수 없습니다' : item?.title ?? (groupSlug === 'foundation' ? '디자인 토큰' : group?.title ?? '스타일 가이드')
   const breadcrumbItems = groupSlug ? [{ label: '스타일 가이드', to: '/style-guide' }, ...(group && itemSlug ? [{ label: group.title, to: `/style-guide/${group.slug}` }] : [])] : []
   return <div className="guide-layout">
-    <div className="guide-body"><aside className="guide-sidebar"><p className="guide-sidebar-label">STYLE GUIDE</p><details className="guide-mobile-nav"><summary>가이드 메뉴</summary><Navigation /></details><div className="guide-desktop-nav"><Navigation /></div></aside>
-      <main className="guide-main"><div className="guide-intro"><Breadcrumb items={breadcrumbItems} current={title} label="스타일 가이드 경로" /><p className="guide-eyebrow">SEESAW CONSOLE / DESIGN SYSTEM</p><h2 className="guide-title">{title}</h2>{!item && <p>{group?.description ?? 'Seesaw Console의 기본 스타일 가이드입니다. CMS API를 사용하는 다른 웹앱은 각자의 목적에 맞게 별도의 디자인을 적용할 수 있습니다.'}</p>}{!groupSlug && <span className="guide-theme">● &nbsp; Sage Workspace</span>}</div>
+    <div className="guide-body"><aside className="guide-sidebar"><p className="guide-sidebar-label">STYLE GUIDE</p><p className="guide-platform-legend"><PlatformBadge /> Seesaw 플랫폼 특화</p><details className="guide-mobile-nav"><summary>가이드 메뉴</summary><Navigation /></details><div className="guide-desktop-nav"><Navigation /></div></aside>
+      <main className="guide-main"><div className="guide-intro"><Breadcrumb items={breadcrumbItems} current={title} label="스타일 가이드 경로" /><p className="guide-eyebrow">SEESAW CONSOLE / DESIGN SYSTEM</p><h2 className="guide-title">{title} {item?.platform && <PlatformBadge />}</h2>{!item && <p>{group?.description ?? 'Seesaw Console의 기본 스타일 가이드입니다. CMS API를 사용하는 다른 웹앱은 각자의 목적에 맞게 별도의 디자인을 적용할 수 있습니다.'}</p>}{!groupSlug && <span className="guide-theme">● &nbsp; Sage Workspace</span>}</div>
       {missing ? <Link className="text-link" to="/style-guide">스타일 가이드로 돌아가기</Link> : groupSlug === 'foundation' ? (
 <section id="tokens" className="guide-section" aria-labelledby="tokens-title">
             <div className="section-heading"><div><p className="guide-eyebrow">FOUNDATION</p><h3 id="tokens-title">디자인 토큰</h3><p>일관된 화면을 만드는 기본 색상과 시각적 기준입니다.</p></div></div>
