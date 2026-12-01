@@ -1,36 +1,24 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
 import { Pagination } from './Pagination'
 
-let resize: () => void
-beforeEach(() => {
-  vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resize = callback } observe() {} disconnect() {} })
-})
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+afterEach(cleanup)
 
-test('많은 페이지에서 현재 위치와 처음·끝을 표시하고 이동한다', () => {
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(700)
+test('현재 페이지와 전체 페이지를 표시하고 이전·다음으로 이동한다', () => {
   const change = vi.fn()
-  render(<Pagination page={50} totalPages={100} onPageChange={change} />)
-  const nav = screen.getByRole('navigation', { name: '페이지 탐색' })
-  expect(within(nav).getByRole('button', { name: '50페이지' })).toHaveAttribute('aria-current', 'page')
-  for (const number of [1, 49, 51, 100]) expect(within(nav).getByRole('button', { name: `${number}페이지` })).toBeInTheDocument()
-  fireEvent.click(within(nav).getByRole('button', { name: '다음 페이지' }))
-  expect(change).toHaveBeenCalledWith(51)
+  render(<Pagination page={50} totalPages={1000} onPageChange={change} />)
+  expect(screen.getByText(/50 \/ 1000/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '이전 페이지' }))
+  fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
+  expect(change.mock.calls).toEqual([[49], [51]])
 })
 
-test('좁아지면 주변 번호를 줄이고 다시 넓어지면 복원한다', () => {
-  let width = 700
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width)
-  render(<Pagination page={50} totalPages={100} onPageChange={() => {}} />)
-  expect(screen.getByRole('button', { name: '49페이지' })).toBeInTheDocument()
-  width = 320
-  act(() => resize())
-  expect(screen.queryByRole('button', { name: '49페이지' })).not.toBeInTheDocument()
-  for (const number of [1, 50, 100]) expect(screen.getByRole('button', { name: `${number}페이지` })).toBeInTheDocument()
-  width = 700
-  act(() => resize())
-  expect(screen.getByRole('button', { name: '49페이지' })).toBeInTheDocument()
+test('페이지 자릿수가 바뀌어도 표시 영역의 너비를 유지한다', () => {
+  const { rerender } = render(<Pagination page={99} totalPages={1000} onPageChange={() => {}} />)
+  const count = screen.getByText(/99 \/ 1000/)
+  expect(count).toHaveStyle({ minWidth: '11ch' })
+  rerender(<Pagination page={100} totalPages={1000} onPageChange={() => {}} />)
+  expect(screen.getByText(/100 \/ 1000/)).toHaveStyle({ minWidth: '11ch' })
 })
 
 test('처음과 마지막에서 이전·다음을 비활성화하고 빈 결과를 표시한다', () => {
