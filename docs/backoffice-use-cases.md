@@ -15,7 +15,7 @@
 
 ## 인증 사실 확인
 
-- `seesaw-web-v2`: 네이버 OAuth 인가 코드를 웹 서버에서 네이버 액세스 토큰으로 교환하고, `seesaw-api`의 `/api/oauth2/naver/token`에 전달한다. API는 네이버 프로필을 확인하고 사이트에 연결한 후 JWT를 발급한다. 웹과 백오피스의 인증 수단은 다르지만 API 계정 모델을 공유한다.
+- CMS API를 구독하는 웹앱의 인증 예: 네이버 OAuth 인가 코드를 웹 서버에서 네이버 액세스 토큰으로 교환하고, `seesaw-api`의 `/api/oauth2/naver/token`에 전달한다. API는 네이버 프로필을 확인하고 사이트에 연결한 후 JWT를 발급한다. 웹과 백오피스의 인증 수단은 다르지만 API 계정 모델을 공유한다.
 - 백오피스의 현행 API: `/api/sign-in`은 사용자명으로 계정을 조회하고 `PasswordEncoder.matches`로 패스워드와 계정 상태를 검증한 뒤 액세스·리프레시 JWT를 발급한다. 현재 설정은 `BCryptPasswordEncoder`다. API는 토큰을 JSON과 HttpOnly 쿠키로 반환한다. 배포 도메인에서 어떤 전달 방식을 사용할지는 미정이다.
 - `look3915`, `yasha_bread`의 실제 패스워드 설정과 역할·사이트 매핑은 운영 DB를 조회하지 않아 확인되지 않았다. 패스워드 보유 여부나 역할 조합은 운영자가 검증해야 한다. 계정 보유와 특정 사이트 관리 권한은 별개의 조건이다.
 
@@ -78,7 +78,7 @@ flowchart TD
 
 **주체:** 방문자 및 인증된 사용자.
 
-**흐름:** 랜딩에서 서비스 소개, 콘솔과 API의 관계, 주요 기능과 기술 구성을 확인하고 sign-in 또는 스타일 가이드로 이동한다. 스타일 가이드는 인증 없이 탐색할 수 있다.
+**흐름:** 랜딩에서 서비스 소개, 콘솔과 API의 관계, 주요 기능과 기술 구성을 확인하고 sign-in 또는 스타일 가이드로 이동한다. 스타일 가이드는 콘솔의 기본 스타일을 설명하며 인증 없이 탐색할 수 있다. CMS API를 구독하는 다른 웹앱은 별도의 스타일 가이드를 사용할 수 있다.
 
 ## UC-01 sign-in
 
@@ -179,6 +179,5 @@ SSO는 보류한다. 웹은 네이버 로그인, 백오피스는 패스워드 �
 
 ## 참고 구현
 
-- `seesaw-web-v2/app/oauth2/exchange/route.ts`, `lib/naver-oauth2-server.ts`
 - `seesaw-api`의 `SignApiController`, `DefaultAuthenticationService`, `DefaultNaverAccessTokenService`, `SeesawApiSecurityConfig`
 - `seesaw-api`의 `SiteApiController`, `DefaultSiteService`, `SiteCreateEventListener`, `SiteAuthorizationService`
