@@ -113,3 +113,18 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 :where(*):hover::-webkit-scrollbar-thumb, :where(*):focus-within::-webkit-scrollbar-thumb { background: #a9baaa; }
 :where(*)::-webkit-scrollbar-track { background: transparent; }
 @media (hover: none) { :where(*) { scrollbar-color: #a9baaa transparent; } :where(*)::-webkit-scrollbar-thumb { background: #a9baaa; } }
+
+.button-group { display: inline-flex; max-width: 100%; vertical-align: middle; }
+.button-group--horizontal { flex-direction: row; overflow-x: auto; padding: 3px; margin: -3px; }
+.button-group--vertical { flex-direction: column; padding: 3px; margin: -3px; }
+.button-group > .button { position: relative; flex: 0 0 auto; border-radius: 0; }
+.button-group > .button:hover, .button-group > .button:focus-visible { z-index: 1; }
+.button-group > .button[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.button-group > .button[aria-pressed="true"]:hover { background: var(--color-primary-hover); }
+.button-group--horizontal > .button + .button { margin-left: calc(-1 * var(--border-width)); }
+.button-group--horizontal > .button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+.button-group--horizontal > .button:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.button-group--vertical > .button + .button { margin-top: calc(-1 * var(--border-width)); }
+.button-group--vertical > .button:first-child { border-radius: var(--radius-control) var(--radius-control) 0 0; }
+.button-group--vertical > .button:last-child { border-radius: 0 0 var(--radius-control) var(--radius-control); }
+.button-group > .button:only-child { border-radius: var(--radius-control); }
