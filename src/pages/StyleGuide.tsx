@@ -19,9 +19,9 @@ const colors = [
 ] as const
 
 const sections = [
-  { id: 'atoms', number: '01', title: 'Atoms', description: '버튼, 입력란, 배지 등 가장 작은 인터페이스 요소', examples: ['버튼', '입력 요소', '배지'] },
-  { id: 'molecules', number: '02', title: 'Molecules', description: '기본 요소를 조합한 입력과 탐색 단위', examples: ['입력 필드', '검색 필드', '버튼 그룹'] },
-  { id: 'organisms', number: '03', title: 'Organisms', description: '독립적인 기능을 구성하는 인터페이스', examples: ['로그인 폼', '사이트 카드', '데이터 테이블'] },
+  { id: 'atoms', number: '01', title: 'Atoms', description: '버튼, 입력란, 배지 등 가장 작은 인터페이스 요소', examples: ['버튼', '입력 요소', '배지', '닫기 버튼'] },
+  { id: 'molecules', number: '02', title: 'Molecules', description: '기본 요소를 조합한 입력과 탐색 단위', examples: ['입력 필드', '검색 필드', '버튼 그룹', '알림', '브레드크럼', '페이지네이션', '팝오버', '토스트', '툴팁'] },
+  { id: 'organisms', number: '03', title: 'Organisms', description: '독립적인 기능을 구성하는 인터페이스', examples: ['로그인 폼', '사이트 카드', '데이터 테이블', '아코디언', '카드', '캐러셀', '접기', '리스트 그룹', '모달', '내비게이션과 탭', '내비게이션 바', '오프캔버스', '스크롤스파이'] },
   { id: 'templates', number: '04', title: 'Templates', description: '공통 화면 구조와 반응형 레이아웃', examples: ['인증 화면', '사이트 선택', '관리 화면'] },
   { id: 'pages', number: '05', title: 'Pages', description: '실제 사용자 흐름을 담은 화면', examples: ['로그인', '사이트 선택', '대시보드'] },
 ]
