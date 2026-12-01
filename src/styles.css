@@ -243,3 +243,6 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .guide-sidebar nav .guide-nav-items a { display: flex; align-items: center; justify-content: space-between; gap: .375rem; min-width: 0; }
 .guide-sidebar nav .guide-nav-item-label { min-width: 0; margin: 0; overflow: hidden; color: inherit; font: inherit; text-overflow: ellipsis; white-space: nowrap; }
 .guide-sidebar nav .guide-nav-items .guide-platform-badge { flex: none; margin: 0; }
+.guide-sidebar { min-width: 0; }
+.guide-sidebar nav { grid-template-columns: minmax(0, 1fr); }
+.guide-sidebar nav > div, .guide-nav-items { min-width: 0; }
