@@ -22,7 +22,7 @@ export function Output({ className = '', ...props }: ComponentPropsWithoutRef<'o
   return <output className={`display-output ${className}`.trim()} {...props} />
 }
 
-type TextTag = 'p' | 'span' | 'strong' | 'em' | 'small' | 'code' | 'time' | 'mark'
+type TextTag = 'p' | 'span' | 'strong' | 'em' | 'small' | 'code' | 'time' | 'mark' | 'kbd'
 type TextProps = { as?: TextTag; children: ReactNode; className?: string; dateTime?: string }
 export function Text({ as: Tag = 'p', className = '', ...props }: TextProps) {
   return <Tag className={`text-${Tag} ${className}`.trim()} {...props} />
