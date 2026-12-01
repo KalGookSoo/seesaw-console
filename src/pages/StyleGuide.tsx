@@ -59,7 +59,6 @@ export default function StyleGuide() {
   const missing = (groupSlug && groupSlug !== 'foundation' && !group) || (itemSlug && (!group || !item)) || (groupSlug === 'foundation' && itemSlug)
   const title = missing ? '페이지를 찾을 수 없습니다' : item?.title ?? (groupSlug === 'foundation' ? '디자인 토큰' : group?.title ?? '스타일 가이드')
   return <div className="guide-layout">
-    <header className="guide-header"><h1><Link className="guide-brand" to="/">seesaw <span>console</span></Link></h1><span className="guide-header-label">DESIGN SYSTEM / 초안</span></header>
     <div className="guide-body"><aside className="guide-sidebar"><p className="guide-sidebar-label">STYLE GUIDE</p><details className="guide-mobile-nav"><summary>가이드 메뉴</summary><Navigation /></details><div className="guide-desktop-nav"><Navigation /></div></aside>
       <main className="guide-main"><div className="guide-intro"><p className="guide-eyebrow">SEESAW CONSOLE / DESIGN SYSTEM</p><h2 className="guide-title">{title}</h2><p>{item ? `${group?.title} / ${item.title}` : group?.description ?? '차분하고 명확한 관리 경험을 위한 디자인 기준입니다.'}</p>{!groupSlug && <span className="guide-theme">● &nbsp; Sage Workspace</span>}</div>
       {missing ? <Link className="text-link" to="/style-guide">스타일 가이드로 돌아가기</Link> : groupSlug === 'foundation' ? (
@@ -77,5 +76,5 @@ export default function StyleGuide() {
             </div>
           </section>
       ) : group && item ? <section className="guide-detail" aria-label={`${item.title} 상세`}>{item.ready ? <><h3 className="guide-preview-title">컴포넌트 예시</h3><Preview slug={item.slug} /></> : <div className="placeholder-card"><strong>{item.title}</strong><span>컴포넌트 추가 예정</span></div>}<div className="guide-detail-info"><h3>사용 방법</h3><p>사용 기준과 접근성 안내는 컴포넌트 구현 시 정리합니다.</p></div></section> : group ? <ItemList group={group} /> : <div className="guide-overview"><Link className="guide-item" to="/style-guide/foundation"><GuideIllustration kind="foundation" /><strong>디자인 토큰</strong><span>색상 · 타이포그래피 · 간격 · 그리드 →</span></Link>{groups.map((entry) => <Link className="guide-item" key={entry.slug} to={`/style-guide/${entry.slug}`}><GuideIllustration kind={entry.slug} /><strong>{entry.title}</strong><span>{entry.description} →</span></Link>)}</div>}
-      <footer className="guide-footer">SEESAW CONSOLE <span>·</span> STYLE GUIDE</footer></main></div></div>
+      </main></div></div>
 }

@@ -5,7 +5,7 @@ import App from './App'
 
 test('홈 화면을 렌더링한다', () => {
   render(<MemoryRouter><App /></MemoryRouter>)
-  expect(screen.getByRole('heading', { name: 'Seesaw Console' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: /우리의 공간을/ })).toBeInTheDocument()
 })
 
 test('스타일 가이드에서 컴포넌트 상세로 이동할 수 있다', () => {
