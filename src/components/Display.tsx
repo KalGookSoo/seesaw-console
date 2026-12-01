@@ -14,6 +14,17 @@ export function Meter({ label, className = '', ...props }: MeterProps) {
   return <meter className={`meter ${className}`.trim()} aria-label={label} {...props} />
 }
 
+type CircularMeterProps = { label: string; value: number; max?: number }
+export function CircularMeter({ label, value, max = 100 }: CircularMeterProps) {
+  const safeMax = Number.isFinite(max) && max > 0 ? max : 100
+  const safeValue = Number.isFinite(value) ? Math.min(safeMax, Math.max(0, value)) : 0
+  const percent = Math.round((safeValue / safeMax) * 100)
+  return <div className="circular-meter" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={safeValue} aria-valuetext={`${percent}% 사용 중`}>
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle className="circular-meter-track" cx="60" cy="60" r="49" /><circle className="circular-meter-value" cx="60" cy="60" r="49" pathLength="100" strokeDasharray={`${percent} 100`} /></svg>
+    <div className="circular-meter-center" aria-hidden="true"><strong>{percent}%</strong><span>사용 중</span></div>
+  </div>
+}
+
 export function FieldLabel({ className = '', ...props }: ComponentPropsWithoutRef<'label'>) {
   return <label className={`field-label ${className}`.trim()} {...props} />
 }

@@ -17,3 +17,11 @@ test('제목 계층과 이미지 대체 텍스트, 링크 주소를 유지한다
   expect(screen.getByRole('img', { name: '사이트 로고' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: '사이트' })).toHaveAttribute('href', '/sites')
 })
+
+test('원형 사용량은 시각적 값과 접근 가능한 값을 함께 제공한다', async () => {
+  const { CircularMeter } = await import('./Display')
+  render(<CircularMeter label="저장 공간" value={40} max={100} />)
+  const meter = screen.getByRole('meter', { name: '저장 공간' })
+  expect(meter).toHaveAttribute('aria-valuenow', '40')
+  expect(meter).toHaveAttribute('aria-valuetext', '40% 사용 중')
+})
