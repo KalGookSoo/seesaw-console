@@ -1,13 +1,20 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert } from './Alert'
 import { Button } from './Button'
 
 export function AlertGuide() {
   const [visible, setVisible] = useState(true)
+  const [closing, setClosing] = useState(false)
   const restoreRef = useRef<HTMLButtonElement>(null)
 
+  useEffect(() => {
+    if (!closing) return
+    const timer = window.setTimeout(() => { setVisible(false); setClosing(false) }, 160)
+    return () => window.clearTimeout(timer)
+  }, [closing])
+
   function dismiss() {
-    setVisible(false)
+    setClosing(true)
     restoreRef.current?.focus()
   }
 
@@ -28,7 +35,7 @@ export function AlertGuide() {
     <div className="alert-guide-stack"><Alert variant="warning" title="게시 전 확인이 필요합니다" action={<Button variant="outline" size="small">설정 확인</Button>}>공개 설정을 확인한 뒤 게시해 주세요.</Alert></div>
     <h4>닫을 수 있는 알림</h4>
     <p>닫은 알림은 아래 버튼으로 다시 확인할 수 있습니다.</p>
-    <div className="alert-guide-stack">{visible && <Alert title="새로운 관리 기능 안내" onDismiss={dismiss}>워크스페이스에서 사이트를 관리할 수 있습니다.</Alert>}<div><button ref={restoreRef} type="button" className="button button--secondary button--small" onClick={() => setVisible(true)}>알림 다시 표시</button></div></div>
+    <div className="alert-guide-stack">{visible && <Alert title="새로운 관리 기능 안내" className={closing ? 'alert--leaving' : undefined} aria-hidden={closing || undefined} inert={closing} onDismiss={dismiss}>워크스페이스에서 사이트를 관리할 수 있습니다.</Alert>}<div><button ref={restoreRef} type="button" className="button button--secondary button--small" onClick={() => { setClosing(false); setVisible(true) }}>알림 다시 표시</button></div></div>
     <h4>스크린리더 안내</h4>
     <p>일반 안내는 자동으로 읽지 않습니다. 작업 결과처럼 새로 발생한 메시지에만 status를, 즉시 알려야 하는 오류에만 alert 역할을 사용합니다.</p>
   </div>

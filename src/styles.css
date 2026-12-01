@@ -142,3 +142,9 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .alert-action { margin-top: .75rem; }
 .alert .alert-close { flex: none; margin: -.375rem -.375rem 0 0; border-color: transparent; background: transparent; color: var(--color-muted); }
 .alert .alert-close:hover { background: rgb(32 39 34 / .07); color: var(--color-text); }
+
+.alert { animation: alert-enter 200ms ease-out both; }
+.alert--leaving { animation: alert-leave 160ms ease-in both; pointer-events: none; }
+@keyframes alert-enter { from { opacity: 0; transform: translateY(-.375rem); } to { opacity: 1; transform: translateY(0); } }
+@keyframes alert-leave { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-.375rem); } }
+@media (prefers-reduced-motion: reduce) { .alert, .alert--leaving { animation-duration: 1ms; } }
