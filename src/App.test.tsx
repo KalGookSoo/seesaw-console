@@ -40,3 +40,15 @@ test('스타일 가이드 상세 페이지에서 계층 경로를 제공한다',
   expect(within(breadcrumb).getByRole('link', { name: 'Molecules' })).toHaveAttribute('href', '/style-guide/molecules')
   expect(breadcrumb.querySelector('[aria-current="page"]')).toHaveTextContent('입력 필드')
 })
+
+test.each([
+  ['/style-guide/organisms/site-deletion', '사이트 삭제 확인'],
+  ['/style-guide/organisms/password-issuance', '패스워드 발급 결과'],
+  ['/style-guide/organisms/permission-settings', '권한 설정'],
+  ['/style-guide/templates/list-management', '목록 관리 화면'],
+  ['/style-guide/templates/settings-permissions', '설정·권한 관리 화면'],
+])('추가 예정 페이지 %s를 탐색할 수 있다', (path, title) => {
+  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  expect(screen.getByRole('heading', { name: title, level: 2 })).toBeInTheDocument()
+  expect(screen.getByText('컴포넌트 추가 예정')).toBeInTheDocument()
+})
