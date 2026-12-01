@@ -21,8 +21,8 @@ test('스타일 가이드에서 컴포넌트 상세로 이동할 수 있다', ()
 })
 
 test('미구현 상세 페이지에 예정 상태를 표시한다', () => {
-  render(<MemoryRouter initialEntries={['/style-guide/molecules/tooltip']}><App /></MemoryRouter>)
-  expect(screen.getByRole('heading', { name: '툴팁', level: 2 })).toBeInTheDocument()
+  render(<MemoryRouter initialEntries={['/style-guide/organisms/modal']}><App /></MemoryRouter>)
+  expect(screen.getByRole('heading', { name: '모달', level: 2 })).toBeInTheDocument()
   expect(screen.getByText('컴포넌트 추가 예정')).toBeInTheDocument()
 })
 
