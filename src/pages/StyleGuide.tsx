@@ -55,7 +55,7 @@ function PlatformBadge() {
 }
 
 function Navigation() {
-  return <nav aria-label="스타일 가이드 탐색"><NavLink end to="/style-guide">전체 개요</NavLink><NavLink to="/style-guide/foundation">디자인 토큰</NavLink>{groups.map((group) => <div key={group.slug}><NavLink end to={`/style-guide/${group.slug}`}>{group.title}</NavLink><div className="guide-nav-items">{group.items.map((item) => <NavLink key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`}>{item.title}{item.platform && <PlatformBadge />}</NavLink>)}</div></div>)}</nav>
+  return <nav aria-label="스타일 가이드 탐색"><NavLink end to="/style-guide">전체 개요</NavLink><NavLink to="/style-guide/foundation">디자인 토큰</NavLink>{groups.map((group) => <div key={group.slug}><NavLink end to={`/style-guide/${group.slug}`}>{group.title}</NavLink><div className="guide-nav-items">{group.items.map((item) => <NavLink key={item.slug} to={`/style-guide/${group.slug}/${item.slug}`} title={item.title}><span className="guide-nav-item-label">{item.title}</span>{item.platform && <PlatformBadge />}</NavLink>)}</div></div>)}</nav>
 }
 
 function ItemList({ group }: { group: typeof groups[number] }) {
