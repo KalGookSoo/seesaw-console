@@ -36,15 +36,16 @@ test('검색 결과가 없거나 조회에 실패한 상태를 구분한다', ()
 })
 
 
-test('할당된 사이트 선택 화면은 추가와 삭제 없이 편집 모드를 제공한다', () => {
+test('할당된 사이트 선택 화면은 추가와 삭제 없이 각 사이트의 편집을 제공한다', () => {
   const select = vi.fn()
   const edit = vi.fn()
   render(<SiteList variant="assigned" sites={sites} onSelect={select} onEdit={edit} onDelete={() => {}} onCreate={() => {}} />)
   expect(screen.queryByRole('button', { name: /사이트 추가|삭제/ })).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '독서 모임 선택' }))
   expect(select).toHaveBeenCalledWith('one')
-  fireEvent.click(screen.getByRole('button', { name: '사이트 편집' }))
   fireEvent.click(screen.getByRole('button', { name: '독서 모임 수정' }))
   expect(edit).toHaveBeenCalledWith('one')
-  expect(screen.getByRole('button', { name: '마을 기록 수정' })).toBeDisabled()
+  expect(screen.queryByRole('button', { name: '마을 기록 수정' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: '사이트 편집' })).not.toBeInTheDocument()
+  expect(select).toHaveBeenCalledOnce()
 })

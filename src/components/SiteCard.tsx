@@ -20,18 +20,18 @@ type SiteCardProps = Readonly<{
   onDelete?: () => void
   selecting?: boolean
   variant?: 'default' | 'profile'
-  editing?: boolean
 }>
 
-export function SiteCard({ name, role, domain, description, tags, address, contactNumber, searchEngineExposed, imageExposed, onSelect, onEdit, onDelete, selecting = false, variant = 'default', editing = false }: SiteCardProps) {
+export function SiteCard({ name, role, domain, description, tags, address, contactNumber, searchEngineExposed, imageExposed, onSelect, onEdit, onDelete, selecting = false, variant = 'default' }: SiteCardProps) {
   const tagList = (tags ?? '').split(',').map((tag) => tag.trim()).filter(Boolean)
   const hasDetails = Boolean(description || tagList.length || address?.value || address?.zipcode || contactNumber || searchEngineExposed !== undefined || imageExposed !== undefined)
   if (variant === 'profile') return <article className="site-profile" aria-busy={selecting}>
-    <button className="site-profile-select" type="button" onClick={editing ? onEdit : onSelect} disabled={selecting || (editing && !onEdit)} aria-label={`${name} ${editing ? '수정' : selecting ? '선택 중' : '선택'}`}>
-      <span className="site-profile-symbol" aria-hidden="true">{Array.from(name.trim())[0] || 'S'}{editing && onEdit && <span className="site-profile-pencil">✎</span>}</span>
+    <button className="site-profile-select" type="button" onClick={onSelect} disabled={selecting} aria-label={`${name} ${selecting ? '선택 중' : '선택'}`}>
+      <span className="site-profile-symbol" aria-hidden="true">{Array.from(name.trim())[0] || 'S'}</span>
       <span className="site-profile-name">{name}</span><span className="site-profile-domain">{domain || '도메인 미설정'}</span><Badge variant="primary">{role}</Badge>
-      {editing && !onEdit && <span className="site-profile-unavailable">수정할 수 없습니다</span>}{selecting && <Spinner label="사이트 선택 중" />}
+      {selecting && <Spinner label="사이트 선택 중" />}
     </button>
+    {onEdit && <Button className="site-profile-edit" size="small" variant="secondary" iconOnly onClick={onEdit} disabled={selecting} aria-label={`${name} 수정`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg></Button>}
   </article>
   return <Card className="site-card" aria-busy={selecting}>
     <CardBody className="site-card-body">
