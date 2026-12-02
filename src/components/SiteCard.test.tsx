@@ -24,3 +24,12 @@ test('선택 중에는 모든 동작을 비활성화한다', () => {
   expect(screen.getByRole('button', { name: '사이트 선택 중' })).toBeDisabled()
   expect(screen.getByRole('button', { name: '사이트 삭제' })).toBeDisabled()
 })
+
+test('삭제가 허용되면 별도 동작으로 전달한다', () => {
+  const select = vi.fn()
+  const remove = vi.fn()
+  render(<SiteCard name="독서 모임" role="관리자" onSelect={select} onDelete={remove} />)
+  fireEvent.click(screen.getByRole('button', { name: '독서 모임 삭제' }))
+  expect(remove).toHaveBeenCalledOnce()
+  expect(select).not.toHaveBeenCalled()
+})
