@@ -1,3 +1,4 @@
+import { CloseButton } from './CloseButton'
 import * as Popover from '@radix-ui/react-popover'
 import { useId, useState } from 'react'
 import { Badge } from './Badge'
@@ -27,7 +28,7 @@ export function SearchFilters({ value, onChange }: Props) {
     <Popover.Root open={open} onOpenChange={(next) => { if (next) setDraft(value); setOpen(next) }}>
       <Popover.Trigger asChild><Button variant="secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z" /></svg>필터 {chips.length > 0 && <span className="filter-count" aria-label={`적용된 필터 ${chips.length}개`}>{chips.length}</span>}</Button></Popover.Trigger>
       <Popover.Portal><Popover.Content className="search-filter-popover" side="bottom" align="start" sideOffset={8} collisionPadding={12} aria-label="검색 필터">
-        <div className="search-filter-heading"><div><strong>검색 필터</strong><p>조건을 선택하고 적용해 주세요.</p></div><Popover.Close asChild><Button variant="secondary" iconOnly size="small" aria-label="필터 닫기">×</Button></Popover.Close></div>
+        <div className="search-filter-heading"><div><strong>검색 필터</strong><p>조건을 선택하고 적용해 주세요.</p></div><Popover.Close asChild><CloseButton size="small" label="필터 닫기" /></Popover.Close></div>
         <form onSubmit={(event) => { event.preventDefault(); if (!invalidRange) { onChange({ ...draft, keyword: draft.keyword.trim() }); setOpen(false) } }}>
           <div className="search-filter-fields"><FilterField label="검색 대상" value={draft.field} onValueChange={(field) => setDraft({ ...draft, field })} options={searchOptions} />
             <div><label className="form-field-label" htmlFor={`${id}-keyword`}>키워드</label><Input id={`${id}-keyword`} type="search" placeholder="검색어를 입력하세요" value={draft.keyword} onChange={(event) => setDraft({ ...draft, keyword: event.target.value })} /></div>
