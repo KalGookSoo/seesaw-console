@@ -19,11 +19,20 @@ type SiteCardProps = Readonly<{
   onEdit?: () => void
   onDelete?: () => void
   selecting?: boolean
+  variant?: 'default' | 'profile'
+  editing?: boolean
 }>
 
-export function SiteCard({ name, role, domain, description, tags, address, contactNumber, searchEngineExposed, imageExposed, onSelect, onEdit, onDelete, selecting = false }: SiteCardProps) {
+export function SiteCard({ name, role, domain, description, tags, address, contactNumber, searchEngineExposed, imageExposed, onSelect, onEdit, onDelete, selecting = false, variant = 'default', editing = false }: SiteCardProps) {
   const tagList = (tags ?? '').split(',').map((tag) => tag.trim()).filter(Boolean)
   const hasDetails = Boolean(description || tagList.length || address?.value || address?.zipcode || contactNumber || searchEngineExposed !== undefined || imageExposed !== undefined)
+  if (variant === 'profile') return <article className="site-profile" aria-busy={selecting}>
+    <button className="site-profile-select" type="button" onClick={editing ? onEdit : onSelect} disabled={selecting || (editing && !onEdit)} aria-label={`${name} ${editing ? '수정' : selecting ? '선택 중' : '선택'}`}>
+      <span className="site-profile-symbol" aria-hidden="true">{Array.from(name.trim())[0] || 'S'}{editing && onEdit && <span className="site-profile-pencil">✎</span>}</span>
+      <span className="site-profile-name">{name}</span><span className="site-profile-domain">{domain || '도메인 미설정'}</span><Badge variant="primary">{role}</Badge>
+      {editing && !onEdit && <span className="site-profile-unavailable">수정할 수 없습니다</span>}{selecting && <Spinner label="사이트 선택 중" />}
+    </button>
+  </article>
   return <Card className="site-card" aria-busy={selecting}>
     <CardBody className="site-card-body">
       <div className="site-card-top"><div className="site-card-identity"><span className="site-card-symbol" aria-hidden="true">{Array.from(name.trim())[0] || 'S'}</span><div className="site-card-info"><h5>{name}</h5><p>{domain || '도메인 미설정'}</p></div></div><Badge variant="primary">{role}</Badge></div>
