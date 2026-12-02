@@ -33,3 +33,15 @@ test('삭제가 허용되면 별도 동작으로 전달한다', () => {
   expect(remove).toHaveBeenCalledOnce()
   expect(select).not.toHaveBeenCalled()
 })
+
+test('상세 정보는 클릭으로 열리고 제공된 값만 표시한다', () => {
+  render(<SiteCard name="독서 모임" role="관리자" onSelect={() => {}} description="함께 책을 읽습니다." tags="독서, 모임" searchEngineExposed={false} />)
+  fireEvent.click(screen.getByRole('button', { name: '독서 모임 상세 정보' }))
+  const popup = screen.getByRole('dialog', { name: '독서 모임 상세 정보' })
+  expect(popup).toHaveTextContent('함께 책을 읽습니다.')
+  expect(popup).toHaveTextContent('독서, 모임')
+  expect(popup).toHaveTextContent('비허용')
+  expect(popup).not.toHaveTextContent('연락처')
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(screen.queryByRole('dialog', { name: '독서 모임 상세 정보' })).not.toBeInTheDocument()
+})
