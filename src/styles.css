@@ -316,3 +316,6 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .tabs-vertical { display: flex; gap: 1.5rem; }.tabs-vertical .tabs-list { flex-direction: column; align-items: stretch; min-width: 9rem; border-bottom: 0; border-right: 1px solid var(--color-border); }.tabs-vertical .tabs-trigger { justify-content: flex-start; border-bottom: 0; border-right: 2px solid transparent; }.tabs-vertical .tabs-trigger[data-state="active"] { border-right-color: var(--color-primary); }.tabs-vertical-content { min-width: 0; }.tabs-vertical .tabs-panel { padding-top: 0.625rem; }
 .tabs-navigation { display: flex; max-width: 100%; overflow-x: auto; border-bottom: 1px solid var(--color-border); }
 @media (max-width: 480px) { .tabs-vertical { gap: 0.75rem; }.tabs-vertical .tabs-list { min-width: 6rem; }.tabs-trigger, .tabs-navigation a { padding-inline: 0.75rem; } }
+.tabs-guide > h4:not(:first-child) { margin-top: 2.5rem; }
+.tabs-guide > h4 { margin-bottom: 0.5rem; }
+.tabs-guide > h4 + p { margin: 0 0 1rem; line-height: 1.5; }
