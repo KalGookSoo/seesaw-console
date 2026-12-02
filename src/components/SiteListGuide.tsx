@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from './Button'
-import { SiteEditForm } from './SiteEditForm'
+import { SiteFormModal } from './SiteFormModal'
 import type { SiteEditValues } from './SiteEditForm'
 import { Modal, ModalClose, ModalContent, ModalDescription, ModalTitle } from './Modal'
 import { SiteList } from './SiteList'
@@ -30,7 +30,7 @@ export function SiteListGuide() {
     <h4>스태프 · 할당된 사이트</h4><p className="site-list-guide-intro">할당된 사이트만 표시하며, 추가와 삭제는 제공하지 않습니다.</p>
     <SiteList variant="assigned" sites={siteItems.filter((site) => site.id === 'archive')} onSelect={(id) => describe(id, '선택')} onEdit={openEdit} />
     <p className="site-list-guide-result" role="status">{message}</p>
-    <Modal open={!!editing} onOpenChange={(open) => { if (!open) setEditId(null) }}><ModalContent className="site-edit-modal" size="large"><ModalTitle>사이트 정보 수정</ModalTitle><ModalDescription>사이트 정보를 수정합니다. 예시 화면에서만 반영됩니다.</ModalDescription>{editing && <SiteEditForm key={editing.id} initialValues={{ name: editing.name, domain: editing.domain, description: editing.description, distributionCode: editing.distributionCode ?? 'COMMUNITY', tags: editing.tags, contactNumber: editing.contactNumber ?? '042-000-0000', intro: editing.intro ?? editing.description, content: editing.content ?? editing.description, themeColor: editing.themeColor ?? '', backgroundColor: editing.backgroundColor ?? '', address: editing.address ?? { value: '', zipcode: '' }, searchEngineExposed: editing.searchEngineExposed ?? false, imageExposed: editing.imageExposed ?? false }} onSave={(values) => { setSiteItems((items) => items.map((site) => site.id === editId ? { ...site, ...values } : site)); setMessage(`${values.name} 수정 예시를 저장했습니다.`); setEditId(null) }} />}</ModalContent></Modal>
+    {editing && <SiteFormModal open onOpenChange={(open) => { if (!open) setEditId(null) }} initialValues={{ name: editing.name, domain: editing.domain, description: editing.description, distributionCode: editing.distributionCode ?? 'COMMUNITY', tags: editing.tags, contactNumber: editing.contactNumber ?? '042-000-0000', intro: editing.intro ?? editing.description, content: editing.content ?? editing.description, themeColor: editing.themeColor ?? '', backgroundColor: editing.backgroundColor ?? '', address: editing.address ?? { value: '', zipcode: '' }, searchEngineExposed: editing.searchEngineExposed ?? false, imageExposed: editing.imageExposed ?? false }} onSave={(values) => { setSiteItems((items) => items.map((site) => site.id === editId ? { ...site, ...values } : site)); setMessage(`${values.name} 수정 예시를 저장했습니다.`); setEditId(null) }} />}
     <Modal open={!!selected} onOpenChange={(open) => { if (!open) setDeleteId(null) }}><ModalContent size="small"><ModalTitle>사이트 삭제 확인</ModalTitle><ModalDescription>{selected?.name} 삭제 예시입니다. 실제 사이트는 삭제되지 않습니다.</ModalDescription><div className="modal-actions"><ModalClose asChild><Button variant="secondary" size="small">취소</Button></ModalClose><ModalClose asChild><Button variant="danger" size="small" onClick={() => setMessage('사이트 삭제 확인 예시입니다.')}>삭제 확인</Button></ModalClose></div></ModalContent></Modal>
   </div>
 }
