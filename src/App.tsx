@@ -10,6 +10,7 @@ export default function App() {
     <Route path="/style-guide" element={<StyleGuide />} />
     <Route path="/style-guide/:group" element={<StyleGuide />} />
     <Route path="/style-guide/atoms/display" element={<Navigate to="/style-guide/atoms/status" replace />} />
+    <Route path="/style-guide/organisms/account-role-management" element={<Navigate to="/style-guide/organisms/account-sites" replace />} />
     <Route path="/style-guide/:group/:item" element={<StyleGuide />} />
     <Route path="*" element={<main className="public-placeholder"><h2>페이지를 찾을 수 없습니다.</h2></main>} />
   </Route></Routes>
