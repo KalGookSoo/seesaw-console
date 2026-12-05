@@ -7,7 +7,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 test('발급 결과는 기본적으로 숨기며 표시를 전환하고 닫을 수 있다', () => {
   const close = vi.fn()
   render(<PasswordIssuanceResult username="sample" password="example" onClose={close} />)
-  const input = screen.getByLabelText('임시 패스워드')
+  const input = screen.getByLabelText('발급된 패스워드')
   expect(input).toHaveAttribute('type', 'password')
   fireEvent.click(screen.getByRole('button', { name: '보기' }))
   expect(input).toHaveAttribute('type', 'text')
