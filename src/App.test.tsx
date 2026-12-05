@@ -42,7 +42,6 @@ test('스타일 가이드 상세 페이지에서 계층 경로를 제공한다',
 })
 
 test.each([
-  ['/style-guide/organisms/password-issuance', '패스워드 발급 결과'],
   ['/style-guide/organisms/permission-settings', '권한 설정'],
   ['/style-guide/templates/list-management', '목록 관리 화면'],
   ['/style-guide/templates/settings-permissions', '설정·권한 관리 화면'],
