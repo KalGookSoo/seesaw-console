@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
 import { Offcanvas, OffcanvasContent, OffcanvasDescription, OffcanvasTitle } from './Offcanvas'
 
 type CategoryType = 'NONE' | 'STATIC_CONTENT' | 'BOARD' | 'QNA' | 'SCHEDULE' | 'STORE' | 'BUSINESS'
@@ -6,7 +7,9 @@ export type CategoryNode = Readonly<{ id: string; name: string; type: CategoryTy
 
 const typeNames: Record<CategoryType, string> = { NONE: '메뉴 그룹', STATIC_CONTENT: '페이지', BOARD: '게시판', QNA: '문의', SCHEDULE: '일정', STORE: '상점', BUSINESS: '비즈니스' }
 
-export function CategoryMenuTree({ categories }: { categories: readonly CategoryNode[] }) {
+export type CategoryAccess = Readonly<{ userRead: boolean; userCreate: boolean; anonymousRead: boolean }>
+
+export function CategoryMenuTree({ categories, accessByCategory = {} }: { categories: readonly CategoryNode[]; accessByCategory?: Readonly<Record<string, CategoryAccess>> }) {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(categories.map((item) => item.id)))
   const [selected, setSelected] = useState<CategoryNode | null>(null)
   const [open, setOpen] = useState(false)
@@ -22,7 +25,7 @@ export function CategoryMenuTree({ categories }: { categories: readonly Category
   return <Offcanvas open={open} onOpenChange={setOpen}><section className="category-tree-panel" aria-label="카테고리 목록"><div className="category-tree-heading"><div><strong>카테고리 구조</strong><p>항목을 선택해 설정을 확인하세요.</p></div><span>최상위 {categories.length}개</span></div>{categories.length ? renderNodes(categories) : <p className="category-tree-empty">등록된 카테고리가 없습니다.</p>}</section>
     {selected && <OffcanvasContent className="category-tree-detail" onCloseAutoFocus={(event) => { event.preventDefault(); trigger.current?.focus() }}>
       <span className="category-tree-eyebrow">CATEGORY DETAILS</span><OffcanvasTitle>{selected.name}</OffcanvasTitle><OffcanvasDescription>{selected.description || '등록된 설명이 없습니다.'}</OffcanvasDescription>
-      <dl><div><dt>유형</dt><dd>{typeNames[selected.type]}</dd></div><div><dt>카테고리 노출</dt><dd>{selected.exposed ? '노출' : '비노출'}</dd></div><div><dt>사이트 메인 노출</dt><dd>{selected.siteExposed ? '노출' : '비노출'}</dd></div><div><dt>정렬 순서</dt><dd>{selected.sequence}</dd></div>{selected.siteExposed && <div><dt>메인 노출 순서</dt><dd>{selected.siteExposedOrder}</dd></div>}</dl>
+      <Tabs key={selected.id} defaultValue="overview" className="category-detail-tabs"><TabsList aria-label="카테고리 상세"><TabsTrigger value="overview">기본 정보</TabsTrigger><TabsTrigger value="access">접근 권한</TabsTrigger></TabsList><TabsContent value="overview"><dl><div><dt>유형</dt><dd>{typeNames[selected.type]}</dd></div><div><dt>카테고리 노출</dt><dd>{selected.exposed ? '노출' : '비노출'}</dd></div><div><dt>사이트 메인 노출</dt><dd>{selected.siteExposed ? '노출' : '비노출'}</dd></div><div><dt>정렬 순서</dt><dd>{selected.sequence}</dd></div>{selected.siteExposed && <div><dt>메인 노출 순서</dt><dd>{selected.siteExposedOrder}</dd></div>}</dl><p className="category-detail-hint">노출 설정과 콘텐츠 접근 권한은 별도로 관리합니다.</p></TabsContent><TabsContent value="access"><div className="category-access"><h5>이 카테고리의 접근 권한</h5><p>카테고리별 권한은 독립적이며 상위 카테고리에서 상속하지 않습니다.</p>{accessByCategory[selected.id] ? <><dl><div><dt>일반 사용자 · 읽기</dt><dd>{accessByCategory[selected.id].userRead ? '허용' : '허용 안 함'}</dd></div><div><dt>일반 사용자 · 작성</dt><dd>{accessByCategory[selected.id].userCreate ? '허용' : '허용 안 함'}</dd></div><div><dt>비로그인 사용자 · 읽기</dt><dd>{accessByCategory[selected.id].anonymousRead ? '허용' : '허용 안 함'}</dd></div></dl><p>일반 사용자는 읽기·작성 권한이 없어도 사이트 회원인 동안 본인 글을 읽고 수정·삭제할 수 있습니다. 비로그인 사용자는 글을 작성할 수 없습니다.</p><p>비로그인 읽기를 허용하면 일반 사용자 읽기도 허용해야 합니다.</p></> : <p>이 예시에는 권한 정보가 제공되지 않았습니다.</p>}<div className="category-access-note"><strong>관리 역할</strong><p>최고관리자와 해당 사이트의 관리자·스태프는 콘텐츠를 운영할 수 있습니다. 카테고리와 권한 설정은 최고관리자와 관리자만 변경할 수 있습니다.</p></div><p className="category-access-planned">권한 변경 기능은 별도 권한 설정 컴포넌트에서 제공할 예정입니다.</p></div></TabsContent></Tabs>
     </OffcanvasContent>}
   </Offcanvas>
 }

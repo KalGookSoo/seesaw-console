@@ -397,3 +397,5 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .category-tree-detail h2 { overflow-wrap: anywhere; }
 .category-tree-detail dl { padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
 @media (min-width: 48rem) { .category-tree-panel { padding: 1.25rem; }.category-tree-list .category-tree-list { margin-left: 1rem; padding-left: .5rem; } }
+
+.category-detail-tabs { margin-top: 1.5rem; }.category-detail-tabs .tabs-list { width: 100%; }.category-detail-tabs .tabs-trigger { flex: 1; }.category-detail-hint, .category-access > p { color: var(--color-muted); font-size: .8125rem; line-height: 1.6; }.category-access h5 { margin: 1.25rem 0 .5rem; font-size: .9375rem; }.category-access dl { margin: 1rem 0; }.category-access-note { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-control); background: var(--color-background); }.category-access-note strong { font-size: .8125rem; }.category-access-note p { margin: .4rem 0 0; }.category-access-planned { padding-top: .75rem; border-top: 1px solid var(--color-border); }

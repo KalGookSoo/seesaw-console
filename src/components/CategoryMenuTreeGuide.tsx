@@ -1,4 +1,4 @@
-import { CategoryMenuTree, type CategoryNode } from './CategoryMenuTree'
+import { CategoryMenuTree, type CategoryAccess, type CategoryNode } from './CategoryMenuTree'
 
 const categories: CategoryNode[] = [
   { id: 'about', name: '소개', type: 'NONE', parentId: null, exposed: true, siteExposed: false, siteExposedOrder: 0, sequence: 0, description: '사이트 소개와 안내', url: '', children: [
@@ -11,6 +11,8 @@ const categories: CategoryNode[] = [
   ] },
   { id: 'events', name: '모임 일정', type: 'SCHEDULE', parentId: null, exposed: true, siteExposed: true, siteExposedOrder: 3, sequence: 2, description: '예정된 모임을 확인합니다.', url: '', children: [] },
 ]
+const accessByCategory: Record<string, CategoryAccess> = { notice: { userRead: true, userCreate: false, anonymousRead: true }, stories: { userRead: false, userCreate: true, anonymousRead: false } }
+
 export function CategoryMenuTreeGuide() {
-  return <div className="button-guide category-tree-guide"><h4>카테고리와 메뉴 구조</h4><p>사이트별 카테고리 계층을 탐색하고 선택한 항목의 설정을 확인합니다. 아래는 가상의 예시입니다.</p><CategoryMenuTree categories={categories} /><h4>등록된 항목이 없는 경우</h4><p>새 사이트처럼 카테고리가 비어 있는 상태입니다.</p><CategoryMenuTree categories={[]} /></div>
+  return <div className="button-guide category-tree-guide"><h4>카테고리와 메뉴 구조</h4><p>사이트별 카테고리 계층을 탐색하고 선택한 항목의 설정을 확인합니다. 공지사항과 활동 이야기의 접근 권한은 가상의 예시입니다.</p><CategoryMenuTree categories={categories} accessByCategory={accessByCategory} /><h4>등록된 항목이 없는 경우</h4><p>새 사이트처럼 카테고리가 비어 있는 상태입니다.</p><CategoryMenuTree categories={[]} /></div>
 }
