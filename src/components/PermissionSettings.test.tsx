@@ -1,0 +1,35 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, expect, test } from 'vitest'
+import { PermissionSettingsGuide } from './PermissionSettingsGuide'
+
+afterEach(cleanup)
+
+test('익명 읽기를 켜면 회원 읽기가 켜지고 익명 읽기가 켜진 동안 회원 읽기를 끌 수 없다', () => {
+  render(<PermissionSettingsGuide />)
+  const panel = screen.getByRole('heading', { name: '1:1 문의' }).closest('.permission-editor') as HTMLElement
+  const member = within(panel).getByRole('switch', { name: '다른 회원의 글 읽기' })
+  const guest = within(panel).getByRole('switch', { name: '공개 글 읽기' })
+  fireEvent.click(guest)
+  expect(member).toBeChecked()
+  expect(guest).toBeChecked()
+  expect(within(panel).getByRole('status')).toHaveTextContent('함께 허용')
+  fireEvent.click(member)
+  expect(member).toBeChecked()
+  expect(within(panel).getByRole('status')).toHaveTextContent('먼저 꺼야')
+  fireEvent.click(guest)
+  fireEvent.click(member)
+  expect(member).not.toBeChecked()
+})
+
+test('변경 사항을 되돌리고 예시 저장을 할 수 있다', () => {
+  render(<PermissionSettingsGuide />)
+  const panel = screen.getByRole('heading', { name: '공지사항' }).closest('.permission-editor') as HTMLElement
+  const write = within(panel).getByRole('switch', { name: '새 글 작성' })
+  fireEvent.click(write)
+  fireEvent.click(within(panel).getByRole('button', { name: '되돌리기' }))
+  expect(write).not.toBeChecked()
+  fireEvent.click(write)
+  fireEvent.click(within(panel).getByRole('button', { name: '변경 사항 저장' }))
+  expect(within(panel).getByRole('status')).toHaveTextContent('예시 권한을 저장')
+  expect(within(panel).getByRole('button', { name: '변경 사항 저장' })).toBeDisabled()
+})
