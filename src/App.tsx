@@ -3,9 +3,10 @@ import { PublicLayout } from './components/PublicLayout'
 import Home from './pages/Home'
 import { SignInPage } from './pages/SignInPage'
 import StyleGuide from './pages/StyleGuide'
+import { SessionProvider } from './auth/session'
 
 export default function App() {
-  return <Routes><Route element={<PublicLayout />}>
+  return <SessionProvider><Routes><Route element={<PublicLayout />}>
     <Route path="/" element={<Home />} />
     <Route path="/sign-in" element={<SignInPage />} />
     <Route path="/workspace/*" element={<SignInPage />} />
@@ -15,5 +16,5 @@ export default function App() {
     <Route path="/style-guide/organisms/account-role-management" element={<Navigate to="/style-guide/organisms/account-sites" replace />} />
     <Route path="/style-guide/:group/:item" element={<StyleGuide />} />
     <Route path="*" element={<main className="public-placeholder"><h2>페이지를 찾을 수 없습니다.</h2></main>} />
-  </Route></Routes>
+  </Route></Routes></SessionProvider>
 }

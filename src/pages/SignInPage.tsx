@@ -4,21 +4,15 @@ import { Button } from '../components/Button'
 import { SignInForm } from '../components/SignInForm'
 import { PasswordChangeForm } from '../components/PasswordChangeForm'
 import { SiteList } from '../components/SiteList'
+import { request, useSession } from '../auth/session'
+import type { User } from '../auth/session'
 
-type User = { username: string; authorities: string[] }
 type Profile = User
 type Site = { id: string; name: string; domainName: string; description: string | null }
 type Status = 'loading' | 'signed-out' | 'recommend' | 'change' | 'signed-in'
-const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
-const headers = { 'X-Seesaw-Client': 'backoffice' }
-
-async function request(path: string, init: RequestInit = {}) {
-  return fetch(`${base}/api/backoffice${path}`, { ...init, credentials: 'include', headers: { ...headers, ...init.headers }, signal: AbortSignal.timeout(15000) })
-}
-
 export function SignInPage() {
   const [status, setStatus] = useState<Status>('loading')
-  const [user, setUser] = useState<User | null>(null)
+  const { user, status: sessionStatus, setUser, signOut: endSession } = useSession()
   const [sites, setSites] = useState<Site[]>([])
   const [sitesLoading, setSitesLoading] = useState(false)
   const [siteError, setSiteError] = useState('')
@@ -31,35 +25,17 @@ export function SignInPage() {
   function enterWorkspace(profile: Profile) {
     setUser(profile)
     setStatus('signed-in')
-    navigate(profile.authorities.includes('ROLE_ADMIN') ? '/workspace' : '/workspace/sites', { replace: true })
+    navigate(profile.authorities.includes('ROLE_ADMIN') ? '/' : '/workspace/sites', { replace: true })
   }
 
   useEffect(() => {
-    let active = true
-    async function restore() {
-      try {
-        let result = await request('/me')
-        if (result.status === 401) {
-          const refresh = await request('/token/refresh', { method: 'POST' })
-          if (refresh.ok) result = await request('/me')
-          else if (refresh.status !== 401) throw new Error('인증 상태를 확인하지 못했습니다.')
-        }
-        if (!active) return
-        if (result.ok) {
-          const profile = await result.json() as Profile
-          if (!active) return
-          setUser(profile)
-          setStatus('signed-in')
-          if (location.pathname === '/sign-in') navigate(profile.authorities.includes('ROLE_ADMIN') ? '/workspace' : '/workspace/sites', { replace: true })
-        } else if (result.status === 401) { setStatus('signed-out'); if (location.pathname !== '/sign-in') navigate('/sign-in', { replace: true }) }
-        else { setError('서버에서 인증 상태를 확인하지 못했습니다.'); setStatus('signed-out') }
-      } catch { if (active) { setError('서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.'); setStatus('signed-out') } }
-    }
-    void restore()
-    return () => { active = false }
-    // 세션 복원은 화면 진입 시 한 번 수행한다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    if (status !== 'loading' || sessionStatus === 'loading') return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (sessionStatus === 'error') { setError('서버에서 인증 상태를 확인하지 못했습니다.'); setStatus('signed-out'); return }
+    if (!user) { setStatus('signed-out'); if (location.pathname !== '/sign-in') navigate('/sign-in', { replace: true }); return }
+    setStatus('signed-in')
+    if (location.pathname === '/sign-in' || (location.pathname === '/workspace' && user.authorities.includes('ROLE_ADMIN'))) navigate(user.authorities.includes('ROLE_ADMIN') ? '/' : '/workspace/sites', { replace: true })
+  }, [sessionStatus, user, status, location.pathname, navigate])
 
   async function loadSites() {
     setSitesLoading(true); setSiteError('')
@@ -96,7 +72,7 @@ export function SignInPage() {
   function continueToWorkspace() {
     if (!user) return
     setStatus('signed-in')
-    navigate(user.authorities.includes('ROLE_ADMIN') ? '/workspace' : '/workspace/sites', { replace: true })
+    navigate(user.authorities.includes('ROLE_ADMIN') ? '/' : '/workspace/sites', { replace: true })
   }
   async function changePassword(values: { currentPassword: string; newPassword: string }) {
     if (pending) return
@@ -113,8 +89,7 @@ export function SignInPage() {
     if (pending) return
     setPending(true); setError('')
     try {
-      const result = await request('/sign-out', { method: 'POST' })
-      if (!result.ok && result.status !== 401) { setError('Sign out을 완료하지 못했습니다. 다시 시도해 주세요.'); return }
+      if (!await endSession()) { setError('Sign out을 완료하지 못했습니다. 다시 시도해 주세요.'); return }
       setUser(null); setSites([]); setStatus('signed-out'); navigate('/sign-in', { replace: true })
     } catch { setError('서버에 연결하지 못해 sign out을 완료하지 못했습니다.') }
     finally { setPending(false) }
