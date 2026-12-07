@@ -1,0 +1,34 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { request, useSession } from '../auth/session'
+import { Badge } from '../components/Badge'
+import { Button } from '../components/Button'
+
+type Account = { id: string; username: string; name: string | null; email: string | null; locked: boolean; lockedDate: string | null; expired: boolean; expiredDate: string | null; passwordConfigured: boolean; credentialsExpiredDate: string | null; createdDate: string | null }
+function date(value: string | null) { return value ? value.replace('T', ' ').slice(0, 16) : '설정되지 않음' }
+export function AccountDetail({ accountId }: { accountId: string }) {
+  const { setUser } = useSession()
+  const navigate = useNavigate()
+  const [account, setAccount] = useState<Account | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
+  useEffect(() => {
+    let active = true
+    async function load() {
+      setLoading(true); setError(''); setAccount(null)
+      try {
+        const result = await request(`/accounts/${encodeURIComponent(accountId)}`)
+        if (!active) return
+        if (result.status === 401) { setUser(null); navigate('/sign-in', { replace: true }); return }
+        if (!result.ok) { setError(result.status === 404 ? '계정을 찾을 수 없습니다.' : result.status === 403 ? '계정 상세를 조회할 권한이 없습니다.' : '계정 정보를 불러오지 못했습니다. 다시 시도해 주세요.'); return }
+        const value = await result.json() as Account
+        if (active) setAccount(value)
+      } catch (cause) { if (active) setError(cause instanceof Error && cause.name === 'TimeoutError' ? '요청 시간이 초과되었습니다. 다시 시도해 주세요.' : '서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.') }
+      finally { if (active) setLoading(false) }
+    }
+    void load()
+    return () => { active = false }
+  }, [accountId, retry, navigate, setUser])
+  return <div className="account-detail"><div className="ws-breadcrumb">전역 관리 <span>/</span> <Link to="/workspace/accounts">계정 관리</Link> <span>/</span> 계정 상세</div>{loading ? <p role="status">계정 정보를 불러오고 있습니다.</p> : error ? <section className="account-detail-state" role="alert"><h2>계정 정보를 확인할 수 없습니다</h2><p>{error}</p><div><Button variant="secondary" onClick={() => setRetry((value) => value + 1)}>다시 시도</Button><Link className="button button--secondary button--medium" to="/workspace/accounts">목록으로</Link></div></section> : account && <><div className="account-detail-header"><div><p className="ws-eyebrow">ACCOUNT DETAIL</p><h2>{account.username}</h2><p>{account.name || '이름 미등록'} · {account.email || '이메일 미등록'}</p></div><div className="account-detail-badges"><Badge variant={account.locked ? 'warning' : 'success'} dot>{account.locked ? '잠김' : '잠금 없음'}</Badge><Badge variant={account.expired ? 'warning' : 'success'} dot>{account.expired ? '계정 만료' : '계정 유효'}</Badge></div></div><div className="account-detail-grid"><section className="account-detail-card"><div className="account-detail-card-heading"><div><p className="ws-eyebrow">PROFILE</p><h3>계정 정보</h3></div></div><dl><div><dt>아이디</dt><dd>{account.username}</dd></div><div><dt>이름</dt><dd>{account.name || '등록되지 않음'}</dd></div><div><dt>이메일</dt><dd>{account.email || '등록되지 않음'}</dd></div><div><dt>가입 일시</dt><dd>{date(account.createdDate)}</dd></div></dl></section><section className="account-detail-card"><div className="account-detail-card-heading"><div><p className="ws-eyebrow">ACCOUNT STATUS</p><h3>계정 상태</h3></div></div><dl><div><dt>잠금 상태</dt><dd>{account.locked ? '잠김' : '잠금 없음'}</dd></div><div><dt>잠금 해제 일시</dt><dd>{date(account.lockedDate)}</dd></div><div><dt>계정 만료 상태</dt><dd>{account.expired ? '만료됨' : '유효'}</dd></div><div><dt>계정 만료 일시</dt><dd>{date(account.expiredDate)}</dd></div></dl></section><section className="account-detail-card"><div className="account-detail-card-heading"><div><p className="ws-eyebrow">SECURITY</p><h3>인증 및 패스워드</h3></div><Badge variant={account.passwordConfigured ? 'primary' : 'neutral'}>{account.passwordConfigured ? '설정됨' : '미설정'}</Badge></div><dl><div><dt>백오피스 패스워드</dt><dd>{account.passwordConfigured ? '설정됨' : '설정되지 않음'}</dd></div><div><dt>패스워드 만료 일시</dt><dd>{account.passwordConfigured ? date(account.credentialsExpiredDate) : '패스워드 미설정'}</dd></div></dl><div className="account-detail-pending"><strong>임시 패스워드 발급</strong><p>발급 및 재발급 기능을 준비하고 있습니다.</p></div></section><section className="account-detail-card"><div className="account-detail-card-heading"><div><p className="ws-eyebrow">SITES &amp; ROLES</p><h3>연결된 사이트</h3></div></div><div className="account-detail-pending"><strong>사이트별 역할 확인</strong><p>계정에 연결된 사이트와 역할 조회를 준비하고 있습니다.</p></div></section></div><Link className="button button--secondary button--medium account-detail-back" to="/workspace/accounts">목록으로</Link></>}</div>
+}

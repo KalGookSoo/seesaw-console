@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { request, useSession } from '../auth/session'
 import { Badge } from '../components/Badge'
 import { DataTable } from '../components/DataTable'
@@ -21,6 +21,7 @@ const columns: DataTableColumn<Account>[] = [
   { key: 'password', label: '패스워드', render: (row) => <Badge variant={row.passwordConfigured ? 'primary' : 'neutral'}>{row.passwordConfigured ? '설정됨' : '미설정'}</Badge> },
   { key: 'credentialsExpiredDate', label: '패스워드 만료일', render: (row) => row.credentialsExpiredDate ? <time dateTime={row.credentialsExpiredDate}>{row.credentialsExpiredDate.slice(0, 10)}</time> : '—' },
   { key: 'createdDate', label: '가입일', sortable: true, render: (row) => row.createdDate ? <time dateTime={row.createdDate}>{row.createdDate.slice(0, 10)}</time> : '—' },
+  { key: 'actions', label: '관리', align: 'end', render: (row) => <Link className="button button--secondary button--small" to={`/workspace/accounts/${encodeURIComponent(row.id)}`} aria-label={`${row.username} 상세 보기`}>상세 보기</Link> },
 ]
 export function AccountManagement() {
   const { setUser } = useSession()

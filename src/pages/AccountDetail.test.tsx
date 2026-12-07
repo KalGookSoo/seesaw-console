@@ -1,0 +1,44 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { SessionProvider } from '../auth/session'
+import { WorkspacePage } from './WorkspacePage'
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+const response = (status: number, data?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => data })
+const admin = { username: 'admin', authorities: ['ROLE_ADMIN'] }
+const account = { id: 'id-1', username: 'sample', name: '홍길동', email: 'sample@example.test', locked: false, lockedDate: null, expired: true, expiredDate: '2026-12-01T00:00:00', passwordConfigured: false, credentialsExpiredDate: null, createdDate: '2026-01-02T12:00:00' }
+function renderPage(path = '/workspace/accounts/id-1') { render(<MemoryRouter initialEntries={[path]}><SessionProvider><Routes><Route path="/workspace/*" element={<WorkspacePage />} /><Route path="/sign-in" element={<p>Sign in 화면</p>} /></Routes></SessionProvider></MemoryRouter>) }
+test('계정 상세의 상태와 후속 기능 준비 상태를 표시한다', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValue(response(200, account)))
+  renderPage()
+  expect(await screen.findByRole('heading', { name: 'sample' })).toBeInTheDocument()
+  expect(screen.getByText('계정 만료')).toBeInTheDocument()
+  expect(screen.getByText('패스워드 미설정')).toBeInTheDocument()
+  expect(screen.getByText('발급 및 재발급 기능을 준비하고 있습니다.')).toBeInTheDocument()
+  expect(screen.getByText('계정에 연결된 사이트와 역할 조회를 준비하고 있습니다.')).toBeInTheDocument()
+})
+test('존재하지 않는 계정은 안내하고 목록으로 돌아갈 수 있다', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValue(response(404)))
+  renderPage()
+  expect(await screen.findByText('계정을 찾을 수 없습니다.')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('link', { name: '목록으로' }))
+  expect(await screen.findByRole('heading', { name: '계정 관리' })).toBeInTheDocument()
+})
+test('일반 관리자는 계정 상세를 요청하지 못한다', async () => {
+  const fetchMock = vi.fn().mockResolvedValueOnce(response(200, { username: 'manager', authorities: ['ROLE_MANAGER'] })).mockResolvedValue(response(200, []))
+  vi.stubGlobal('fetch', fetchMock)
+  renderPage()
+  expect(await screen.findByText('사이트를 선택해 주세요')).toBeInTheDocument()
+  expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/accounts/id-1'))).toBe(false)
+})
+
+test('권한 거부와 통신 실패를 구분해 안내한다', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValue(response(403)))
+  renderPage()
+  expect(await screen.findByText('계정 상세를 조회할 권한이 없습니다.')).toBeInTheDocument()
+  cleanup(); vi.unstubAllGlobals()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockRejectedValue(new Error('network')))
+  renderPage()
+  expect(await screen.findByText('서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.')).toBeInTheDocument()
+})
