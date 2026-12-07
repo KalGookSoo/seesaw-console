@@ -8,11 +8,12 @@ import { Input } from './Input'
 import { defaultSearchFilters } from './searchFilterTypes'
 import type { SearchFilterValues } from './searchFilterTypes'
 
-const searchOptions = [{ value: 'all', label: '전체' }, { value: 'title', label: '제목' }, { value: 'author', label: '작성자' }]
-const sortOptions = [{ value: 'recent', label: '최신순' }, { value: 'oldest', label: '오래된순' }, { value: 'name', label: '이름순' }]
+const defaultSearchOptions = [{ value: 'all', label: '전체' }, { value: 'title', label: '제목' }, { value: 'author', label: '작성자' }]
+const defaultSortOptions = [{ value: 'recent', label: '최신순' }, { value: 'oldest', label: '오래된순' }, { value: 'name', label: '이름순' }]
 
-type Props = { value: SearchFilterValues; onChange: (value: SearchFilterValues) => void }
-export function SearchFilters({ value, onChange }: Props) {
+type Option = { value: string; label: string }
+type Props = { value: SearchFilterValues; onChange: (value: SearchFilterValues) => void; searchOptions?: Option[]; sortOptions?: Option[] }
+export function SearchFilters({ value, onChange, searchOptions = defaultSearchOptions, sortOptions = defaultSortOptions }: Props) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState(value)

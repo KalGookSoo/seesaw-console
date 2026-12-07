@@ -467,3 +467,6 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 @media (max-width: 760px) { .data-table-toolbar { align-items: stretch; flex-direction: column; padding: 1.25rem; }.data-table-toolbar .search-field { width: 100%; }.data-table-summary { padding-inline: 1.25rem; }.data-table-scroll-hint { display: inline; }.data-table th, .data-table td { padding-inline: 1rem; }.data-table-footer { padding-inline: 1.25rem; } }
 .data-table-guide, .data-table-guide-states > section { min-width: 0; }
 .data-table-scroll-hint { display: inline; }
+.data-table-toolbar { flex-direction: column; align-items: stretch; gap: 1rem; }
+.data-table-toolbar .search-filters { min-width: 0; }
+.data-table-toolbar .search-filter-chips { flex-wrap: wrap; }
