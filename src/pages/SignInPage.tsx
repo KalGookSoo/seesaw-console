@@ -6,7 +6,7 @@ import { PasswordChangeForm } from '../components/PasswordChangeForm'
 import { SiteList } from '../components/SiteList'
 
 type User = { username: string; authorities: string[] }
-type Profile = { user: User; credentialsExpiredDate: string | null; serverTime: string }
+type Profile = User
 type Site = { id: string; name: string; domainName: string; description: string | null }
 type Status = 'loading' | 'signed-out' | 'recommend' | 'change' | 'signed-in'
 const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
@@ -14,20 +14,6 @@ const headers = { 'X-Seesaw-Client': 'backoffice' }
 
 async function request(path: string, init: RequestInit = {}) {
   return fetch(`${base}/api/backoffice${path}`, { ...init, credentials: 'include', headers: { ...headers, ...init.headers }, signal: AbortSignal.timeout(15000) })
-}
-
-function shouldRecommend(profile: Profile) {
-  if (!profile.credentialsExpiredDate) return false
-  // 서버의 기준 시각과 동일한 시간대에서 달력상 한 달을 비교한다.
-  const now = new Date(`${profile.serverTime}Z`)
-  const expires = new Date(`${profile.credentialsExpiredDate}Z`)
-  if (Number.isNaN(now.getTime()) || Number.isNaN(expires.getTime())) return false
-  const day = now.getUTCDate()
-  now.setUTCDate(1)
-  now.setUTCMonth(now.getUTCMonth() + 1)
-  const lastDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate()
-  now.setUTCDate(Math.min(day, lastDay))
-  return expires.getTime() <= now.getTime()
 }
 
 export function SignInPage() {
@@ -43,9 +29,9 @@ export function SignInPage() {
   const isAdmin = user?.authorities.includes('ROLE_ADMIN') ?? false
 
   function enterWorkspace(profile: Profile) {
-    setUser(profile.user)
+    setUser(profile)
     setStatus('signed-in')
-    navigate(profile.user.authorities.includes('ROLE_ADMIN') ? '/workspace' : '/workspace/sites', { replace: true })
+    navigate(profile.authorities.includes('ROLE_ADMIN') ? '/workspace' : '/workspace/sites', { replace: true })
   }
 
   useEffect(() => {
@@ -62,9 +48,9 @@ export function SignInPage() {
         if (result.ok) {
           const profile = await result.json() as Profile
           if (!active) return
-          setUser(profile.user)
+          setUser(profile)
           setStatus('signed-in')
-          if (location.pathname === '/sign-in') navigate(profile.user.authorities.includes('ROLE_ADMIN') ? '/workspace' : '/workspace/sites', { replace: true })
+          if (location.pathname === '/sign-in') navigate(profile.authorities.includes('ROLE_ADMIN') ? '/workspace' : '/workspace/sites', { replace: true })
         } else if (result.status === 401) { setStatus('signed-out'); if (location.pathname !== '/sign-in') navigate('/sign-in', { replace: true }) }
         else { setError('서버에서 인증 상태를 확인하지 못했습니다.'); setStatus('signed-out') }
       } catch { if (active) { setError('서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.'); setStatus('signed-out') } }
@@ -101,8 +87,8 @@ export function SignInPage() {
       const me = await request('/me')
       if (!me.ok) { setError('인증 상태를 확인하지 못했습니다. 다시 시도해 주세요.'); return }
       const profile = await me.json() as Profile
-      setUser(profile.user)
-      if (shouldRecommend(profile)) setStatus('recommend')
+      setUser(profile)
+      if (result.headers.get('X-Password-Change-Recommended') === 'true') setStatus('recommend')
       else enterWorkspace(profile)
     } catch { setError('서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.') }
     finally { setPending(false) }
