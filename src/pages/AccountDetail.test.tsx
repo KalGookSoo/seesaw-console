@@ -15,7 +15,7 @@ test('계정 상세의 상태와 후속 기능 준비 상태를 표시한다', a
   expect(await screen.findByRole('heading', { name: 'sample' })).toBeInTheDocument()
   expect(screen.getByText('계정 만료')).toBeInTheDocument()
   expect(screen.getByText('패스워드 미설정')).toBeInTheDocument()
-  expect(screen.getByText('발급 및 재발급 기능을 준비하고 있습니다.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '임시 패스워드 발급' })).toBeInTheDocument()
   expect(screen.getByText('계정에 연결된 사이트와 역할 조회를 준비하고 있습니다.')).toBeInTheDocument()
 })
 test('존재하지 않는 계정은 안내하고 목록으로 돌아갈 수 있다', async () => {
@@ -41,4 +41,16 @@ test('권한 거부와 통신 실패를 구분해 안내한다', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockRejectedValue(new Error('network')))
   renderPage()
   expect(await screen.findByText('서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.')).toBeInTheDocument()
+})
+
+test('발급 확인 후 결과를 표시하고 닫으면 패스워드를 지운다', async () => {
+  const fetchMock = vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, account)).mockResolvedValueOnce(response(200, { password: 'temporary-example', expiresAt: '2027-01-07T12:00:00' }))
+  vi.stubGlobal('fetch', fetchMock)
+  renderPage()
+  fireEvent.click(await screen.findByRole('button', { name: '임시 패스워드 발급' }))
+  fireEvent.click(screen.getByRole('button', { name: '발급하기' }))
+  expect(await screen.findByDisplayValue('temporary-example')).toBeInTheDocument()
+  expect(fetchMock.mock.calls.some(([url, options]) => String(url).endsWith('/accounts/id-1/temporary-password') && options?.method === 'POST')).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: '확인' }))
+  expect(screen.queryByDisplayValue('temporary-example')).not.toBeInTheDocument()
 })
