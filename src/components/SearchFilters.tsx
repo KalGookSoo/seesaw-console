@@ -12,8 +12,8 @@ const defaultSearchOptions = [{ value: 'all', label: '전체' }, { value: 'title
 const defaultSortOptions = [{ value: 'recent', label: '최신순' }, { value: 'oldest', label: '오래된순' }, { value: 'name', label: '이름순' }]
 
 type Option = { value: string; label: string }
-type Props = { value: SearchFilterValues; onChange: (value: SearchFilterValues) => void; searchOptions?: Option[]; sortOptions?: Option[] }
-export function SearchFilters({ value, onChange, searchOptions = defaultSearchOptions, sortOptions = defaultSortOptions }: Props) {
+type Props = { value: SearchFilterValues; onChange: (value: SearchFilterValues) => void; searchOptions?: Option[]; sortOptions?: Option[]; dateLabel?: string }
+export function SearchFilters({ value, onChange, searchOptions = defaultSearchOptions, sortOptions = defaultSortOptions, dateLabel = '기간' }: Props) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState(value)
@@ -33,7 +33,7 @@ export function SearchFilters({ value, onChange, searchOptions = defaultSearchOp
         <form onSubmit={(event) => { event.preventDefault(); if (!invalidRange) { onChange({ ...draft, keyword: draft.keyword.trim() }); setOpen(false) } }}>
           <div className="search-filter-fields"><FilterField label="검색 대상" value={draft.field} onValueChange={(field) => setDraft({ ...draft, field })} options={searchOptions} />
             <div><label className="form-field-label" htmlFor={`${id}-keyword`}>키워드</label><Input id={`${id}-keyword`} type="search" placeholder="검색어를 입력하세요" value={draft.keyword} onChange={(event) => setDraft({ ...draft, keyword: event.target.value })} /></div>
-            <fieldset className="filter-date-group"><legend className="form-field-label">기간</legend><div className="filter-date-fields"><div><label htmlFor={`${id}-from`}>시작일</label><Input id={`${id}-from`} type="date" value={draft.from} max={draft.to || undefined} onChange={(event) => setDraft({ ...draft, from: event.target.value })} /></div><div><label htmlFor={`${id}-to`}>종료일</label><Input id={`${id}-to`} type="date" value={draft.to} min={draft.from || undefined} invalid={invalidRange} aria-describedby={invalidRange ? `${id}-error` : undefined} onChange={(event) => setDraft({ ...draft, to: event.target.value })} /></div></div>{invalidRange && <p id={`${id}-error`} className="filter-date-error">종료일은 시작일 이후여야 합니다.</p>}</fieldset>
+            <fieldset className="filter-date-group"><legend className="form-field-label">{dateLabel}</legend><div className="filter-date-fields"><div><label htmlFor={`${id}-from`}>시작일</label><Input id={`${id}-from`} type="date" value={draft.from} max={draft.to || undefined} onChange={(event) => setDraft({ ...draft, from: event.target.value })} /></div><div><label htmlFor={`${id}-to`}>종료일</label><Input id={`${id}-to`} type="date" value={draft.to} min={draft.from || undefined} invalid={invalidRange} aria-describedby={invalidRange ? `${id}-error` : undefined} onChange={(event) => setDraft({ ...draft, to: event.target.value })} /></div></div>{invalidRange && <p id={`${id}-error`} className="filter-date-error">종료일은 시작일 이후여야 합니다.</p>}</fieldset>
             <FilterField label="정렬 기준" value={draft.sort} onValueChange={(sort) => setDraft({ ...draft, sort })} options={sortOptions} />
           </div><div className="search-filter-actions"><Button variant="secondary" onClick={() => setDraft(defaultSearchFilters)}>초기화</Button><Button type="submit" disabled={invalidRange}>적용하기</Button></div>
         </form>
