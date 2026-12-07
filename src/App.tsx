@@ -3,6 +3,7 @@ import { PublicLayout } from './components/PublicLayout'
 import Home from './pages/Home'
 import { SignInPage } from './pages/SignInPage'
 import StyleGuide from './pages/StyleGuide'
+import { AccountPage } from './pages/AccountPage'
 import { SessionProvider } from './auth/session'
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
     <Route path="/" element={<Home />} />
     <Route path="/sign-in" element={<SignInPage />} />
     <Route path="/workspace/*" element={<SignInPage />} />
+    <Route path="/account" element={<AccountPage />} />
     <Route path="/style-guide" element={<StyleGuide />} />
     <Route path="/style-guide/:group" element={<StyleGuide />} />
     <Route path="/style-guide/atoms/display" element={<Navigate to="/style-guide/atoms/status" replace />} />

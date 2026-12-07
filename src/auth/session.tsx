@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-export type User = { username: string; authorities: string[] }
+export type User = { username: string; email?: string | null; authorities: string[] }
 type SessionStatus = 'loading' | 'signed-in' | 'signed-out' | 'error'
 type Session = { user: User | null; status: SessionStatus; setUser: (user: User | null) => void; restore: () => Promise<void>; signOut: () => Promise<boolean> }
 const SessionContext = createContext<Session | null>(null)

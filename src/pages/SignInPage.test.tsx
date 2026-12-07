@@ -33,3 +33,12 @@ test('한 달보다 오래 남은 최고관리자는 권고 없이 전역 워크
   await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/))
   expect(screen.queryByText('패스워드를 확인해 주세요')).not.toBeInTheDocument()
 })
+
+test('워크스페이스에서 최고관리자는 전체 사이트 관리형 목록을 본다', async () => {
+  const fetchMock = vi.fn().mockResolvedValueOnce(response(200, profile(['ROLE_ADMIN']))).mockResolvedValue(response(200, [{ id: 'site-1', name: '전체 사이트', domainName: 'example.test', description: null }]))
+  vi.stubGlobal('fetch', fetchMock)
+  render(<MemoryRouter initialEntries={['/workspace']}><SessionProvider><SignInPage /><CurrentPath /></SessionProvider></MemoryRouter>)
+  expect(await screen.findByRole('heading', { name: '사이트 관리' })).toBeInTheDocument()
+  expect(await screen.findByText('전체 사이트')).toBeInTheDocument()
+  expect(screen.getByTestId('location')).toHaveTextContent('/workspace')
+})

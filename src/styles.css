@@ -414,3 +414,23 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .public-account-link { white-space: nowrap; }
 .public-account-status { color: var(--color-muted); font-size: .8125rem; }
 .public-account-error { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 10; width: max-content; max-width: min(20rem, 85vw); padding: .5rem .75rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-error); font-size: .8125rem; white-space: normal; }
+
+.public-nav a { white-space: nowrap; }
+.public-account-trigger { max-width: 12rem; }
+.public-account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.public-account-trigger .public-account-chevron { width: .875rem; height: .875rem; }
+.public-account-menu { width: 14rem; padding: .5rem; }
+.public-account-menu-heading { display: grid; gap: .25rem; padding: .625rem .75rem; border-bottom: 1px solid var(--color-border); }
+.public-account-menu-heading strong { overflow-wrap: anywhere; font-size: .875rem; }
+.public-account-menu-heading span { color: var(--color-muted); font-size: .75rem; }
+.public-account-menu nav { display: grid; gap: .125rem; padding-top: .375rem; }
+.public-account-menu nav a, .public-account-menu nav button { display: block; width: 100%; padding: .625rem .75rem; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-text); text-align: left; text-decoration: none; font: inherit; font-size: .875rem; cursor: pointer; }
+.public-account-menu nav a:hover, .public-account-menu nav button:hover:not(:disabled) { background: var(--color-background); }
+.public-account-menu nav a:focus-visible, .public-account-menu nav button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.public-account-menu nav button:disabled { opacity: .6; cursor: wait; }
+.account-page dl { display: grid; max-width: 40rem; margin-top: 2rem; border: 1px solid var(--color-border); border-radius: var(--radius-surface); background: var(--color-surface); }
+.account-page dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; padding: 1rem 1.25rem; }
+.account-page dl div + div { border-top: 1px solid var(--color-border); }
+.account-page dt { color: var(--color-muted); }.account-page dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 1050px) { .public-header-inner { height: auto; min-height: 4.5rem; padding: .8rem 1.25rem; gap: 1rem; flex-wrap: wrap; }.public-nav { order: 3; flex-basis: 100%; justify-content: flex-start; gap: 1.25rem; overflow-x: auto; padding: .35rem 0; }.public-nav a { font-size: .8125rem; } }
+@media (max-width: 480px) { .public-account-name { max-width: 5rem; }.account-page dl div { grid-template-columns: 1fr; gap: .375rem; } }
