@@ -7,7 +7,7 @@ import { WorkspacePage } from './WorkspacePage'
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const response = (status: number, data?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => data })
 const admin = { username: 'admin', authorities: ['ROLE_ADMIN'] }
-const account = { id: 'id-1', username: 'sample', name: '홍길동', email: 'sample@example.test', locked: false, lockedDate: null, expired: true, expiredDate: '2026-12-01T00:00:00', passwordConfigured: false, credentialsExpiredDate: null, createdDate: '2026-01-02T12:00:00' }
+const account = { id: 'id-1', username: 'sample', name: '홍길동', email: 'sample@example.test', locked: false, lockedDate: null, expired: true, expiredDate: '2026-12-01T00:00:00', passwordConfigured: false, passwordExpired: false, credentialsExpiredDate: null, createdDate: '2026-01-02T12:00:00' }
 function renderPage(path = '/workspace/accounts/id-1') { render(<MemoryRouter initialEntries={[path]}><SessionProvider><Routes><Route path="/workspace/*" element={<WorkspacePage />} /><Route path="/sign-in" element={<p>Sign in 화면</p>} /></Routes></SessionProvider></MemoryRouter>) }
 test('계정 상세의 상태와 후속 기능 준비 상태를 표시한다', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValue(response(200, account)))
@@ -72,5 +72,31 @@ test('자신의 세션을 종료하면 sign-in으로 이동한다', async () => 
   fireEvent.click(await screen.findByRole('button', { name: '세션 강제 종료' }))
   expect(screen.getByText(/현재 사용 중인 세션도 종료/)).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '세션 종료하기' }))
+  expect(await screen.findByText('Sign in 화면')).toBeInTheDocument()
+})
+
+test('패스워드가 없는 계정은 만료일을 연장할 수 없다', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, account)))
+  renderPage()
+  expect(await screen.findByRole('button', { name: '만료일 연장' })).toBeDisabled()
+  expect(screen.getByText('먼저 임시 패스워드를 발급해 주세요.')).toBeInTheDocument()
+})
+
+test('최고관리자는 계정의 만료일을 연장하고 변경 결과를 확인한다', async () => {
+  const fetchMock = vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, { ...account, passwordConfigured: true, passwordExpired: true, credentialsExpiredDate: '2020-01-01T00:00:00' })).mockResolvedValueOnce(response(200, { expiresAt: '2027-06-07T12:00:00' }))
+  vi.stubGlobal('fetch', fetchMock)
+  renderPage()
+  fireEvent.click(await screen.findByRole('button', { name: '만료일 연장' }))
+  expect(screen.getByText(/앞당겨질 수 있습니다/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '만료일 변경하기' }))
+  expect(await screen.findByText('패스워드 만료일을 변경했습니다.')).toBeInTheDocument()
+  expect(screen.getByText('2027-06-07 12:00')).toBeInTheDocument()
+})
+
+test('자신의 만료일 연장 후 sign-in으로 이동한다', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, { ...account, username: 'admin', passwordConfigured: true })).mockResolvedValueOnce(response(200, { expiresAt: '2027-06-07T12:00:00' })))
+  renderPage()
+  fireEvent.click(await screen.findByRole('button', { name: '만료일 연장' }))
+  fireEvent.click(screen.getByRole('button', { name: '만료일 변경하기' }))
   expect(await screen.findByText('Sign in 화면')).toBeInTheDocument()
 })
