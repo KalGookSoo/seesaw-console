@@ -54,3 +54,23 @@ test('발급 확인 후 결과를 표시하고 닫으면 패스워드를 지운�
   fireEvent.click(screen.getByRole('button', { name: '확인' }))
   expect(screen.queryByDisplayValue('temporary-example')).not.toBeInTheDocument()
 })
+
+test('대상 계정의 세션 종료를 확인하고 결과를 표시한다', async () => {
+  const fetchMock = vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, account)).mockResolvedValueOnce(response(204))
+  vi.stubGlobal('fetch', fetchMock)
+  renderPage()
+  fireEvent.click(await screen.findByRole('button', { name: '세션 강제 종료' }))
+  expect(screen.getAllByText(/웹 세션은 유지됩니다/).length).toBeGreaterThan(0)
+  fireEvent.click(screen.getByRole('button', { name: '세션 종료하기' }))
+  expect(await screen.findByText('백오피스 세션을 종료했습니다.')).toBeInTheDocument()
+  expect(fetchMock.mock.calls.some(([url, options]) => String(url).endsWith('/accounts/id-1/sessions/invalidate') && options?.method === 'POST')).toBe(true)
+})
+
+test('자신의 세션을 종료하면 sign-in으로 이동한다', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, { ...account, username: 'admin' })).mockResolvedValueOnce(response(204)))
+  renderPage()
+  fireEvent.click(await screen.findByRole('button', { name: '세션 강제 종료' }))
+  expect(screen.getByText(/현재 사용 중인 세션도 종료/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '세션 종료하기' }))
+  expect(await screen.findByText('Sign in 화면')).toBeInTheDocument()
+})
