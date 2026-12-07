@@ -14,9 +14,9 @@ const sorts: Record<string, DataTableSort> = { recent: { key: 'createdDate', dir
 const searchOptions = [{ value: 'all', label: '전체' }, { value: 'username', label: '아이디' }, { value: 'name', label: '이름' }, { value: 'email', label: '이메일' }]
 const sortOptions = [{ value: 'recent', label: '가입일 최신순' }, { value: 'oldest', label: '가입일 오래된순' }, { value: 'name', label: '이름 오름차순' }, { value: 'nameDesc', label: '이름 내림차순' }, { value: 'id', label: '아이디 오름차순' }, { value: 'idDesc', label: '아이디 내림차순' }]
 const columns: DataTableColumn<Account>[] = [
-  { key: 'username', label: '아이디', sortable: true, render: (row) => <strong className="data-table-primary">{row.username}</strong> },
-  { key: 'name', label: '이름', sortable: true, render: (row) => row.name || '—' },
-  { key: 'email', label: '이메일', render: (row) => <span className="data-table-muted">{row.email || '—'}</span> },
+  { key: 'username', label: '아이디', sortable: true, render: (row) => <strong className="data-table-primary account-table-truncate account-table-username" title={row.username}>{row.username}</strong> },
+  { key: 'name', label: '이름', sortable: true, render: (row) => row.name ? <span className="account-table-truncate account-table-name" title={row.name}>{row.name}</span> : '—' },
+  { key: 'email', label: '이메일', render: (row) => <span className="data-table-muted account-table-truncate account-table-email" title={row.email || undefined}>{row.email || '—'}</span> },
   { key: 'state', label: '계정 상태', render: (row) => <Badge variant={row.locked || row.expired ? 'warning' : 'success'} dot>{row.locked ? '잠김' : row.expired ? '계정 만료' : '사용 중'}</Badge> },
   { key: 'password', label: '패스워드', render: (row) => <Badge variant={row.passwordConfigured ? 'primary' : 'neutral'}>{row.passwordConfigured ? '설정됨' : '미설정'}</Badge> },
   { key: 'credentialsExpiredDate', label: '패스워드 만료일', render: (row) => row.credentialsExpiredDate ? <time dateTime={row.credentialsExpiredDate}>{row.credentialsExpiredDate.slice(0, 10)}</time> : '—' },
