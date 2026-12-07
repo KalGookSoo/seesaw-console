@@ -8,6 +8,7 @@ export default function App() {
   return <Routes><Route element={<PublicLayout />}>
     <Route path="/" element={<Home />} />
     <Route path="/sign-in" element={<SignInPage />} />
+    <Route path="/workspace/*" element={<SignInPage />} />
     <Route path="/style-guide" element={<StyleGuide />} />
     <Route path="/style-guide/:group" element={<StyleGuide />} />
     <Route path="/style-guide/atoms/display" element={<Navigate to="/style-guide/atoms/status" replace />} />
