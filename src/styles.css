@@ -496,3 +496,15 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .ws-site-menu nav p { margin: .625rem .75rem; color: var(--color-muted); font-size: .8125rem; white-space: normal; }
 .ws-site-menu nav a { overflow-wrap: anywhere; }
 @media (max-width: 600px) { .ws-topbar-actions .public-account-name { display: none; } }
+
+.ws-topbar .ws-site-trigger { display: inline-flex; align-items: center; gap: .375rem; }
+.ws-topbar .ws-site-trigger .ws-site-chevron { flex: none; width: .875rem; height: .875rem; }
+.popover-content.ws-site-menu { width: min(12rem, var(--radix-popover-content-available-width)); padding: .375rem; outline: none; }
+.ws-site-menu .public-account-menu-heading { gap: .125rem; padding: .5rem; }
+.ws-site-menu .public-account-menu-heading strong { font-size: .75rem; }
+.ws-site-menu .public-account-menu-heading span { font-size: .6875rem; }
+.ws-site-menu nav { gap: .125rem; padding-top: .25rem; }
+.ws-site-menu nav a, .ws-site-menu nav button { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.25rem; padding: .375rem .5rem; font-size: .75rem; }
+.ws-site-menu nav a span { min-width: 0; overflow-wrap: anywhere; }
+.ws-site-check { flex: none; width: .875rem; height: .875rem; }
+.ws-site-menu nav p { margin: .5rem; font-size: .75rem; }
