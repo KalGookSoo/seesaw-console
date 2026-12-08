@@ -8,7 +8,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const response = (status: number, data?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => data })
 const admin = { username: 'admin', authorities: ['ROLE_ADMIN'] }
 const account = { id: 'id-1', username: 'sample', name: '홍길동', email: 'sample@example.test', locked: false, lockedDate: null, expired: true, expiredDate: '2026-12-01T00:00:00', passwordConfigured: false, passwordExpired: false, credentialsExpiredDate: null, createdDate: '2026-01-02T12:00:00' }
-function renderPage(path = '/workspace/accounts/id-1') { render(<MemoryRouter initialEntries={[path]}><SessionProvider><Routes><Route path="/workspace/*" element={<WorkspacePage />} /><Route path="/sign-in" element={<p>로그인 화면</p>} /></Routes></SessionProvider></MemoryRouter>) }
+function renderPage(path = '/workspace/accounts/id-1') { const original = globalThis.fetch; vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith('/accounts/id-1/sites') ? Promise.resolve(response(200, [])) : original(input, init))); render(<MemoryRouter initialEntries={[path]}><SessionProvider><Routes><Route path="/workspace/*" element={<WorkspacePage />} /><Route path="/sign-in" element={<p>로그인 화면</p>} /></Routes></SessionProvider></MemoryRouter>) }
 test('계정 상세의 상태와 후속 기능 준비 상태를 표시한다', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValue(response(200, account)))
   renderPage()
@@ -16,7 +16,7 @@ test('계정 상세의 상태와 후속 기능 준비 상태를 표시한다', a
   expect(screen.getByText('계정 만료')).toBeInTheDocument()
   expect(screen.getByText('패스워드 미설정')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '임시 패스워드 발급' })).toBeInTheDocument()
-  expect(screen.getByText('계정에 연결된 사이트와 역할 조회를 준비하고 있습니다.')).toBeInTheDocument()
+  expect(await screen.findByText('연결된 사이트가 없습니다.')).toBeInTheDocument()
 })
 test('존재하지 않는 계정은 안내하고 목록으로 돌아갈 수 있다', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValue(response(404)))
