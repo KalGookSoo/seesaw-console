@@ -14,8 +14,10 @@ test('계정 상세의 상태와 후속 기능 준비 상태를 표시한다', a
   renderPage()
   expect(await screen.findByRole('heading', { name: 'sample' })).toBeInTheDocument()
   expect(screen.getByText('계정 만료')).toBeInTheDocument()
+  fireEvent.mouseDown(screen.getByRole('tab', { name: '인증 및 보안' }), { button: 0 })
   expect(screen.getByText('패스워드 미설정')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '임시 패스워드 발급' })).toBeInTheDocument()
+  fireEvent.mouseDown(screen.getByRole('tab', { name: '연결된 사이트' }), { button: 0 })
   expect(await screen.findByText('연결된 사이트가 없습니다.')).toBeInTheDocument()
 })
 test('존재하지 않는 계정은 안내하고 목록으로 돌아갈 수 있다', async () => {
@@ -47,6 +49,7 @@ test('발급 확인 후 결과를 표시하고 닫으면 패스워드를 지운�
   const fetchMock = vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, account)).mockResolvedValueOnce(response(200, { password: 'temporary-example', expiresAt: '2027-01-07T12:00:00' }))
   vi.stubGlobal('fetch', fetchMock)
   renderPage()
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: '인증 및 보안' }), { button: 0 })
   fireEvent.click(await screen.findByRole('button', { name: '임시 패스워드 발급' }))
   fireEvent.click(screen.getByRole('button', { name: '발급하기' }))
   expect(await screen.findByDisplayValue('temporary-example')).toBeInTheDocument()
@@ -59,6 +62,7 @@ test('대상 계정의 세션 종료를 확인하고 결과를 표시한다', as
   const fetchMock = vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, account)).mockResolvedValueOnce(response(204))
   vi.stubGlobal('fetch', fetchMock)
   renderPage()
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: '인증 및 보안' }), { button: 0 })
   fireEvent.click(await screen.findByRole('button', { name: '세션 강제 종료' }))
   expect(screen.getAllByText(/웹 세션은 유지됩니다/).length).toBeGreaterThan(0)
   fireEvent.click(screen.getByRole('button', { name: '세션 종료하기' }))
@@ -69,6 +73,7 @@ test('대상 계정의 세션 종료를 확인하고 결과를 표시한다', as
 test('자신의 세션을 종료하면 sign-in으로 이동한다', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, { ...account, username: 'admin' })).mockResolvedValueOnce(response(204)))
   renderPage()
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: '인증 및 보안' }), { button: 0 })
   fireEvent.click(await screen.findByRole('button', { name: '세션 강제 종료' }))
   expect(screen.getByText(/현재 사용 중인 세션도 종료/)).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '세션 종료하기' }))
@@ -78,6 +83,7 @@ test('자신의 세션을 종료하면 sign-in으로 이동한다', async () => 
 test('패스워드가 없는 계정은 만료일을 연장할 수 없다', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, account)))
   renderPage()
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: '인증 및 보안' }), { button: 0 })
   expect(await screen.findByRole('button', { name: '만료일 연장' })).toBeDisabled()
   expect(screen.getByText('먼저 임시 패스워드를 발급해 주세요.')).toBeInTheDocument()
 })
@@ -86,6 +92,7 @@ test('최고관리자는 계정의 만료일을 연장하고 변경 결과를 �
   const fetchMock = vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, { ...account, passwordConfigured: true, passwordExpired: true, credentialsExpiredDate: '2020-01-01T00:00:00' })).mockResolvedValueOnce(response(200, { expiresAt: '2027-06-07T12:00:00' }))
   vi.stubGlobal('fetch', fetchMock)
   renderPage()
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: '인증 및 보안' }), { button: 0 })
   fireEvent.click(await screen.findByRole('button', { name: '만료일 연장' }))
   expect(screen.getByText(/앞당겨질 수 있습니다/)).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '만료일 변경하기' }))
@@ -96,6 +103,7 @@ test('최고관리자는 계정의 만료일을 연장하고 변경 결과를 �
 test('자신의 만료일 연장 후 sign-in으로 이동한다', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValueOnce(response(200, { ...account, username: 'admin', passwordConfigured: true })).mockResolvedValueOnce(response(200, { expiresAt: '2027-06-07T12:00:00' })))
   renderPage()
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: '인증 및 보안' }), { button: 0 })
   fireEvent.click(await screen.findByRole('button', { name: '만료일 연장' }))
   fireEvent.click(screen.getByRole('button', { name: '만료일 변경하기' }))
   expect(await screen.findByText('로그인 화면')).toBeInTheDocument()

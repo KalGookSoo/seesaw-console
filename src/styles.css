@@ -522,3 +522,14 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .ws-site-item-label { min-width: 0; text-align: left; }
 .ws-site-item-label > span { min-width: 0; overflow-wrap: anywhere; }
 .ws-site-menu nav button { justify-content: flex-start; }
+
+.account-detail-tabs { min-width: 0; }
+.account-detail-panel { padding-top: 1.25rem; }
+.account-detail-profile { display: grid; gap: 1rem; }
+.account-detail-card-heading p:not(.ws-eyebrow) { margin: .4rem 0 0; color: var(--color-muted); font-size: .8125rem; }
+.account-sites-search { margin-top: 1.25rem; max-width: 34rem; }
+.account-sites-empty { display: grid; justify-items: center; gap: .5rem; margin-top: 1.25rem; padding: 2.25rem 1rem; border: 1px dashed var(--color-border); border-radius: var(--radius-surface); background: #f8faf7; text-align: center; }
+.account-sites-empty svg { width: 1.75rem; height: 1.75rem; color: #91a693; }
+.account-sites-empty strong { color: var(--color-text); font-size: .875rem; }
+.account-sites-empty p { margin: 0; color: var(--color-muted); font-size: .8125rem; line-height: 1.5; }
+.account-sites-empty .button { margin-top: .375rem; }
