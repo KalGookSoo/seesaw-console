@@ -1,18 +1,25 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { createSiteRequest, useSession } from '../auth/session'
+import { createSiteRequest, getSiteDistributionCodes, useSession } from '../auth/session'
 import { Button } from './Button'
 import { FormField } from './FormField'
+import { Dropdown } from './Dropdown'
 import { Modal, ModalContent, ModalDescription, ModalTitle } from './Modal'
 import { Textarea } from './Textarea'
 
 const steps = ['기본 정보', '소개와 연락처', '디자인', '공개 설정', '최종 확인']
 const initial = { name: '', domainName: '', description: '', distributionCode: '', tags: '', contactNumber: '', intro: '', content: '', address: '', zipcode: '', themeColor: '#cc4202', backgroundColor: '#ffffff' }
 type Field = keyof typeof initial
+type Code = { id: string; name: string; description: string | null; children?: Code[] }
+type CodeState = 'loading' | 'ready' | 'error'
 
 export function SiteCreateDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const [values, setValues] = useState(initial)
   const [step, setStep] = useState(0)
+  const [codes, setCodes] = useState<Code[]>([])
+  const [codeState, setCodeState] = useState<CodeState>('loading')
+  const [codeAttempt, setCodeAttempt] = useState(0)
+  const [codePath, setCodePath] = useState<string[]>([])
   const [submitted, setSubmitted] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -23,12 +30,32 @@ export function SiteCreateDialog({ onClose, onCreated }: { onClose: () => void; 
   const nameRef = useRef<HTMLInputElement>(null)
   const domainRef = useRef<HTMLInputElement>(null)
   const { setUser } = useSession()
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(new DOMException('시간 초과', 'TimeoutError')), 15000)
+    getSiteDistributionCodes(controller.signal).then(async (response) => {
+      if (!response.ok) throw new Error('코드 조회 실패')
+      const data: unknown = await response.json()
+      if (!data || typeof data !== 'object' || !('codes' in data) || !Array.isArray(data.codes)) throw new Error('잘못된 코드 응답')
+      setCodes(data.codes as Code[]); setCodeState('ready')
+    }).catch(() => { if (!controller.signal.aborted || !controller.signal.reason || controller.signal.reason.name !== 'AbortError') setCodeState('error') }).finally(() => clearTimeout(timer))
+    return () => { clearTimeout(timer); controller.abort() }
+  }, [codeAttempt])
   const navigate = useNavigate()
   const set = (key: Field, value: string) => setValues((current) => ({ ...current, [key]: value }))
   const validDomain = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i.test(values.domainName.trim())
   const nameError = submitted && !values.name.trim() ? '사이트 이름을 입력해 주세요.' : ''
   const domainError = !submitted ? '' : !values.domainName.trim() ? '도메인을 입력해 주세요.' : !validDomain ? '프로토콜이나 경로를 제외한 도메인을 입력해 주세요.' : ''
   const field = (label: string, key: Field, extra = {}) => <FormField label={label} value={values[key]} onChange={(event) => set(key, event.target.value)} {...extra} />
+  const codeLevels: Code[][] = []
+  let level = codes
+  for (const id of codePath) {
+    if (!level.length) break
+    codeLevels.push(level)
+    level = level.find((code) => code.id === id)?.children ?? []
+  }
+  if (level.length) codeLevels.push(level)
+  const selectedCode = codeLevels.flat().find((code) => code.id === values.distributionCode)
   function next() {
     setError('')
     if (step === 0) {
@@ -67,11 +94,11 @@ export function SiteCreateDialog({ onClose, onCreated }: { onClose: () => void; 
       <div className="site-create-progress" aria-label={`전체 ${steps.length}단계 중 ${step + 1}단계`}><span>STEP {step + 1} / {steps.length}</span><span>{steps[step]}</span><progress value={step + 1} max={steps.length} /></div>
       <div className="site-create-body">
         <h3>{steps[step]}</h3>
-        {step === 0 && <div className="site-create-fields"><FormField ref={nameRef} label="사이트 이름" maxLength={255} value={values.name} onChange={(event) => set('name', event.target.value)} required error={nameError} placeholder="예: 리뷰" /><FormField ref={domainRef} label="도메인" maxLength={253} value={values.domainName} onChange={(event) => set('domainName', event.target.value)} required error={domainError} placeholder="예: review.example.com" hint="프로토콜을 제외한 호스트 이름을 입력하세요." />{field('설명', 'description', { maxLength: 255, placeholder: '사이트에 대한 간단한 설명' })}{field('분류 코드', 'distributionCode', { placeholder: '선택 사항' })}</div>}
+        {step === 0 && <div className="site-create-fields"><FormField ref={nameRef} label="사이트 이름" maxLength={255} value={values.name} onChange={(event) => set('name', event.target.value)} required error={nameError} placeholder="예: 리뷰" /><FormField ref={domainRef} label="도메인" maxLength={253} value={values.domainName} onChange={(event) => set('domainName', event.target.value)} required error={domainError} placeholder="예: review.example.com" hint="프로토콜을 제외한 호스트 이름을 입력하세요." />{field('설명', 'description', { maxLength: 255, placeholder: '사이트에 대한 간단한 설명' })}<div className="site-create-fields"><span className="form-field-label">분류 코드</span>{codeState === 'loading' ? <p className="form-field-hint" role="status">분류 코드를 불러오는 중입니다.</p> : codeState === 'error' ? <div><p className="site-create-error" role="alert">분류 코드를 불러오지 못했습니다.</p><Button size="small" variant="secondary" onClick={() => { setCodeState('loading'); setCodeAttempt((value) => value + 1) }}>다시 시도</Button></div> : codes.length === 0 ? <p className="form-field-hint">등록된 분류 코드가 없습니다. 선택하지 않고 계속할 수 있습니다.</p> : <>{codeLevels.map((options, index) => <Dropdown key={index} aria-label={`${index + 1}단계 분류 코드`} value={codePath[index] || ''} placeholder={`${index + 1}단계 분류 선택`} options={options.map((code) => ({ value: code.id, label: code.description || code.name }))} onValueChange={(value) => { const path = [...codePath.slice(0, index), value]; setCodePath(path); set('distributionCode', value) }} />)}{codePath.length > 0 && <Button size="small" variant="link" onClick={() => { setCodePath([]); set('distributionCode', '') }}>분류 선택 해제</Button>}</>}</div></div>}
         {step === 1 && <div className="site-create-fields">{field('태그', 'tags', { hint: '쉼표로 구분합니다.' })}{field('연락처', 'contactNumber', { type: 'tel' })}{field('우편번호', 'zipcode')}{field('주소', 'address')}<label className="site-create-textarea"><span className="form-field-label">소개글</span><Textarea value={values.intro} onChange={(event) => set('intro', event.target.value)} rows={2} /></label><label className="site-create-textarea"><span className="form-field-label">본문</span><Textarea value={values.content} onChange={(event) => set('content', event.target.value)} rows={4} /></label></div>}
         {step === 2 && <div className="site-create-fields">{field('테마 색상', 'themeColor', { type: 'color' })}{field('배경 색상', 'backgroundColor', { type: 'color' })}<label className="site-create-file"><span>프로필 이미지</span><input type="file" accept="image/*" onChange={(event) => setProfileImage(event.target.files?.[0] ?? null)} /><small>{profileImage?.name ?? '선택 사항 · 최대 50MB'}</small></label><label className="site-create-file"><span>배경 이미지</span><input type="file" accept="image/*" onChange={(event) => setBackgroundImage(event.target.files?.[0] ?? null)} /><small>{backgroundImage?.name ?? '선택 사항 · 최대 50MB'}</small></label></div>}
         {step === 3 && <div className="site-create-fields">{([{ label: '검색 엔진 노출', text: '검색 엔진이 사이트 콘텐츠를 발견하도록 허용합니다. 실제 색인 여부는 검색 엔진에 따라 달라집니다.', value: searchExposed, set: setSearchExposed }, { label: '이미지 노출', text: '사이트에 등록된 이미지 노출 여부를 설정합니다.', value: imageExposed, set: setImageExposed }] as const).map((option) => <fieldset className="site-create-choice" key={option.label}><legend>{option.label}</legend><p>{option.text}</p><div>{[true, false].map((choice) => <label key={String(choice)}><input type="radio" name={option.label} checked={option.value === choice} onChange={() => option.set(choice)} />{choice ? '허용' : '허용 안 함'}</label>)}</div></fieldset>)}</div>}
-        {step === 4 && <dl className="site-create-summary">{[['사이트 이름', values.name], ['도메인', values.domainName.toLowerCase()], ['설명', values.description], ['분류 코드', values.distributionCode], ['태그', values.tags], ['연락처', values.contactNumber], ['우편번호', values.zipcode], ['주소', values.address], ['소개글', values.intro], ['본문', values.content], ['테마 색상', values.themeColor], ['배경 색상', values.backgroundColor], ['프로필 이미지', profileImage?.name], ['배경 이미지', backgroundImage?.name], ['검색 엔진 노출', searchExposed ? '허용' : '허용 안 함'], ['이미지 노출', imageExposed ? '허용' : '허용 안 함']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '미입력'}</dd></div>)}</dl>}
+        {step === 4 && <dl className="site-create-summary">{[['사이트 이름', values.name], ['도메인', values.domainName.toLowerCase()], ['설명', values.description], ['분류 코드', selectedCode ? selectedCode.description || selectedCode.name : ''], ['태그', values.tags], ['연락처', values.contactNumber], ['우편번호', values.zipcode], ['주소', values.address], ['소개글', values.intro], ['본문', values.content], ['테마 색상', values.themeColor], ['배경 색상', values.backgroundColor], ['프로필 이미지', profileImage?.name], ['배경 이미지', backgroundImage?.name], ['검색 엔진 노출', searchExposed ? '허용' : '허용 안 함'], ['이미지 노출', imageExposed ? '허용' : '허용 안 함']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '미입력'}</dd></div>)}</dl>}
       </div>
       {error && <p className="site-create-error" role="alert">{error}</p>}
       <div className="modal-actions">{step > 0 ? <Button size="small" variant="secondary" disabled={pending} onClick={() => { setStep(step - 1); setError('') }}>이전</Button> : <Button size="small" variant="secondary" onClick={onClose}>취소</Button>}<Button size="small" type="submit" disabled={pending}>{pending ? '생성 중…' : step === steps.length - 1 ? '사이트 생성' : '다음'}</Button></div>

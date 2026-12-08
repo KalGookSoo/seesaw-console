@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { SessionProvider } from '../auth/session'
 import { SiteCreateDialog } from './SiteCreateDialog'
 
+vi.mock('./Dropdown', () => ({ Dropdown: ({ options, onValueChange, ...props }: { options: { value: string; label: string }[]; onValueChange: (value: string) => void; 'aria-label': string }) => <select aria-label={props['aria-label']} onChange={(event) => onValueChange(event.target.value)}><option value="">선택</option>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select> }))
+
 beforeEach(() => { vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} }) })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const response = (status: number, data?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => data })
@@ -14,10 +16,12 @@ function show(fetchMock: ReturnType<typeof vi.fn>, created = vi.fn()) {
 }
 const next = () => fireEvent.click(screen.getByRole('button', { name: '다음' }))
 test('단계별 값을 유지하고 모든 선택 항목을 전송한다', async () => {
-  const fetchMock = vi.fn((url: string) => Promise.resolve(url.endsWith('/me') ? response(200, { username: 'owner', authorities: [] }) : response(200, { id: 'new-site' })))
+  const fetchMock = vi.fn((url: string) => Promise.resolve(url.endsWith('/me') ? response(200, { username: 'owner', authorities: [] }) : url.includes('/api/codes?') ? response(200, { codes: [{ id: 'parent', name: 'group', description: '생활', children: [{ id: 'child', name: 'fitness', description: '운동', children: [] }] }] }) : response(200, { id: 'new-site' })))
   const created = show(fetchMock)
   fireEvent.change(screen.getByLabelText(/사이트 이름/), { target: { value: '리뷰' } })
   fireEvent.change(screen.getByLabelText(/도메인/), { target: { value: 'Review.example.com' } })
+  fireEvent.change(await screen.findByLabelText('1단계 분류 코드'), { target: { value: 'parent' } })
+  fireEvent.change(screen.getByLabelText('2단계 분류 코드'), { target: { value: 'child' } })
   next()
   fireEvent.change(screen.getByLabelText('주소'), { target: { value: '대전' } })
   fireEvent.change(screen.getByLabelText('우편번호'), { target: { value: '12345' } })
@@ -38,6 +42,7 @@ test('단계별 값을 유지하고 모든 선택 항목을 전송한다', async
   const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/api/sites')) as unknown as [string, RequestInit]
   const data = call[1].body as FormData
   expect(data.get('domainName')).toBe('review.example.com')
+  expect(data.get('distributionCode')).toBe('child')
   expect(data.get('address.value')).toBe('대전')
   expect(data.get('address.zipcode')).toBe('12345')
   expect(data.get('content')).toBe('사이트 소개')
@@ -46,7 +51,7 @@ test('단계별 값을 유지하고 모든 선택 항목을 전송한다', async
   expect(data.get('imageExposed')).toBe('false')
 })
 test('도메인 입력을 검증하고 중복 응답을 안내한다', async () => {
-  const fetchMock = vi.fn((url: string) => Promise.resolve(url.endsWith('/me') ? response(200, { username: 'owner', authorities: [] }) : response(409)))
+  const fetchMock = vi.fn((url: string) => Promise.resolve(url.endsWith('/me') ? response(200, { username: 'owner', authorities: [] }) : url.includes('/api/codes?') ? response(200, { codes: [] }) : response(409)))
   show(fetchMock)
   fireEvent.change(screen.getByLabelText(/사이트 이름/), { target: { value: '리뷰' } })
   fireEvent.change(screen.getByLabelText(/도메인/), { target: { value: 'https://example.com' } })
