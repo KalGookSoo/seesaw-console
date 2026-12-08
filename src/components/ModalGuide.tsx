@@ -8,7 +8,7 @@ export function ModalGuide() {
   const [name, setName] = useState('')
   const [savedName, setSavedName] = useState('')
   return <div className="button-guide modal-guide">
-    <h4>기본 모달</h4><p>작업의 맥락을 유지하며 필요한 내용을 확인합니다.</p>
+    <h4>기본 모달</h4><p>제목과 작은 보조 설명으로 맥락을 전달하고 구분선 아래에 작업 내용을 배치합니다.</p>
     <Modal><ModalTrigger asChild><Button>안내 열기</Button></ModalTrigger><ModalContent><ModalTitle>작업 안내</ModalTitle><ModalDescription>변경 사항을 확인한 후 작업을 계속할 수 있습니다.</ModalDescription><div className="modal-body"><p>모달을 닫으면 이전 화면으로 돌아갑니다.</p></div><div className="modal-actions"><ModalClose asChild><Button>확인</Button></ModalClose></div></ModalContent></Modal>
     <h4>입력 모달</h4><p>간단한 입력과 저장 결과를 확인합니다.</p>
     <Modal open={open} onOpenChange={setOpen}><ModalTrigger asChild><Button variant="secondary">이름 입력</Button></ModalTrigger><ModalContent><ModalTitle>이름 변경</ModalTitle><ModalDescription>화면에 표시할 이름을 입력하세요.</ModalDescription><form onSubmit={(event) => { event.preventDefault(); setSavedName(name.trim()); setOpen(false) }}><div className="modal-body"><FormField label="표시 이름" value={name} onChange={(event) => setName(event.target.value)} required /></div><div className="modal-actions"><ModalClose asChild><Button variant="secondary">취소</Button></ModalClose><Button type="submit">저장</Button></div></form></ModalContent></Modal>

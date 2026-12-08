@@ -6,7 +6,9 @@ export const Modal = Dialog.Root
 export const ModalTrigger = Dialog.Trigger
 export const ModalClose = Dialog.Close
 export const ModalTitle = Dialog.Title
-export const ModalDescription = Dialog.Description
+export function ModalDescription({ className = '', ...props }: ComponentPropsWithoutRef<typeof Dialog.Description>) {
+  return <Dialog.Description className={`modal-description ${className}`.trim()} {...props} />
+}
 
 type ModalContentProps = ComponentPropsWithoutRef<typeof Dialog.Content> & { size?: 'small' | 'medium' | 'large' }
 
