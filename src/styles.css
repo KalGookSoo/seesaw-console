@@ -537,3 +537,5 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .account-detail-pending > .button { margin-top: .75rem; }
 
 .operation-result { margin: .75rem 0; }
+
+.role-management-options { margin: 1rem 0; }
