@@ -39,7 +39,7 @@ test('단계별 값을 유지하고 모든 선택 항목을 전송한다', async
   next(); expect(screen.getByText('profile.png')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '사이트 생성' }))
   await waitFor(() => expect(created).toHaveBeenCalledWith('new-site'))
-  const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/api/sites')) as unknown as [string, RequestInit]
+  const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/api/backoffice/sites')) as unknown as [string, RequestInit]
   const data = call[1].body as FormData
   expect(data.get('domainName')).toBe('review.example.com')
   expect(data.get('distributionCode')).toBe('child')

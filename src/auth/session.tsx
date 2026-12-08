@@ -12,8 +12,12 @@ export function getSiteDistributionCodes(signal: AbortSignal) {
   return fetch(`${base}/api/codes?name=SITE_DISTRIBUTION&isNested=true`, { credentials: 'include', headers: { 'X-Seesaw-Client': 'backoffice' }, signal })
 }
 
-export function createSiteRequest(body: FormData) {
-  return fetch(`${base}/api/sites`, { method: 'POST', body, credentials: 'include', headers: { 'X-Seesaw-Client': 'backoffice' }, signal: AbortSignal.timeout(15000) })
+export async function createSiteRequest(body: FormData) {
+  const create = () => request('/sites', { method: 'POST', body })
+  const response = await create()
+  if (response.status !== 401) return response
+  const refresh = await request('/token/refresh', { method: 'POST' })
+  return refresh.ok ? create() : refresh
 }
 
 export function request(path: string, init: RequestInit = {}) {
