@@ -583,3 +583,6 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 
 .workspace-page-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }.workspace-page-actions-primary { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
 @media (max-width: 480px) { .workspace-page-actions { align-items: stretch; }.workspace-page-actions-primary { flex-wrap: wrap; } }
+
+.site-detail .account-detail-card > dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1.5rem; }.site-detail .account-detail-card > dl > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; gap: .375rem; }.site-detail .account-detail-card > dl > .site-detail-field--wide { grid-column: 1 / -1; }.site-detail .account-detail-card > dl > div > dd { max-width: 100%; line-height: 1.6; }
+@media (max-width: 480px) { .site-detail .account-detail-card > dl { grid-template-columns: minmax(0, 1fr); gap: 1rem; }.site-detail .account-detail-card > dl > .site-detail-field--wide { grid-column: auto; } }
