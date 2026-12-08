@@ -45,3 +45,13 @@ test('상세 정보는 클릭으로 열리고 제공된 값만 표시한다', ()
   fireEvent.keyDown(document, { key: 'Escape' })
   expect(screen.queryByRole('dialog', { name: '독서 모임 상세 정보' })).not.toBeInTheDocument()
 })
+
+test('전역 사이트 카드의 메뉴에서 상세 화면을 열 수 있다', () => {
+  const details = vi.fn()
+  const select = vi.fn()
+  render(<SiteCard name="리뷰" role="최고관리자" onSelect={select} onDetails={details} />)
+  fireEvent.click(screen.getByRole('button', { name: '리뷰 메뉴 열기' }))
+  fireEvent.click(screen.getByRole('button', { name: /상세 정보/ }))
+  expect(details).toHaveBeenCalledOnce()
+  expect(select).not.toHaveBeenCalled()
+})
