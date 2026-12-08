@@ -6,7 +6,7 @@ import { SiteCreateDialog } from './SiteCreateDialog'
 
 vi.mock('./Dropdown', () => ({ Dropdown: ({ options, onValueChange, ...props }: { options: { value: string; label: string }[]; onValueChange: (value: string) => void; 'aria-label': string }) => <select aria-label={props['aria-label']} onChange={(event) => onValueChange(event.target.value)}><option value="">선택</option>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select> }))
 
-beforeEach(() => { vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} }) })
+beforeEach(() => { vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} }); vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:preview'), revokeObjectURL: vi.fn() })) })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const response = (status: number, data?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => data })
 function show(fetchMock: ReturnType<typeof vi.fn>, created = vi.fn()) {
@@ -31,6 +31,10 @@ test('단계별 값을 유지하고 모든 선택 항목을 전송한다', async
   next(); expect(screen.getByLabelText('주소')).toHaveValue('대전'); next()
   const image = new File(['image'], 'profile.png', { type: 'image/png' })
   fireEvent.change(screen.getByLabelText(/프로필 이미지/), { target: { files: [image] } })
+  expect(screen.getByAltText('프로필 이미지 미리보기')).toHaveAttribute('src', 'blob:preview')
+  const background = new File(['image'], 'background.png', { type: 'image/png' })
+  fireEvent.change(screen.getByLabelText('배경 이미지'), { target: { files: [background] } })
+  expect(screen.getByAltText('배경 이미지 미리보기')).toBeInTheDocument()
   next()
   next(); expect(screen.getByRole('alert')).toHaveTextContent('두 노출 설정')
   const groups = screen.getAllByRole('group')
