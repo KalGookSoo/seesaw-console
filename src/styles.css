@@ -593,17 +593,21 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 @media (max-width: 480px) { .ws-site-trigger-name { max-width: 8rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
 
 /* 공개 페이지와 워크스페이스의 공통 헤더 기준 */
-.public-header-inner, .ws-topbar { box-sizing: border-box; min-height: 4rem; padding-inline: var(--grid-margin); }
-.public-header-inner { max-width: none; height: 4rem; }
-.ws-topbar { padding-block: .5rem; }
+.public-header-inner, .ws-topbar { box-sizing: border-box; min-height: 4rem; padding: .5rem var(--grid-margin); }
+.public-header-inner { max-width: none; height: 4rem; flex-wrap: nowrap; }
+.public-mobile-menu { display: none; }
 .public-header-inner .header-account-button.button, .ws-topbar .button--small, .public-header-inner .public-account-link { min-height: 2.5rem; }
-.public-header-inner .header-account-button.button, .ws-topbar .header-account-button.button { width: 2.5rem; min-width: 2.5rem; padding: .25rem; }
-@media (max-width: 900px) {
-  .public-header-inner .header-account-button.button, .ws-topbar .button--small, .public-header-inner .public-account-link { min-height: 2.75rem; }
-  .public-header-inner .header-account-button.button, .ws-topbar .header-account-button.button { width: 2.75rem; min-width: 2.75rem; }
+.public-header-inner .header-account-button.button, .ws-topbar .header-account-button.button, .header-menu-button.button { width: 2.5rem; min-width: 2.5rem; padding: .25rem; }
+.header-account-button.button, .header-menu-button.button, .ws-topbar .ws-site-trigger { border-color: transparent; background: #eef3ed; color: var(--color-primary); border-radius: .75rem; }
+.header-account-button.button:hover, .header-menu-button.button:hover, .ws-topbar .ws-site-trigger:hover { background: #e1ebe1; border-color: #cbd9cc; }
+.header-menu-button svg { width: 1.125rem; height: 1.125rem; }
+@media (max-width: 1050px) {
+  .public-header-inner { display: flex; height: 4rem; min-height: 4rem; padding: .5rem var(--grid-margin); gap: .5rem; }
+  .public-nav { display: none; }
+  .public-mobile-menu { display: block; margin-left: auto; }
+  .public-account { margin-left: 0; }
 }
-@media (max-width: 760px) {
-  .public-header-inner { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 4rem auto; height: auto; padding-block: 0; gap: 0 1rem; }
-  .public-header-inner .public-account { grid-column: 3; grid-row: 1; }
-  .public-header-inner .public-nav { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 900px) {
+  .public-header-inner .header-account-button.button, .ws-topbar .button--small, .public-header-inner .public-account-link, .header-menu-button.button { min-height: 2.75rem; }
+  .public-header-inner .header-account-button.button, .ws-topbar .header-account-button.button, .header-menu-button.button { width: 2.75rem; min-width: 2.75rem; }
 }
