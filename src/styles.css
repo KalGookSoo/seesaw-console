@@ -538,4 +538,11 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 
 .operation-result { margin: .75rem 0; }
 
-.role-management-options { margin: 1rem 0; }
+.role-management-dialog .role-management-options { margin: 1.25rem 0 0; }
+
+.role-management-dialog > p { margin-right: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.role-management-dialog > .role-policy-note { margin: 1.25rem 0 0; font-size: .75rem; }
+.role-management-dialog > .button { margin-top: 1rem; }
+.role-management-dialog .role-option { gap: .75rem; padding: .75rem; }
+.role-management-dialog .role-option small { line-height: var(--line-height-body); word-break: keep-all; overflow-wrap: anywhere; }
+.role-management-dialog .role-option > small { flex: none; white-space: nowrap; }
