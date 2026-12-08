@@ -489,3 +489,10 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .site-members-success { margin: 1rem 1.5rem; color: var(--color-primary); }
 .site-members .data-table { min-width: 42rem; }
 .site-members .data-table td, .site-members .data-table th { white-space: nowrap; }
+
+.ws-site-trigger { min-width: 0; max-width: min(18rem, 48vw); }
+.ws-site-trigger-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-site-menu nav { max-height: min(20rem, 50vh); overflow-y: auto; }
+.ws-site-menu nav p { margin: .625rem .75rem; color: var(--color-muted); font-size: .8125rem; white-space: normal; }
+.ws-site-menu nav a { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .ws-topbar-actions .public-account-name { display: none; } }
