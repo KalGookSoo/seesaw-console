@@ -484,3 +484,8 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .account-management .data-table th:nth-child(7) { min-width: 9rem; }
 .account-table-truncate { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 .account-table-username { max-width: 13rem; }.account-table-name { max-width: 10rem; }.account-table-email { max-width: 18rem; }
+
+.site-member-roles { display: flex; flex-wrap: wrap; gap: .35rem; }
+.site-members-success { margin: 1rem 1.5rem; color: var(--color-primary); }
+.site-members .data-table { min-width: 42rem; }
+.site-members .data-table td, .site-members .data-table th { white-space: nowrap; }
