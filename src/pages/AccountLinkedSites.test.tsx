@@ -17,6 +17,8 @@ test('실제 사이트별 역할을 표시하고 확인 후 스태프를 부여�
   fireEvent.click(screen.getByRole('button', { name: '첫 사이트 스태프 부여' }))
   fireEvent.click(screen.getByRole('button', { name: '스태프 부여하기' }))
   expect(await screen.findByText('스태프 역할을 부여했습니다.')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '스태프 역할을 부여했습니다. 알림 닫기' }))
+  expect(screen.queryByText('스태프 역할을 부여했습니다.')).not.toBeInTheDocument()
   await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => url.endsWith('/sites/s1/members/u1/staff') && init?.method === 'PUT')).toBe(true))
 })
 test('권한 오류와 빈 목록을 구분한다', async () => {
