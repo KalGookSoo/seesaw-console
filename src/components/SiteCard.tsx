@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react'
+import { request } from '../auth/session'
 import { Badge } from './Badge'
 import { parseSiteTags } from '../utils/siteTags'
 import { Button } from './Button'
@@ -7,6 +9,7 @@ import { Spinner } from './Display'
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from './Popover'
 
 type SiteCardProps = Readonly<{
+  siteId?: string
   name: string
   role: string
   domain?: string
@@ -24,7 +27,29 @@ type SiteCardProps = Readonly<{
   variant?: 'default' | 'profile'
 }>
 
-export function SiteCard({ name, role, domain, description, tags, address, contactNumber, searchEngineExposed, imageExposed, onSelect, onDetails, onEdit, onDelete, selecting = false, variant = 'default' }: SiteCardProps) {
+export function SiteCard({ siteId, name, role, domain, description, tags, address, contactNumber, searchEngineExposed, imageExposed, onSelect, onDetails, onEdit, onDelete, selecting = false, variant = 'default' }: SiteCardProps) {
+  const hasManageDetails = Boolean(onDetails)
+  const cardRef = useRef<HTMLElement>(null)
+  const [images, setImages] = useState<{ profileImage?: { id: string } | null; backgroundImage?: { id: string } | null }>({})
+  const [profileFailed, setProfileFailed] = useState(false)
+  useEffect(() => {
+    const card = cardRef.current
+    if (!siteId || !hasManageDetails || !card) return
+    let active = true
+    const load = async () => {
+      try {
+        const response = await request(`/sites/${encodeURIComponent(siteId)}/details`)
+        if (response.ok && active) setImages(await response.json())
+      } catch { /* 이미지 정보가 없어도 사이트 목록을 사용할 수 있다. */ }
+    }
+    if (typeof IntersectionObserver === 'undefined') { void load(); return () => { active = false } }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); void load() }
+    }, { rootMargin: '200px' })
+    observer.observe(card)
+    return () => { active = false; observer.disconnect() }
+  }, [siteId, hasManageDetails])
+  const imageUrl = (id: string) => `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'}/api/attachments/${encodeURIComponent(id)}`
   const tagList = parseSiteTags(tags)
   const hasDetails = Boolean(description || tagList.length || address?.value || address?.zipcode || contactNumber || searchEngineExposed !== undefined || imageExposed !== undefined)
   if (variant === 'profile') return <article className="site-profile" aria-busy={selecting}>
@@ -35,9 +60,10 @@ export function SiteCard({ name, role, domain, description, tags, address, conta
     </button>
     {onEdit && <Button className="site-profile-edit" size="small" variant="secondary" iconOnly onClick={onEdit} disabled={selecting} aria-label={`${name} 수정`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg></Button>}
   </article>
-  if (onDetails) return <article className="site-manage-card" aria-busy={selecting}>
-    <div className="site-manage-card-main"><span className="site-manage-card-symbol" aria-hidden="true">{Array.from(name.trim())[0] || 'S'}</span><div className="site-manage-card-copy"><div className="site-manage-card-title"><h5>{name}</h5><Badge variant="primary">{role}</Badge></div><p className="site-manage-card-domain">{domain || '도메인 미설정'}</p><p className="site-manage-card-description">{description || '등록된 사이트 설명이 없습니다.'}</p></div></div>
-    <div className="site-manage-card-actions"><Popover><PopoverTrigger asChild><Button size="small" variant="secondary" iconOnly disabled={selecting} aria-label={`${name} 메뉴 열기`}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg></Button></PopoverTrigger><PopoverContent className="site-manage-menu" align="end" aria-label={`${name} 메뉴`}><PopoverClose asChild><button type="button" onClick={onSelect}>워크스페이스 이동 <span aria-hidden="true">↗</span></button></PopoverClose><PopoverClose asChild><button type="button" onClick={onDetails}>상세 정보 <span aria-hidden="true">↗</span></button></PopoverClose>{onEdit && <PopoverClose asChild><button type="button" onClick={onEdit}>정보 수정</button></PopoverClose>}{onDelete && <PopoverClose asChild><button type="button" onClick={onDelete}>삭제</button></PopoverClose>}</PopoverContent></Popover></div>
+  if (onDetails) return <article ref={cardRef} className="site-manage-card" aria-busy={selecting}>
+    {images.backgroundImage && <img className="site-manage-card-background" src={imageUrl(images.backgroundImage.id)} alt="" loading="lazy" aria-hidden="true" />}
+    <div className="site-manage-card-main"><span className="site-manage-card-symbol" aria-hidden="true">{images.profileImage && !profileFailed ? <img src={imageUrl(images.profileImage.id)} alt="" loading="lazy" onError={() => setProfileFailed(true)} /> : Array.from(name.trim())[0] || 'S'}</span><div className="site-manage-card-copy"><div className="site-manage-card-title"><h5>{name}</h5><Badge variant="primary">{role}</Badge></div><p className="site-manage-card-domain">{domain || '도메인 미설정'}</p><p className="site-manage-card-description">{description || '등록된 사이트 설명이 없습니다.'}</p></div></div>
+    <div className="site-manage-card-actions"><Popover><PopoverTrigger asChild><Button className="site-manage-card-menu-button" size="small" variant="secondary" iconOnly disabled={selecting} aria-label={`${name} 메뉴 열기`}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg></Button></PopoverTrigger><PopoverContent className="site-manage-menu" align="end" aria-label={`${name} 메뉴`}><PopoverClose asChild><button type="button" onClick={onSelect}>워크스페이스 이동 <span aria-hidden="true">↗</span></button></PopoverClose><PopoverClose asChild><button type="button" onClick={onDetails}>상세 정보 <span aria-hidden="true">↗</span></button></PopoverClose>{onEdit && <PopoverClose asChild><button type="button" onClick={onEdit}>정보 수정</button></PopoverClose>}{onDelete && <PopoverClose asChild><button type="button" onClick={onDelete}>삭제</button></PopoverClose>}</PopoverContent></Popover></div>
   </article>
   return <Card className="site-card" aria-busy={selecting}>
     <CardBody className="site-card-body">
