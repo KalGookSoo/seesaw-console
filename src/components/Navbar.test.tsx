@@ -18,7 +18,7 @@ test('메뉴 버튼과 Escape로 열고 닫는다', () => {
   const trigger = within(nav).getByRole('button', { name: '메뉴 열기' })
   fireEvent.click(trigger)
   expect(trigger).toHaveAttribute('aria-expanded', 'true')
-  expect(within(nav).getByRole('link', { name: 'Sign in' })).toBeInTheDocument()
+  expect(within(nav).getByRole('link', { name: '로그인' })).toBeInTheDocument()
   fireEvent.keyDown(trigger, { key: 'Escape' })
   expect(trigger).toHaveAttribute('aria-expanded', 'false')
   expect(trigger).toHaveFocus()

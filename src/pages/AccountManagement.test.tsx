@@ -8,7 +8,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const response = (status: number, data?: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => data })
 const admin = { username: 'admin', authorities: ['ROLE_ADMIN'] }
 const account = { id: 'id-1', username: 'sample', name: '예시 계정', email: 'sample@example.test', locked: false, expired: false, passwordConfigured: true, credentialsExpiredDate: null, createdDate: '2026-12-01T12:00:00' }
-function renderPage() { render(<MemoryRouter initialEntries={['/workspace/accounts']}><SessionProvider><Routes><Route path="/workspace/*" element={<WorkspacePage />} /><Route path="/sign-in" element={<p>Sign in 화면</p>} /></Routes></SessionProvider></MemoryRouter>) }
+function renderPage() { render(<MemoryRouter initialEntries={['/workspace/accounts']}><SessionProvider><Routes><Route path="/workspace/*" element={<WorkspacePage />} /><Route path="/sign-in" element={<p>로그인 화면</p>} /></Routes></SessionProvider></MemoryRouter>) }
 test('실제 응답을 표에 표시하고 정렬과 검색 조건을 서버에 전달한다', async () => {
   const fetchMock = vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValue(response(200, { accounts: [account], page: 0, totalPages: 1, totalElements: 1 }))
   vi.stubGlobal('fetch', fetchMock)

@@ -12,7 +12,7 @@ function CurrentPath() { const location = useLocation(); return <span data-testi
 async function submit() {
   fireEvent.change(await screen.findByPlaceholderText('아이디를 입력하세요'), { target: { value: 'test' } })
   fireEvent.change(screen.getByPlaceholderText('패스워드를 입력하세요'), { target: { value: 'sample' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  fireEvent.click(screen.getByRole('button', { name: '로그인' }))
 }
 test('만료가 한 달 이내이면 권고하고 건너뛴 뒤 사이트를 선택한다', async () => {
   const fetchMock = vi.fn().mockResolvedValueOnce(response(401)).mockResolvedValueOnce(response(401)).mockResolvedValueOnce(response(204, undefined, true)).mockResolvedValueOnce(response(200, profile())).mockResolvedValue(response(200, [{ id: 'site-1', name: '사이트 하나', domainName: 'example.test', description: null }]))

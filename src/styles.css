@@ -508,3 +508,11 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .ws-site-menu nav a span { min-width: 0; overflow-wrap: anywhere; }
 .ws-site-check { flex: none; width: .875rem; height: .875rem; }
 .ws-site-menu nav p { margin: .5rem; font-size: .75rem; }
+
+/* 헤더의 계정 메뉴는 사이트 전환 메뉴와 동일한 밀도를 사용합니다. */
+.popover-content.public-account-menu:not(.ws-site-menu) { width: min(12rem, var(--radix-popover-content-available-width)); padding: .375rem; outline: none; }
+.public-account-menu:not(.ws-site-menu) .public-account-menu-heading { gap: .125rem; padding: .5rem; }
+.public-account-menu:not(.ws-site-menu) .public-account-menu-heading strong { font-size: .75rem; }
+.public-account-menu:not(.ws-site-menu) .public-account-menu-heading span { font-size: .6875rem; }
+.public-account-menu:not(.ws-site-menu) nav { gap: .125rem; padding-top: .25rem; }
+.public-account-menu:not(.ws-site-menu) nav a, .public-account-menu:not(.ws-site-menu) nav button { min-height: 2.25rem; padding: .375rem .5rem; font-size: .75rem; }

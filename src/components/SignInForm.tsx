@@ -25,7 +25,7 @@ export function SignInForm({ onSubmit, pending = false, error }: SignInFormProps
     previousError.current = error
   }, [error, pending])
 
-  return <form className="sign-in-form" noValidate aria-label="Sign in" aria-busy={pending} onSubmit={(event) => {
+  return <form className="sign-in-form" noValidate aria-label="로그인" aria-busy={pending} onSubmit={(event) => {
     event.preventDefault()
     if (pending) return
     setSubmitted(true)
@@ -33,7 +33,7 @@ export function SignInForm({ onSubmit, pending = false, error }: SignInFormProps
     else if (!password) passwordRef.current?.focus()
     else onSubmit({ username: username.trim(), password })
   }}>
-    <div className="sign-in-form-heading"><span className="sign-in-form-eyebrow">SEESAW WORKSPACE</span><h4>Sign in</h4><p>계정으로 워크스페이스에 접속하세요.</p></div>
+    <div className="sign-in-form-heading"><span className="sign-in-form-eyebrow">SEESAW WORKSPACE</span><h4>로그인</h4><p>계정으로 워크스페이스에 접속하세요.</p></div>
     <div className="sign-in-form-fields">
       <FormField ref={usernameRef} label="아이디" name="username" autoComplete="username" placeholder="아이디를 입력하세요" required disabled={pending} value={username} onChange={(event) => setUsername(event.target.value)} error={usernameError} />
       <div className="sign-in-password"><FormField ref={passwordRef} label="패스워드" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="패스워드를 입력하세요" required disabled={pending} value={password} onChange={(event) => setPassword(event.target.value)} error={passwordError} />
@@ -41,6 +41,6 @@ export function SignInForm({ onSubmit, pending = false, error }: SignInFormProps
       </div>
     </div>
     {error && <span className="visually-hidden" role="alert">{error}</span>}
-    <Button type="submit" block disabled={pending}>{pending ? '확인 중…' : 'Sign in'}</Button>
+    <Button type="submit" block disabled={pending}>{pending ? '확인 중…' : '로그인'}</Button>
   </form>
 }
