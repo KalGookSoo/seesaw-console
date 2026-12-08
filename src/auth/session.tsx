@@ -8,6 +8,10 @@ type Session = { user: User | null; status: SessionStatus; setUser: (user: User 
 const SessionContext = createContext<Session | null>(null)
 const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
 
+export function createSiteRequest(body: FormData) {
+  return fetch(`${base}/api/sites`, { method: 'POST', body, credentials: 'include', headers: { 'X-Seesaw-Client': 'backoffice' }, signal: AbortSignal.timeout(15000) })
+}
+
 export function request(path: string, init: RequestInit = {}) {
   return fetch(`${base}/api/backoffice${path}`, { ...init, credentials: 'include', headers: { 'X-Seesaw-Client': 'backoffice', ...init.headers }, signal: AbortSignal.timeout(15000) })
 }

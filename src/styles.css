@@ -549,3 +549,6 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 
 .modal-description + form:not(:has(.modal-body)), .modal-description + .button { margin-top: 1.25rem; }
 .role-management-dialog > [role="alert"] { margin: .75rem 0 0; color: var(--color-error); font-size: .75rem; }
+.site-create-form { display: grid; gap: 1rem; }
+.site-create-form .modal-actions { margin-top: .25rem; }
+.site-create-error { margin: 0; color: var(--color-error); font-size: .75rem; }
