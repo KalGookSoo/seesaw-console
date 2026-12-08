@@ -516,3 +516,9 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .public-account-menu:not(.ws-site-menu) .public-account-menu-heading span { font-size: .6875rem; }
 .public-account-menu:not(.ws-site-menu) nav { gap: .125rem; padding-top: .25rem; }
 .public-account-menu:not(.ws-site-menu) nav a, .public-account-menu:not(.ws-site-menu) nav button { min-height: 2.25rem; padding: .375rem .5rem; font-size: .75rem; }
+
+.public-account-menu:not(.ws-site-menu) nav a, .public-account-menu:not(.ws-site-menu) nav button, .ws-site-item-label { display: flex; align-items: center; gap: .5rem; }
+.menu-item-icon { flex: none; width: 1rem; height: 1rem; color: var(--color-muted); }
+.ws-site-item-label { min-width: 0; text-align: left; }
+.ws-site-item-label > span { min-width: 0; overflow-wrap: anywhere; }
+.ws-site-menu nav button { justify-content: flex-start; }
