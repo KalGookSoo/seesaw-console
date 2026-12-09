@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { SiteCategories } from './SiteCategories'
@@ -10,7 +10,8 @@ test('선택한 사이트의 카테고리를 계층으로 표시한다', async (
   const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ categories: [{ id: 'parent', name: '소식', type: 'NONE', parentId: null, exposed: true, siteExposed: true, sequence: 0, siteExposedOrder: 0, description: null, url: '#', children: [{ id: 'child', name: '공지', type: 'BOARD', parentId: 'parent', exposed: true, siteExposed: true, sequence: 0, siteExposedOrder: 0, description: null, url: '#', children: [] }] }] }) })
   vi.stubGlobal('fetch', fetchMock)
   render(<MemoryRouter><SiteCategories siteId="site-1" siteName="테스트" /></MemoryRouter>)
-  expect(await screen.findByRole('button', { name: /공지/ })).toBeInTheDocument()
+  const tree = await screen.findByRole('region', { name: '카테고리 목록' })
+  expect(within(tree).getByRole('button', { name: /공지/ })).toBeInTheDocument()
   expect(fetchMock.mock.calls[0][0]).toContain('/api/categories/by-site-id/site-1')
 })
 
