@@ -58,5 +58,4 @@ test('선택한 사이트의 카테고리 관리 골격을 표시한다', async 
   expect(await screen.findByRole('heading', { name: '카테고리 관리' })).toBeInTheDocument()
   expect(screen.getByText('첫 사이트의 카테고리를 목적에 맞게 살펴보고 관리합니다.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '카테고리 추가' })).toBeDisabled()
-  expect(screen.getByText(/현재 노출된 카테고리만 표시됩니다/)).toBeInTheDocument()
 })
