@@ -695,3 +695,8 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .category-tree-icon svg, .category-tree-status svg { width: 1rem; height: 1rem; }
 .category-tree-status { color: var(--color-primary); }
 .category-tree-status--inactive { color: var(--color-muted); opacity: .55; }
+
+.category-detail-page { max-width: 70rem; }
+.category-detail-page-card .category-detail-tabs { margin-top: 0; }
+.category-detail-page-card .category-edit-form, .category-detail-page-card .category-permission-preview { max-width: 50rem; margin-top: 1.5rem; }
+.category-detail-page-card .category-permission-preview-notice { margin: 0 0 1rem; padding: .75rem; border-radius: var(--radius-control); background: var(--color-background); color: var(--color-muted); font-size: .875rem; line-height: 1.5; }
