@@ -1,0 +1,22 @@
+import { cleanup, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, expect, test, vi } from 'vitest'
+import { SiteCategories } from './SiteCategories'
+
+vi.mock('../auth/session', () => ({ useSession: () => ({ setUser: vi.fn() }) }))
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+test('선택한 사이트의 카테고리를 계층으로 표시한다', async () => {
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ categories: [{ id: 'parent', name: '소식', type: 'NONE', parentId: null, exposed: true, siteExposed: true, sequence: 0, siteExposedOrder: 0, description: null, url: '#', children: [{ id: 'child', name: '공지', type: 'BOARD', parentId: 'parent', exposed: true, siteExposed: true, sequence: 0, siteExposedOrder: 0, description: null, url: '#', children: [] }] }] }) })
+  vi.stubGlobal('fetch', fetchMock)
+  render(<MemoryRouter><SiteCategories siteId="site-1" siteName="테스트" /></MemoryRouter>)
+  expect(await screen.findByRole('button', { name: /공지/ })).toBeInTheDocument()
+  expect(fetchMock.mock.calls[0][0]).toContain('/api/categories/by-site-id/site-1')
+})
+
+test('조회 실패 시 재시도 안내를 표시한다', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403 }))
+  render(<MemoryRouter><SiteCategories siteId="site-1" siteName="테스트" /></MemoryRouter>)
+  expect(await screen.findByText('카테고리를 조회할 권한이 없습니다.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument()
+})

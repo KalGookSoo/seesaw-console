@@ -1,14 +1,39 @@
-import { Link } from 'react-router'
-import { Badge } from '../components/Badge'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { Alert } from '../components/Alert'
 import { Button } from '../components/Button'
+import { CategoryMenuTree } from '../components/CategoryMenuTree'
+import type { CategoryNode } from '../components/CategoryMenuTree'
+import { Spinner } from '../components/Display'
+import { useSession } from '../auth/session'
 
-export function SiteCategories({ siteName }: { siteName: string }) {
+type Result = { categories: CategoryNode[] }
+const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
+
+export function SiteCategories({ siteId, siteName }: { siteId: string; siteName: string }) {
+  const [categories, setCategories] = useState<CategoryNode[] | null>(null)
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const { setUser } = useSession()
+  const navigate = useNavigate()
+  useEffect(() => {
+    const controller = new AbortController()
+    async function load() {
+      try {
+        const response = await fetch(`${base}/api/categories/by-site-id/${encodeURIComponent(siteId)}`, { credentials: 'include', signal: controller.signal })
+        if (response.status === 401) { setUser(null); navigate('/sign-in', { replace: true }); return }
+        if (!response.ok) { setError(response.status === 403 ? '카테고리를 조회할 권한이 없습니다.' : response.status === 404 ? '사이트를 찾을 수 없습니다.' : '카테고리를 불러오지 못했습니다.'); return }
+        const result = await response.json() as Result
+        if (!Array.isArray(result.categories)) { setError('카테고리 응답을 확인할 수 없습니다.'); return }
+        if (!controller.signal.aborted) setCategories(result.categories)
+      } catch { if (!controller.signal.aborted) setError('서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.') }
+    }
+    void load()
+    return () => controller.abort()
+  }, [siteId, attempt, navigate, setUser])
   return <div className="site-categories">
-    <div className="site-categories-heading"><div><p className="ws-eyebrow">CONTENT STRUCTURE</p><h2>카테고리 관리</h2><p>{siteName}의 콘텐츠 구조와 접근 권한을 관리합니다.</p></div><Button size="small" disabled>카테고리 추가</Button></div>
-    <section className="site-categories-panel" aria-labelledby="category-structure-title">
-      <div className="site-categories-panel-heading"><div><p className="ws-eyebrow">CATEGORIES & MENUS</p><h3 id="category-structure-title">카테고리 구조</h3><p>사이트의 카테고리와 메뉴를 계층별로 확인합니다.</p></div><Badge>준비 중</Badge></div>
-      <div className="site-categories-placeholder"><span className="site-categories-placeholder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 4v14a2 2 0 0 0 2 2h2M5 8h4M5 14h4M12 6h7v4h-7zM12 16h7v4h-7z" /></svg></span><h4>카테고리 관리를 준비하고 있습니다</h4><p>사이트별 카테고리 조회와 관리 기능이 연결되면 이곳에서 구조와 설정을 확인할 수 있습니다.</p><Link to="/style-guide/organisms/category-menu-tree">카테고리 트리 살펴보기 <span aria-hidden="true">↗</span></Link></div>
-    </section>
-    <div className="site-categories-notes"><section><span aria-hidden="true">01</span><div><h3>콘텐츠 구조</h3><p>카테고리의 계층과 노출 설정을 한곳에서 살펴봅니다.</p></div></section><section><span aria-hidden="true">02</span><div><h3>접근 권한</h3><p>카테고리별로 회원과 비로그인 사용자의 이용 범위를 확인합니다.</p></div></section></div>
+    <div className="site-categories-heading"><div><p className="ws-eyebrow">CONTENT STRUCTURE</p><h2>카테고리 관리</h2><p>{siteName}의 카테고리 구조를 확인합니다.</p></div><Button size="small" disabled>카테고리 추가</Button></div>
+    <Alert variant="info" title="카테고리 관리 기능 준비 중">현재 노출된 카테고리만 표시됩니다. 비노출 항목 조회와 카테고리·권한 변경은 준비 중입니다.</Alert>
+    <div className="site-categories-tree">{error ? <Alert variant="danger" title="카테고리를 불러오지 못했습니다" action={<Button variant="secondary" size="small" onClick={() => { setError(''); setAttempt((value) => value + 1) }}>다시 시도</Button>}>{error}</Alert> : categories === null ? <div className="site-categories-loading" role="status"><Spinner label="카테고리 불러오는 중" /><span>카테고리를 불러오는 중입니다.</span></div> : <CategoryMenuTree key={siteId} categories={categories} />}</div>
   </div>
 }

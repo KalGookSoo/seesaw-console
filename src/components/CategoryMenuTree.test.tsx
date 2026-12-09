@@ -45,5 +45,5 @@ test('선택한 카테고리의 가상 권한과 정책을 확인하며 권한 �
   fireEvent.click(screen.getByRole('button', { name: /이용 안내/ }))
   detail = screen.getByRole('dialog', { name: '이용 안내' })
   fireEvent.mouseDown(within(detail).getByRole('tab', { name: '접근 권한' }), { button: 0 })
-  expect(detail).toHaveTextContent('권한 정보가 제공되지 않았습니다')
+  expect(detail).toHaveTextContent('권한 정보를 불러오지 않았습니다')
 })

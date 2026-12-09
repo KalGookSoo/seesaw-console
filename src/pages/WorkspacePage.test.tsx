@@ -53,10 +53,10 @@ test('사이트 전환과 계정 메뉴를 상단에서 제공한다', async () 
 })
 
 test('선택한 사이트의 카테고리 관리 골격을 표시한다', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(response(200, admin)).mockResolvedValue(response(200, [{ id: 'site-1', name: '첫 사이트', domainName: 'one.test', description: null }])))
+  vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string) => Promise.resolve(url.includes('/categories/by-site-id/') ? response(200, { categories: [] }) : url.endsWith('/me') ? response(200, admin) : response(200, [{ id: 'site-1', name: '첫 사이트', domainName: 'one.test', description: null }]))))
   renderWorkspace('/workspace/sites/site-1/categories')
   expect(await screen.findByRole('heading', { name: '카테고리 관리' })).toBeInTheDocument()
-  expect(screen.getByText('첫 사이트의 콘텐츠 구조와 접근 권한을 관리합니다.')).toBeInTheDocument()
+  expect(screen.getByText('첫 사이트의 카테고리 구조를 확인합니다.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '카테고리 추가' })).toBeDisabled()
-  expect(screen.getByRole('link', { name: /카테고리 트리 살펴보기/ })).toHaveAttribute('href', '/style-guide/organisms/category-menu-tree')
+  expect(screen.getByText(/현재 노출된 카테고리만 표시됩니다/)).toBeInTheDocument()
 })
