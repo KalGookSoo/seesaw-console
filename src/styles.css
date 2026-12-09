@@ -621,3 +621,26 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .site-manage-card-menu-button.button { border-color: transparent; background: transparent; color: var(--color-muted); }
 .site-manage-card-menu-button.button:hover, .site-manage-card-menu-button.button[data-state="open"] { background: #e4ece5; color: var(--color-primary); }
 @media (max-width: 600px) { .site-manage-card { flex-wrap: nowrap; }.site-manage-card-main { flex: 1; }.site-manage-card-actions { margin-left: 0; } }
+
+/* 사이트 카테고리 관리 골격 */
+.site-categories { max-width: 70rem; }
+.site-categories-heading, .site-categories-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.site-categories-heading { align-items: flex-end; margin-bottom: 2rem; }
+.site-categories-heading h2 { margin: 0; color: #263c2e; font-size: clamp(1.75rem, 3vw, 2.25rem); letter-spacing: -.04em; }
+.site-categories-heading > div > p:last-child, .site-categories-panel-heading p:last-child { margin: .5rem 0 0; color: var(--color-muted); font-size: .875rem; line-height: 1.6; }
+.site-categories-panel { padding: 1.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-surface); background: var(--color-surface); }
+.site-categories-panel-heading { padding-bottom: 1.25rem; border-bottom: 1px solid var(--color-border); }
+.site-categories-panel-heading h3 { margin: 0; font-size: 1.125rem; }
+.site-categories-placeholder { display: grid; justify-items: center; padding: 3.5rem 1rem; text-align: center; }
+.site-categories-placeholder-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: #edf3ed; color: var(--color-primary); }
+.site-categories-placeholder-icon svg { width: 1.75rem; height: 1.75rem; }
+.site-categories-placeholder h4 { margin: 1.25rem 0 0; font-size: .9375rem; }
+.site-categories-placeholder p { max-width: 25rem; margin: .5rem 0 0; color: var(--color-muted); font-size: .8125rem; line-height: 1.7; }
+.site-categories-placeholder a { margin-top: 1rem; color: var(--color-primary); font-size: .8125rem; font-weight: 700; text-decoration: none; }
+.site-categories-placeholder a:hover { text-decoration: underline; }
+.site-categories-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.site-categories-notes section { display: flex; gap: .75rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-surface); background: var(--color-surface); }
+.site-categories-notes section > span { color: #8aa18d; font-size: .75rem; font-weight: 700; }
+.site-categories-notes h3 { margin: 0; font-size: .8125rem; }
+.site-categories-notes p { margin: .375rem 0 0; color: var(--color-muted); font-size: .75rem; line-height: 1.6; }
+@media (max-width: 600px) { .site-categories-heading { align-items: flex-start; flex-direction: column; margin-bottom: 1.5rem; }.site-categories-panel { padding: 1rem; }.site-categories-placeholder { padding: 2.5rem .5rem; }.site-categories-notes { grid-template-columns: 1fr; } }
