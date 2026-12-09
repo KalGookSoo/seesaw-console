@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import { SiteCategories } from './SiteCategories'
@@ -13,6 +13,16 @@ test('선택한 사이트의 카테고리를 계층으로 표시한다', async (
   const tree = await screen.findByRole('region', { name: '카테고리 목록' })
   expect(within(tree).getByRole('button', { name: /공지/ })).toBeInTheDocument()
   expect(fetchMock.mock.calls[0][0]).toContain('/api/categories/by-site-id/site-1')
+  expect(screen.queryByText('사이트 메인 미리보기', { selector: 'h3' })).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /공지/ }))
+  expect(screen.queryByRole('button', { name: '정보 편집' })).not.toBeInTheDocument()
+  fireEvent.keyDown(document, { key: 'Escape' })
+  fireEvent.mouseDown(screen.getByRole('tab', { name: '카테고리 편집' }), { button: 0 })
+  fireEvent.click(screen.getByRole('button', { name: /공지/ }))
+  expect(screen.getByRole('button', { name: '정보 편집' })).toBeInTheDocument()
+  fireEvent.keyDown(document, { key: 'Escape' })
+  fireEvent.mouseDown(screen.getByRole('tab', { name: '사이트 메인 미리보기' }), { button: 0 })
+  expect(screen.getAllByText('공지')).toHaveLength(2)
 })
 
 test('조회 실패 시 재시도 안내를 표시한다', async () => {
