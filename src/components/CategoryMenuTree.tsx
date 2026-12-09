@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Tooltip } from './Tooltip'
+import { ToastProvider } from './ToastProvider'
 import { CategoryEditForm } from './CategoryEditForm'
 import { PermissionSettings } from './PermissionSettings'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
@@ -47,6 +48,6 @@ export function CategoryMenuTree({ categories, accessByCategory = {}, onSelect }
   </Offcanvas>
 }
 
-export function CategorySettings({ category, access, onCancel }: { category: CategoryNode; access?: CategoryAccess; onCancel: () => void }) {
-  return <Tabs key={category.id} defaultValue="overview" className="category-detail-tabs"><TabsList aria-label="카테고리 상세"><TabsTrigger value="overview">기본 정보</TabsTrigger><TabsTrigger value="access">접근 권한</TabsTrigger></TabsList><TabsContent value="overview"><CategoryEditForm key={category.id} category={category} onCancel={onCancel} /></TabsContent><TabsContent value="access"><div className="category-permission-preview">{!access && <p className="category-permission-preview-notice">현재 권한을 불러오지 않았습니다. 아래 설정은 미리보기이며 저장되지 않습니다.</p>}<PermissionSettings key={category.id} categoryName={category.name} value={access ?? { userRead: false, userCreate: false, anonymousRead: false }} onSave={() => {}} previewOnly /></div></TabsContent></Tabs>
+export function CategorySettings({ category, access, onCancel, onSave }: { category: CategoryNode; access?: CategoryAccess; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void> }) {
+  return <ToastProvider><Tabs key={category.id} defaultValue="overview" className="category-detail-tabs"><TabsList aria-label="카테고리 상세"><TabsTrigger value="overview">기본 정보</TabsTrigger><TabsTrigger value="access">접근 권한</TabsTrigger></TabsList><TabsContent value="overview"><CategoryEditForm key={category.id} category={category} onCancel={onCancel} onSave={onSave} /></TabsContent><TabsContent value="access"><div className="category-permission-preview">{!access && <p className="category-permission-preview-notice">현재 권한을 불러오지 않았습니다. 아래 설정은 미리보기이며 저장되지 않습니다.</p>}<PermissionSettings key={category.id} categoryName={category.name} value={access ?? { userRead: false, userCreate: false, anonymousRead: false }} onSave={() => {}} previewOnly /></div></TabsContent></Tabs></ToastProvider>
 }
