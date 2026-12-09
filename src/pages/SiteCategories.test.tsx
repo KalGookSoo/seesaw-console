@@ -154,3 +154,23 @@ test('접근 권한 조회 실패 시 재시도할 수 있다', async () => {
   fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
   expect(await screen.findByRole('switch', { name: '다른 회원의 글 읽기' })).toBeChecked()
 })
+
+test('운영진만 읽는 권한인데 카테고리가 노출 중이면 저장된 값 기준으로 노출 조정을 권고한다', async () => {
+  vi.stubGlobal('fetch', accessFetch((body) => ({ ok: true, json: async () => body })))
+  await openAccessTab()
+  expect(await screen.findByText('카테고리 노출을 확인해 주세요')).toBeInTheDocument()
+  expect(screen.getByText(/카테고리 노출을 끄는 것을 권장합니다/)).toHaveTextContent('회원은 새 글을 작성하고 본인 글만 볼 수 있습니다.')
+  fireEvent.click(screen.getByRole('switch', { name: '다른 회원의 글 읽기' }))
+  expect(screen.getByText('카테고리 노출을 확인해 주세요')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '변경 사항 저장' }))
+  await screen.findByText('접근 권한을 저장했습니다.', { selector: '.permission-feedback' })
+  expect(screen.queryByText('카테고리 노출을 확인해 주세요')).not.toBeInTheDocument()
+})
+
+test('카테고리가 비노출이면 노출 조정 권고를 표시하지 않는다', async () => {
+  const hidden = { ...accessCategory, exposed: false }
+  vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string) => Promise.resolve(url.endsWith('/access-settings') ? { ok: true, json: async () => ({ userRead: false, userCreate: false, anonymousRead: false }) } : { ok: true, json: async () => ({ categories: [hidden] }) })))
+  await openAccessTab()
+  await screen.findByRole('switch', { name: '다른 회원의 글 읽기' })
+  expect(screen.queryByText('카테고리 노출을 확인해 주세요')).not.toBeInTheDocument()
+})

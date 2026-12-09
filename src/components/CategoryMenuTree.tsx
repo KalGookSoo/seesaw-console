@@ -7,6 +7,7 @@ import { useToast } from './ToastContext'
 import { ToastProvider } from './ToastProvider'
 import { CategoryEditForm } from './CategoryEditForm'
 import { PermissionSettings } from './PermissionSettings'
+import { accessSummary } from './accessSummary'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
 import { Offcanvas, OffcanvasContent, OffcanvasDescription, OffcanvasTitle } from './Offcanvas'
 
@@ -69,7 +70,7 @@ function ConnectedPermissionSettings({ category, access, connection }: { categor
     }
   }
   // 콘텐츠 접근 정책 운영 전환(seesaw#196) 후 이 안내를 제거한다.
-  return <><Alert variant="info" title="운영 전환 전 설정">저장한 설정은 콘텐츠 접근 정책이 운영에 적용된 후부터 사이트 접근에 반영됩니다.</Alert><PermissionSettings key={category.id} categoryName={category.name} value={access} onSave={save} savedMessage="접근 권한을 저장했습니다." /></>
+  return <><Alert variant="info" title="운영 전환 전 설정">저장한 설정은 콘텐츠 접근 정책이 운영에 적용된 후부터 사이트 접근에 반영됩니다.</Alert>{category.exposed && !access.userRead && !access.anonymousRead && <Alert variant="warning" title="카테고리 노출을 확인해 주세요">{accessSummary(access).description} 다른 회원의 글은 운영진만 읽을 수 있으므로, 일반 사용자에게 카테고리를 보이지 않으려면 기본 정보에서 카테고리 노출을 끄는 것을 권장합니다.</Alert>}<PermissionSettings key={category.id} categoryName={category.name} value={access} onSave={save} savedMessage="접근 권한을 저장했습니다." /></>
 }
 
 export function CategorySettings({ category, access, accessConnection, onCancel, onSave }: { category: CategoryNode; access?: CategoryAccess; accessConnection?: CategoryAccessConnection; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void> }) {
