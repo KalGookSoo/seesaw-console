@@ -1,5 +1,9 @@
 import { useRef, useState } from 'react'
 import { Tooltip } from './Tooltip'
+import { Alert } from './Alert'
+import { Button } from './Button'
+import { Spinner } from './Display'
+import { useToast } from './ToastContext'
 import { ToastProvider } from './ToastProvider'
 import { CategoryEditForm } from './CategoryEditForm'
 import { PermissionSettings } from './PermissionSettings'
@@ -48,6 +52,25 @@ export function CategoryMenuTree({ categories, accessByCategory = {}, onSelect }
   </Offcanvas>
 }
 
-export function CategorySettings({ category, access, onCancel, onSave }: { category: CategoryNode; access?: CategoryAccess; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void> }) {
-  return <ToastProvider><Tabs key={category.id} defaultValue="overview" className="category-detail-tabs"><TabsList aria-label="카테고리 상세"><TabsTrigger value="overview">기본 정보</TabsTrigger><TabsTrigger value="access">접근 권한</TabsTrigger></TabsList><TabsContent value="overview"><CategoryEditForm key={category.id} category={category} onCancel={onCancel} onSave={onSave} /></TabsContent><TabsContent value="access"><div className="category-permission-preview">{!access && <p className="category-permission-preview-notice">현재 권한을 불러오지 않았습니다. 아래 설정은 미리보기이며 저장되지 않습니다.</p>}<PermissionSettings key={category.id} categoryName={category.name} value={access ?? { userRead: false, userCreate: false, anonymousRead: false }} onSave={() => {}} previewOnly /></div></TabsContent></Tabs></ToastProvider>
+/** 접근 권한 API 연결 상태. 없으면 저장 없는 미리보기로 표시한다. */
+export type CategoryAccessConnection = Readonly<{ error: string; onRetry: () => void; onSave: (value: CategoryAccess) => Promise<void> }>
+
+function ConnectedPermissionSettings({ category, access, connection }: { category: CategoryNode; access?: CategoryAccess; connection: CategoryAccessConnection }) {
+  const { showToast } = useToast()
+  if (connection.error) return <Alert variant="danger" title="접근 권한을 불러오지 못했습니다" action={<Button variant="secondary" size="small" onClick={connection.onRetry}>다시 시도</Button>}>{connection.error}</Alert>
+  if (!access) return <div className="site-categories-loading" role="status"><Spinner label="접근 권한 불러오는 중" /><span>접근 권한을 불러오는 중입니다.</span></div>
+  async function save(value: CategoryAccess) {
+    try {
+      await connection.onSave(value)
+      showToast({ variant: 'success', title: '접근 권한을 저장했습니다.' })
+    } catch (error) {
+      showToast({ variant: 'danger', title: '접근 권한을 저장하지 못했습니다.', description: error instanceof Error ? error.message : '잠시 후 다시 시도해 주세요.' })
+      throw error
+    }
+  }
+  return <PermissionSettings key={category.id} categoryName={category.name} value={access} onSave={save} savedMessage="접근 권한을 저장했습니다." />
+}
+
+export function CategorySettings({ category, access, accessConnection, onCancel, onSave }: { category: CategoryNode; access?: CategoryAccess; accessConnection?: CategoryAccessConnection; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void> }) {
+  return <ToastProvider><Tabs key={category.id} defaultValue="overview" className="category-detail-tabs"><TabsList aria-label="카테고리 상세"><TabsTrigger value="overview">기본 정보</TabsTrigger><TabsTrigger value="access">접근 권한</TabsTrigger></TabsList><TabsContent value="overview"><CategoryEditForm key={category.id} category={category} onCancel={onCancel} onSave={onSave} /></TabsContent><TabsContent value="access"><div className="category-permission-preview">{accessConnection ? <ConnectedPermissionSettings category={category} access={access} connection={accessConnection} /> : <>{!access && <p className="category-permission-preview-notice">현재 권한을 불러오지 않았습니다. 아래 설정은 미리보기이며 저장되지 않습니다.</p>}<PermissionSettings key={category.id} categoryName={category.name} value={access ?? { userRead: false, userCreate: false, anonymousRead: false }} onSave={() => {}} previewOnly /></>}</div></TabsContent></Tabs></ToastProvider>
 }
