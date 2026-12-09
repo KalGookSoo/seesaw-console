@@ -30,7 +30,7 @@ export function SiteCategories({ siteId, siteName, categoryId }: { siteId: strin
     const controller = new AbortController()
     async function load() {
       try {
-        const response = await fetch(`${base}/api/categories/by-site-id/${encodeURIComponent(siteId)}`, { credentials: 'include', signal: controller.signal })
+        const response = await fetch(`${base}/api/backoffice/sites/${encodeURIComponent(siteId)}/categories`, { credentials: 'include', headers: { 'X-Seesaw-Client': 'backoffice' }, signal: controller.signal })
         if (response.status === 401) { setUser(null); navigate('/sign-in', { replace: true }); return }
         if (!response.ok) { setError(response.status === 403 ? '카테고리를 조회할 권한이 없습니다.' : response.status === 404 ? '사이트를 찾을 수 없습니다.' : '카테고리를 불러오지 못했습니다.'); return }
         const result = await response.json() as Result

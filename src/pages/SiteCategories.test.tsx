@@ -14,7 +14,7 @@ test('선택한 사이트의 카테고리를 계층으로 표시한다', async (
   render(<MemoryRouter initialEntries={["/workspace/sites/site-1/categories"]}><Routes><Route path="/workspace/sites/site-1/categories" element={<CategoryPage />} /><Route path="/workspace/sites/site-1/categories/:categoryId" element={<CategoryPage />} /></Routes></MemoryRouter>)
   const tree = await screen.findByRole('region', { name: '카테고리 목록' })
   expect(within(tree).getByRole('button', { name: /공지/ })).toBeInTheDocument()
-  expect(fetchMock.mock.calls[0][0]).toContain('/api/categories/by-site-id/site-1')
+  expect(fetchMock.mock.calls[0][0]).toContain('/api/backoffice/sites/site-1/categories')
   expect(screen.queryByText('사이트 메인 미리보기', { selector: 'h3' })).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: /공지/ }))
   expect(await screen.findByRole('textbox', { name: /카테고리 이름/ })).toHaveValue('공지')

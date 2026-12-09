@@ -17,3 +17,12 @@ test('메인 노출 항목을 순서대로 표시하고 이동과 되돌리기�
   expect(within(preview).getAllByRole('listitem')[0]).toHaveTextContent('첫번째')
   expect(screen.getByText(/실제 사이트에 적용되지 않습니다/)).toBeInTheDocument()
 })
+
+test('비노출 카테고리와 비노출 부모의 자식은 메인 미리보기에서 제외한다', () => {
+  const hiddenGroup: CategoryNode = { ...node('숨긴 그룹', 0), parentId: null, exposed: false, children: [node('숨긴 그룹의 자식', 0)] }
+  const visibleGroup: CategoryNode = { ...node('공개 그룹', 0), parentId: null, children: [{ ...node('숨긴 항목', 0), exposed: false }, node('공개 항목', 1)] }
+  render(<CategoryHomePreview siteName="사이트" categories={[hiddenGroup, visibleGroup]} />)
+  expect(screen.queryByText('숨긴 그룹의 자식')).not.toBeInTheDocument()
+  expect(screen.queryByText('숨긴 항목')).not.toBeInTheDocument()
+  expect(screen.getAllByText('공개 항목')).toHaveLength(2)
+})

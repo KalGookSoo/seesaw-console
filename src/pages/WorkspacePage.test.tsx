@@ -53,7 +53,7 @@ test('사이트 전환과 계정 메뉴를 상단에서 제공한다', async () 
 })
 
 test('선택한 사이트의 카테고리 관리 골격을 표시한다', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string) => Promise.resolve(url.includes('/categories/by-site-id/') ? response(200, { categories: [] }) : url.endsWith('/me') ? response(200, admin) : response(200, [{ id: 'site-1', name: '첫 사이트', domainName: 'one.test', description: null }]))))
+  vi.stubGlobal('fetch', vi.fn().mockImplementation((url: string) => Promise.resolve(url.includes('/categories') ? response(200, { categories: [] }) : url.endsWith('/me') ? response(200, admin) : response(200, [{ id: 'site-1', name: '첫 사이트', domainName: 'one.test', description: null }]))))
   renderWorkspace('/workspace/sites/site-1/categories')
   expect(await screen.findByRole('heading', { name: '카테고리 관리' })).toBeInTheDocument()
   expect(screen.getByText('첫 사이트의 카테고리를 목적에 맞게 살펴보고 관리합니다.')).toBeInTheDocument()

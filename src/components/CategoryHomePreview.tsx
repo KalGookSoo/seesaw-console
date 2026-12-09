@@ -8,7 +8,7 @@ import { Button } from './Button'
 import type { CategoryNode } from './CategoryMenuTree'
 
 function exposedChildren(categories: readonly CategoryNode[]): CategoryNode[] {
-  return categories.flatMap((category) => [...(category.parentId && category.siteExposed ? [category] : []), ...exposedChildren(category.children)])
+  return categories.flatMap((category) => category.exposed ? [...(category.parentId && category.siteExposed ? [category] : []), ...exposedChildren(category.children)] : [])
 }
 
 function SortableItem({ category, index, count, onMove }: { category: CategoryNode; index: number; count: number; onMove: (direction: -1 | 1) => void }) {
