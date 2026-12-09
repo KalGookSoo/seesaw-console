@@ -8,7 +8,7 @@ import { Switch } from './Switch'
 import { Textarea } from './Textarea'
 import { useToast } from './ToastContext'
 
-export function CategoryEditForm({ category, onCancel, onSave }: { category: CategoryNode; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void> }) {
+export function CategoryEditForm({ category, onCancel, onSave, submitLabel = '변경 사항 저장' }: { category: CategoryNode; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void>; submitLabel?: string }) {
   const [draft, setDraft] = useState(category)
   const prefix = useId()
   const nameRef = useRef<HTMLInputElement>(null)
@@ -37,6 +37,6 @@ export function CategoryEditForm({ category, onCancel, onSave }: { category: Cat
     <div className="category-edit-switch"><div><label htmlFor={`${prefix}-site-exposed`}>사이트 메인 노출</label><p>사이트 메인 화면에 카테고리를 표시합니다.</p></div><Switch id={`${prefix}-site-exposed`} disabled={pending} checked={draft.siteExposed} onChange={(event) => setDraft({ ...draft, siteExposed: event.target.checked })} /></div>
     <FormField label="정렬 순서" type="number" min={0} required disabled={pending} error={submitted && (!Number.isInteger(draft.sequence) || draft.sequence < 0) ? '0 이상의 정수를 입력해 주세요.' : undefined} value={Number.isNaN(draft.sequence) ? '' : draft.sequence} onChange={(event) => setDraft({ ...draft, sequence: event.target.value === '' ? NaN : Number(event.target.value) })} />
     {draft.siteExposed && <FormField label="메인 노출 순서" type="number" min={0} required disabled={pending} error={submitted && (!Number.isInteger(draft.siteExposedOrder) || draft.siteExposedOrder < 0) ? '0 이상의 정수를 입력해 주세요.' : undefined} value={Number.isNaN(draft.siteExposedOrder) ? '' : draft.siteExposedOrder} onChange={(event) => setDraft({ ...draft, siteExposedOrder: event.target.value === '' ? NaN : Number(event.target.value) })} />}
-    <div className="category-edit-actions"><Button size="small" variant="secondary" disabled={pending} onClick={onCancel}>취소</Button><Button size="small" type="submit" disabled={!onSave || pending}>{pending ? '저장 중…' : '변경 사항 저장'}</Button></div>
+    <div className="category-edit-actions"><Button size="small" variant="secondary" disabled={pending} onClick={onCancel}>취소</Button><Button size="small" type="submit" disabled={!onSave || pending}>{pending ? '저장 중…' : submitLabel}</Button></div>
   </form>
 }

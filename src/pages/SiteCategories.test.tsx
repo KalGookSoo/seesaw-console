@@ -59,3 +59,20 @@ test('저장 권한 오류를 안내하고 입력값을 유지한다', async () 
   expect(await screen.findByText('카테고리를 수정할 권한이 없습니다.')).toBeInTheDocument()
   expect(name).toHaveValue('변경 중')
 })
+
+test('새 카테고리를 생성하고 상세 페이지로 이동한다', async () => {
+  const created = { id: 'created', name: '새 게시판', type: 'BOARD', parentId: null, exposed: true, siteExposed: false, sequence: 0, siteExposedOrder: 0, description: null, url: '#', children: [] }
+  let saved = false
+  const fetchMock = vi.fn().mockImplementation((_url: string, options: RequestInit) => {
+    if (options.method === 'POST') { saved = true; return Promise.resolve({ ok: true, json: async () => ({ category: created }) }) }
+    return Promise.resolve({ ok: true, json: async () => ({ categories: saved ? [created] : [] }) })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  render(<MemoryRouter initialEntries={["/workspace/sites/site-1/categories/new"]}><Routes><Route path="/workspace/sites/site-1/categories/:categoryId" element={<CategoryPage />} /></Routes></MemoryRouter>)
+  fireEvent.change(await screen.findByRole('textbox', { name: /카테고리 이름/ }), { target: { value: '새 게시판' } })
+  fireEvent.click(screen.getByRole('button', { name: '카테고리 추가' }))
+  expect(await screen.findByRole('heading', { name: '새 게시판' })).toBeInTheDocument()
+  const [url, options] = fetchMock.mock.calls.find(([, init]) => init.method === 'POST')!
+  expect(url).toContain('/api/backoffice/sites/site-1/categories')
+  expect(JSON.parse(options.body as string)).toMatchObject({ name: '새 게시판', parentId: null })
+})
