@@ -65,3 +65,14 @@ test('카테고리 정보와 권한을 저장 없는 미리보기로 편집한�
   expect(within(detail).getByRole('switch', { name: '다른 회원의 글 읽기' })).toBeChecked()
   expect(within(detail).getByRole('button', { name: '변경 사항 저장' })).toBeDisabled()
 })
+
+test('카테고리 유형과 노출 상태를 항목에서 확인한다', () => {
+  render(<CategoryMenuTreeGuide />)
+  const item = screen.getByRole('button', { name: /공지사항/ })
+  expect(item).toHaveTextContent('게시판')
+  expect(item).toHaveTextContent('카테고리 노출')
+  expect(item).toHaveTextContent('사이트 메인 노출')
+  const hiddenItem = screen.getByRole('button', { name: /이용 안내/ })
+  expect(hiddenItem).toHaveTextContent('카테고리 비노출')
+  expect(hiddenItem).toHaveTextContent('사이트 메인 비노출')
+})
