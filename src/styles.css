@@ -660,3 +660,16 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .category-permission-preview > .button { justify-self: start; }
 .category-tree-detail .permission-editor { padding: .75rem; }
 .category-tree-detail .permission-role-grid { grid-template-columns: 1fr; }
+
+/* 권한 설정은 스타일 가이드와 상세 패널에서 같은 간격을 사용한다. */
+.permission-editor-heading { gap: .75rem; padding-bottom: 1rem; }
+.permission-editor-heading p, .permission-control p, .permission-fixed p, .permission-role-foot { overflow-wrap: anywhere; word-break: keep-all; line-height: 1.6; }
+.permission-editor .permission-control p, .permission-editor .permission-fixed p { margin: .25rem 0 0; color: var(--color-muted); font-size: .8125rem; }
+.permission-editor .permission-role-foot { margin: 0; padding: .75rem 1rem; border-top: 1px solid var(--color-border); background: var(--color-background); color: var(--color-muted); font-size: .75rem; }
+.permission-control, .permission-fixed { padding: 1rem; }
+.permission-feedback:empty { display: none; }
+.permission-feedback:not(:empty) { margin: .75rem 0; }
+.permission-editor-actions { margin-top: 1rem; }
+.category-tree-detail .permission-role-foot { margin: 0; }
+.category-permission-preview { min-width: 0; }
+.category-permission-preview > .button { margin-left: .25rem; }
