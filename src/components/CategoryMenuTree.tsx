@@ -68,7 +68,8 @@ function ConnectedPermissionSettings({ category, access, connection }: { categor
       throw error
     }
   }
-  return <PermissionSettings key={category.id} categoryName={category.name} value={access} onSave={save} savedMessage="접근 권한을 저장했습니다." />
+  // 콘텐츠 접근 정책 운영 전환(seesaw#196) 후 이 안내를 제거한다.
+  return <><Alert variant="info" title="운영 전환 전 설정">저장한 설정은 콘텐츠 접근 정책이 운영에 적용된 후부터 사이트 접근에 반영됩니다.</Alert><PermissionSettings key={category.id} categoryName={category.name} value={access} onSave={save} savedMessage="접근 권한을 저장했습니다." /></>
 }
 
 export function CategorySettings({ category, access, accessConnection, onCancel, onSave }: { category: CategoryNode; access?: CategoryAccess; accessConnection?: CategoryAccessConnection; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void> }) {
