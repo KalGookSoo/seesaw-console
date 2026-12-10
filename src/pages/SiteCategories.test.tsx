@@ -98,7 +98,7 @@ test('접근 권한을 조회하고 비로그인 읽기를 켜면 회원 읽기�
   expect(member).not.toBeChecked()
   expect(screen.getByRole('switch', { name: '새 글 작성' })).toBeChecked()
   expect(screen.queryByText(/미리보기이며 저장되지 않습니다/)).not.toBeInTheDocument()
-  expect(screen.getByText(/콘텐츠 접근 정책이 운영에 적용된 후부터/)).toBeInTheDocument()
+  expect(screen.queryByText(/콘텐츠 접근 정책이 운영에 적용된 후부터/)).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('switch', { name: '공개 글 읽기' }))
   expect(member).toBeChecked()
   fireEvent.click(screen.getByRole('button', { name: '변경 사항 저장' }))
