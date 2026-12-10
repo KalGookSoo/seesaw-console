@@ -8,6 +8,7 @@ export const BLOCK_GROUP = 'ssBlock'
 export type Align = 'left' | 'center' | 'right'
 export type GalleryLayout = 'left' | 'right' | 'col1' | 'col2' | 'col3'
 export type GalleryItem = { src: string; alt: string; title: string; description: string }
+export type SlideItem = { src: string; alt: string }
 
 const alignClass = (align: Align) => align === 'center' ? ' ss-align-center' : align === 'right' ? ' ss-align-right' : ''
 const parseAlign = (element: HTMLElement): Align => element.classList.contains('ss-align-center') ? 'center' : element.classList.contains('ss-align-right') ? 'right' : 'left'
@@ -156,4 +157,48 @@ export const SsVideo = Node.create({
   },
 })
 
-export const blockNodes = [SsTitle, SsText, SsList, SsImage, SsGallery, SsButton, SsDivider, SsTable, SsVideo]
+/** 전환효과 이미지(3단계). 스크립트가 없으면 가로 스크롤로 보이고 웹앱이 넘김 버튼·자동 넘김을 붙인다. */
+export const SsSlide = Node.create({
+  name: 'ssSlide', group: BLOCK_GROUP, atom: true, selectable: true, draggable: false,
+  addAttributes: () => ({
+    autoplay: { default: true, parseHTML: (element: HTMLElement) => element.getAttribute('data-autoplay') !== 'false', ...hidden },
+    viewer: { default: false, parseHTML: (element: HTMLElement) => element.getAttribute('data-viewer') === 'true', ...hidden },
+    items: {
+      default: [] as SlideItem[],
+      parseHTML: (element: HTMLElement) => Array.from(element.querySelectorAll('.ss-slide-item img')).map((img) => ({ src: img.getAttribute('src') ?? '', alt: img.getAttribute('alt') ?? '' })),
+      ...hidden,
+    },
+  }),
+  parseHTML: () => [{ tag: 'div.ss-slide' }],
+  renderHTML: ({ node }) => {
+    const items = (node.attrs.items as SlideItem[]).filter((item) => item.src)
+    if (!items.length) return ['div', { class: 'ss-block ss-slide-empty' }, placeholder('슬라이드 이미지를 올리세요')]
+    return ['div', { class: 'ss-block ss-slide', 'data-block': 'slide', 'data-autoplay': node.attrs.autoplay ? 'true' : 'false', 'data-viewer': node.attrs.viewer ? 'true' : null },
+      ['div', { class: 'ss-slide-track' }, ...items.map((item): DOMOutputSpec => ['figure', { class: 'ss-slide-item' }, image(item.src, item.alt)])]]
+  },
+})
+
+/** 위도·경도 문자열 형식(서버 정제 규칙과 같다) */
+export const COORDINATE = /^-?\d{1,3}(\.\d{1,10})?$/
+
+/** 지도(3단계). 스크립트가 없으면 지도 서비스 링크로 보이고 웹앱이 지도를 그린다. */
+export const SsMap = Node.create({
+  name: 'ssMap', group: BLOCK_GROUP, atom: true, selectable: true, draggable: false,
+  addAttributes: () => ({
+    name: { default: '', parseHTML: (element: HTMLElement) => element.getAttribute('data-name') ?? '', ...hidden },
+    address: { default: '', parseHTML: (element: HTMLElement) => element.getAttribute('data-address') ?? '', ...hidden },
+    lat: { default: '', parseHTML: (element: HTMLElement) => element.getAttribute('data-lat') ?? '', ...hidden },
+    lng: { default: '', parseHTML: (element: HTMLElement) => element.getAttribute('data-lng') ?? '', ...hidden },
+  }),
+  parseHTML: () => [{ tag: 'div.ss-map' }],
+  renderHTML: ({ node }) => {
+    const { name, address, lat, lng } = node.attrs
+    if (!COORDINATE.test(lat) || !COORDINATE.test(lng)) return ['div', { class: 'ss-block ss-map-empty' }, placeholder('주소를 검색해 장소를 지정하세요')]
+    const label = name || address || '지도에서 보기'
+    return ['div', { class: 'ss-block ss-map', 'data-block': 'map', 'data-lat': lat, 'data-lng': lng, 'data-name': name || null, 'data-address': address || null },
+      ['a', { class: 'ss-map-link', href: `https://map.naver.com/p/search/${encodeURIComponent(address || name || `${lat},${lng}`)}` },
+        ['strong', { class: 'ss-map-name' }, label], ...(address && address !== label ? [['span', { class: 'ss-map-address' }, address] as DOMOutputSpec] : [])]]
+  },
+})
+
+export const blockNodes = [SsTitle, SsText, SsList, SsImage, SsGallery, SsButton, SsDivider, SsTable, SsVideo, SsSlide, SsMap]

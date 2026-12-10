@@ -4,8 +4,10 @@ import { Button } from '../../components/Button'
 import { Input } from '../../components/Input'
 import { Textarea } from '../../components/Textarea'
 import { useState } from 'react'
-import type { GalleryItem, GalleryLayout } from './blocks'
-import { parseYoutubeId } from './blocks'
+import type { GalleryItem, GalleryLayout, SlideItem } from './blocks'
+import { COORDINATE, parseYoutubeId } from './blocks'
+import { geocode, naverMapsClientId } from './geocode'
+import type { GeocodeResult } from './geocode'
 import { Field, HrefField, Segmented, Toggle } from './fields'
 import { mediaUrl } from './media'
 import { convertTextBlock, replaceBlock, updateBlockAttributes } from './operations'
@@ -115,3 +117,66 @@ function VideoProperties({ block, set }: BlockPropertyProps) {
 }
 
 propertyEditors.ssVideo = (props) => <VideoProperties key={props.block.pos} {...props} />
+
+propertyEditors.ssSlide = ({ block, set, requestImages }) => {
+  const items = block.node.attrs.items as SlideItem[]
+  const move = (index: number, offset: number) => {
+    const next = [...items]
+    const [item] = next.splice(index, 1)
+    next.splice(index + offset, 0, item)
+    set({ items: next })
+  }
+  return <>
+    <Toggle label="자동 넘김" checked={block.node.attrs.autoplay} onChange={(checked) => set({ autoplay: checked })} />
+    <Toggle label="이미지 크게 보기" checked={block.node.attrs.viewer} onChange={(checked) => set({ viewer: checked })} />
+    <div className="sp-items">{items.map((item, index) => <fieldset key={index} className="sp-item"><legend>이미지 {index + 1}</legend>
+      <div className="sp-image-pick"><img src={mediaUrl(item.src)} alt="" /><Button size="small" variant="secondary" onClick={() => requestImages({ multiple: false, onSelect: ([url]) => set({ items: items.map((current, i) => i === index ? { ...current, src: url } : current) }) })}>바꾸기</Button></div>
+      <Field label="대체 텍스트">{(id) => <Input id={id} value={item.alt} maxLength={200} onChange={(event) => set({ items: items.map((current, i) => i === index ? { ...current, alt: event.target.value } : current) })} />}</Field>
+      <div className="sp-row">
+        <Button size="small" variant="secondary" disabled={index === 0} onClick={() => move(index, -1)}>앞으로</Button>
+        <Button size="small" variant="secondary" disabled={index === items.length - 1} onClick={() => move(index, 1)}>뒤로</Button>
+        <Button size="small" variant="outline-danger" onClick={() => set({ items: items.filter((_, i) => i !== index) })}>삭제</Button>
+      </div>
+    </fieldset>)}</div>
+    <Button size="small" variant="secondary" onClick={() => requestImages({ multiple: true, onSelect: (urls) => set({ items: [...items, ...urls.map((url) => ({ src: url, alt: '' }))] }) })}>이미지 올리기</Button>
+  </>
+}
+
+function AddressSearch({ onSelect }: { onSelect: (result: GeocodeResult) => void }) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<GeocodeResult[]>()
+  const [message, setMessage] = useState('')
+  const [pending, setPending] = useState(false)
+  async function search() {
+    if (query.trim().length < 2 || pending) return
+    setPending(true)
+    setMessage('')
+    try {
+      const found = await geocode(query.trim())
+      setResults(found)
+      if (!found.length) setMessage('검색 결과가 없습니다. 도로명이나 지번 주소로 검색해 보세요.')
+    } catch (error) {
+      setResults(undefined)
+      setMessage(error instanceof Error ? error.message : '주소를 검색하지 못했습니다.')
+    } finally { setPending(false) }
+  }
+  return <div className="sp-field">
+    <Field label="주소 검색">{(id) => <div className="sp-row"><Input id={id} value={query} placeholder="예: 대전 서구 둔산로 100" onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void search() } }} /><Button size="small" variant="secondary" disabled={pending || query.trim().length < 2} onClick={() => void search()}>{pending ? '검색 중…' : '검색'}</Button></div>}</Field>
+    {message && <p className="sp-field-hint" role="status">{message}</p>}
+    {results && results.length > 0 && <ul className="sp-search-results">{results.map((result) => <li key={`${result.lat},${result.lng},${result.address}`}><button type="button" onClick={() => { onSelect(result); setResults(undefined) }}>{result.address}</button></li>)}</ul>}
+  </div>
+}
+
+propertyEditors.ssMap = ({ block, set }) => {
+  const { name, address, lat, lng } = block.node.attrs
+  const invalid = (value: string) => value !== '' && !COORDINATE.test(value)
+  return <>
+    {naverMapsClientId ? <AddressSearch onSelect={(result) => set({ address: result.address, lat: result.lat, lng: result.lng })} /> : <p className="sp-field-hint">주소 검색을 쓰려면 콘솔에 VITE_NAVER_MAPS_CLIENT_ID를 설정하세요. 지금은 위도·경도를 직접 입력합니다.</p>}
+    <Field label="장소 이름">{(id) => <Input id={id} value={name} maxLength={100} placeholder="예: 대전시청" onChange={(event) => set({ name: event.target.value })} />}</Field>
+    <Field label="주소">{(id) => <Input id={id} value={address} maxLength={300} onChange={(event) => set({ address: event.target.value })} />}</Field>
+    <div className="sp-row">
+      <Field label="위도" hint={invalid(lat) ? '숫자로 입력하세요.' : undefined}>{(id) => <Input id={id} value={lat} invalid={invalid(lat)} inputMode="decimal" placeholder="36.3504" onChange={(event) => set({ lat: event.target.value.trim() })} />}</Field>
+      <Field label="경도" hint={invalid(lng) ? '숫자로 입력하세요.' : undefined}>{(id) => <Input id={id} value={lng} invalid={invalid(lng)} inputMode="decimal" placeholder="127.3845" onChange={(event) => set({ lng: event.target.value.trim() })} />}</Field>
+    </div>
+  </>
+}
