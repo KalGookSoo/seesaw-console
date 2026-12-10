@@ -6,13 +6,14 @@ import { Spinner } from './Display'
 import { useToast } from './ToastContext'
 import { ToastProvider } from './ToastProvider'
 import { CategoryEditForm } from './CategoryEditForm'
+import type { StaticPageOption } from './CategoryEditForm'
 import { PermissionSettings } from './PermissionSettings'
 import { accessSummary } from './accessSummary'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
 import { Offcanvas, OffcanvasContent, OffcanvasDescription, OffcanvasTitle } from './Offcanvas'
 
 type CategoryType = 'NONE' | 'STATIC_CONTENT' | 'BOARD' | 'QNA' | 'SCHEDULE' | 'STORE' | 'BUSINESS'
-export type CategoryNode = Readonly<{ id: string; name: string; type: CategoryType; parentId: string | null; children: readonly CategoryNode[]; exposed: boolean; siteExposed: boolean; sequence: number; siteExposedOrder: number; description: string | null; url: string }>
+export type CategoryNode = Readonly<{ id: string; name: string; type: CategoryType; parentId: string | null; children: readonly CategoryNode[]; exposed: boolean; siteExposed: boolean; sequence: number; siteExposedOrder: number; description: string | null; url: string; staticPageId?: string | null }>
 
 const typeNames: Record<CategoryType, string> = { NONE: '메뉴 그룹', STATIC_CONTENT: '페이지', BOARD: '게시판', QNA: '문의', SCHEDULE: '일정', STORE: '상점', BUSINESS: '비즈니스' }
 
@@ -72,6 +73,6 @@ function ConnectedPermissionSettings({ category, access, connection }: { categor
   return <>{category.exposed && !access.userRead && !access.anonymousRead && <Alert variant="warning" title="카테고리 노출을 확인해 주세요">{accessSummary(access).description} 다른 회원의 글은 운영진만 읽을 수 있으므로, 일반 사용자에게 카테고리를 보이지 않으려면 기본 정보에서 카테고리 노출을 끄는 것을 권장합니다.</Alert>}<PermissionSettings key={category.id} categoryName={category.name} value={access} onSave={save} savedMessage="접근 권한을 저장했습니다." /></>
 }
 
-export function CategorySettings({ category, access, accessConnection, onCancel, onSave }: { category: CategoryNode; access?: CategoryAccess; accessConnection?: CategoryAccessConnection; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void> }) {
-  return <ToastProvider><Tabs key={category.id} defaultValue="overview" className="category-detail-tabs"><TabsList aria-label="카테고리 상세"><TabsTrigger value="overview">기본 정보</TabsTrigger><TabsTrigger value="access">접근 권한</TabsTrigger></TabsList><TabsContent value="overview"><CategoryEditForm key={category.id} category={category} onCancel={onCancel} onSave={onSave} /></TabsContent><TabsContent value="access"><div className="category-permission-preview">{accessConnection ? <ConnectedPermissionSettings category={category} access={access} connection={accessConnection} /> : <>{!access && <p className="category-permission-preview-notice">현재 권한을 불러오지 않았습니다. 아래 설정은 미리보기이며 저장되지 않습니다.</p>}<PermissionSettings key={category.id} categoryName={category.name} value={access ?? { userRead: false, userCreate: false, anonymousRead: false }} onSave={() => {}} previewOnly /></>}</div></TabsContent></Tabs></ToastProvider>
+export function CategorySettings({ category, access, accessConnection, staticPages, onCancel, onSave }: { category: CategoryNode; access?: CategoryAccess; accessConnection?: CategoryAccessConnection; staticPages?: readonly StaticPageOption[]; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void> }) {
+  return <ToastProvider><Tabs key={category.id} defaultValue="overview" className="category-detail-tabs"><TabsList aria-label="카테고리 상세"><TabsTrigger value="overview">기본 정보</TabsTrigger><TabsTrigger value="access">접근 권한</TabsTrigger></TabsList><TabsContent value="overview"><CategoryEditForm key={category.id} category={category} staticPages={staticPages} onCancel={onCancel} onSave={onSave} /></TabsContent><TabsContent value="access"><div className="category-permission-preview">{accessConnection ? <ConnectedPermissionSettings category={category} access={access} connection={accessConnection} /> : <>{!access && <p className="category-permission-preview-notice">현재 권한을 불러오지 않았습니다. 아래 설정은 미리보기이며 저장되지 않습니다.</p>}<PermissionSettings key={category.id} categoryName={category.name} value={access ?? { userRead: false, userCreate: false, anonymousRead: false }} onSave={() => {}} previewOnly /></>}</div></TabsContent></Tabs></ToastProvider>
 }

@@ -11,6 +11,8 @@ import type { CategoryAccess, CategoryNode } from '../components/CategoryMenuTre
 import { Spinner } from '../components/Display'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/Tabs'
 import { useSession } from '../auth/session'
+import type { StaticPageOption } from '../components/CategoryEditForm'
+import { listStaticPages } from '../staticPage/api'
 
 type Result = { categories: CategoryNode[] }
 const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
@@ -31,6 +33,7 @@ export function SiteCategories({ siteId, siteName, categoryId }: { siteId: strin
   const [access, setAccess] = useState<CategoryAccess>()
   const [accessError, setAccessError] = useState('')
   const [accessAttempt, setAccessAttempt] = useState(0)
+  const [staticPages, setStaticPages] = useState<StaticPageOption[]>()
   const { setUser } = useSession()
   const navigate = useNavigate()
   useEffect(() => {
@@ -48,6 +51,15 @@ export function SiteCategories({ siteId, siteName, categoryId }: { siteId: strin
     void load()
     return () => controller.abort()
   }, [siteId, attempt, navigate, setUser])
+  useEffect(() => {
+    if (!categoryId) return
+    let cancelled = false
+    // 페이지 목록을 못 불러와도 카테고리 편집은 계속할 수 있게 연결 항목만 숨긴다.
+    listStaticPages(siteId)
+      .then((pages) => { if (!cancelled) setStaticPages(pages.map((page) => ({ id: page.id, title: page.title, slug: page.slug, published: page.status === 'PUBLISHED' }))) })
+      .catch(() => { if (!cancelled) setStaticPages(undefined) })
+    return () => { cancelled = true }
+  }, [siteId, categoryId])
   useEffect(() => {
     if (!categoryId || categoryId === 'new') return
     const controller = new AbortController()
@@ -80,7 +92,7 @@ export function SiteCategories({ siteId, siteName, categoryId }: { siteId: strin
     const response = await fetch(`${base}/api/backoffice/sites/${encodeURIComponent(siteId)}/categories/${encodeURIComponent(draft.id)}`, {
       method: 'PUT', credentials: 'include', signal: AbortSignal.timeout(15000),
       headers: { 'Content-Type': 'application/json', 'X-Seesaw-Client': 'backoffice' },
-      body: JSON.stringify({ name: draft.name, description: draft.description, type: draft.type, siteExposed: draft.siteExposed, siteExposedOrder: draft.siteExposedOrder, exposed: draft.exposed, sequence: draft.sequence }),
+      body: JSON.stringify({ name: draft.name, description: draft.description, type: draft.type, siteExposed: draft.siteExposed, siteExposedOrder: draft.siteExposedOrder, exposed: draft.exposed, sequence: draft.sequence, staticPageId: draft.type === 'STATIC_CONTENT' ? draft.staticPageId ?? null : null }),
     }).catch((cause: unknown) => { throw new Error(cause instanceof Error && cause.name === 'TimeoutError' ? '요청 시간이 초과되었습니다. 변경 여부를 확인한 후 다시 시도해 주세요.' : '서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.') })
     if (response.status === 401) { setUser(null); navigate('/sign-in', { replace: true }); throw new Error('다시 로그인해 주세요.') }
     if (!response.ok) throw new Error(response.status === 403 ? '카테고리를 수정할 권한이 없습니다.' : response.status === 404 ? '해당 카테고리를 찾을 수 없습니다.' : response.status === 400 || response.status === 422 ? '입력한 내용을 확인해 주세요.' : '서버에서 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')
@@ -94,7 +106,7 @@ export function SiteCategories({ siteId, siteName, categoryId }: { siteId: strin
     const response = await fetch(`${base}/api/backoffice/sites/${encodeURIComponent(siteId)}/categories`, {
       method: 'POST', credentials: 'include', signal: AbortSignal.timeout(15000),
       headers: { 'Content-Type': 'application/json', 'X-Seesaw-Client': 'backoffice' },
-      body: JSON.stringify({ name: draft.name, description: draft.description, type: draft.type, siteExposed: draft.siteExposed, siteExposedOrder: draft.siteExposedOrder, exposed: draft.exposed, sequence: draft.sequence, parentId: parentId === 'root' ? null : parentId }),
+      body: JSON.stringify({ name: draft.name, description: draft.description, type: draft.type, siteExposed: draft.siteExposed, siteExposedOrder: draft.siteExposedOrder, exposed: draft.exposed, sequence: draft.sequence, staticPageId: draft.type === 'STATIC_CONTENT' ? draft.staticPageId ?? null : null, parentId: parentId === 'root' ? null : parentId }),
     }).catch((cause: unknown) => { throw new Error(cause instanceof Error && cause.name === 'TimeoutError' ? '요청 시간이 초과되었습니다. 생성 여부를 확인한 후 다시 시도해 주세요.' : '서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.') })
     if (response.status === 401) { setUser(null); navigate('/sign-in', { replace: true }); throw new Error('다시 로그인해 주세요.') }
     if (!response.ok) throw new Error(response.status === 403 ? '카테고리를 생성할 권한이 없습니다.' : response.status === 404 ? '상위 카테고리를 찾을 수 없습니다.' : response.status === 400 || response.status === 422 ? '입력한 내용을 확인해 주세요.' : '서버에서 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.')
@@ -108,9 +120,9 @@ export function SiteCategories({ siteId, siteName, categoryId }: { siteId: strin
   if (categoryId === 'new' && categories && !error) {
     const options = (nodes: readonly CategoryNode[], depth = 0): { value: string; label: string }[] => nodes.flatMap((node) => [{ value: node.id, label: `${'— '.repeat(depth)}${node.name}` }, ...options(node.children, depth + 1)])
     const initial: CategoryNode = { id: 'new', name: '', description: null, type: 'BOARD', parentId: null, exposed: true, siteExposed: false, sequence: 0, siteExposedOrder: 0, url: '#', children: [] }
-    return <div className="account-detail category-detail-page"><div className="ws-breadcrumb"><Link to={listPath}>카테고리 관리</Link> <span>/</span> 카테고리 추가</div><div className="account-detail-header"><div><p className="ws-eyebrow">NEW CATEGORY</p><h2>카테고리 추가</h2><p>{siteName}에 카테고리를 추가합니다.</p></div></div><section className="account-detail-card category-detail-page-card"><div className="category-create-parent"><label htmlFor="category-parent" className="form-field-label">상위 카테고리</label><Dropdown id="category-parent" value={parentId} onValueChange={setParentId} options={[{ value: 'root', label: '최상위 카테고리' }, ...options(categories)]} /></div><ToastProvider><CategoryEditForm category={initial} onCancel={() => navigate(listPath)} onSave={createCategory} submitLabel="카테고리 추가" /></ToastProvider></section></div>
+    return <div className="account-detail category-detail-page"><div className="ws-breadcrumb"><Link to={listPath}>카테고리 관리</Link> <span>/</span> 카테고리 추가</div><div className="account-detail-header"><div><p className="ws-eyebrow">NEW CATEGORY</p><h2>카테고리 추가</h2><p>{siteName}에 카테고리를 추가합니다.</p></div></div><section className="account-detail-card category-detail-page-card"><div className="category-create-parent"><label htmlFor="category-parent" className="form-field-label">상위 카테고리</label><Dropdown id="category-parent" value={parentId} onValueChange={setParentId} options={[{ value: 'root', label: '최상위 카테고리' }, ...options(categories)]} /></div><ToastProvider><CategoryEditForm category={initial} staticPages={staticPages} onCancel={() => navigate(listPath)} onSave={createCategory} submitLabel="카테고리 추가" /></ToastProvider></section></div>
   }
-  if (categoryId && categories && !error) return category ? <div className="account-detail category-detail-page"><div className="ws-breadcrumb"><Link to={listPath}>카테고리 관리</Link> <span>/</span> 카테고리 상세</div><div className="account-detail-header"><div><p className="ws-eyebrow">CATEGORY DETAIL</p><h2>{category.name}</h2><p>{category.description || '카테고리 정보와 접근 권한을 설정합니다.'}</p></div></div><section className="account-detail-card category-detail-page-card"><CategorySettings category={category} access={access} accessConnection={{ error: accessError, onRetry: () => setAccessAttempt((value) => value + 1), onSave: saveAccess }} onCancel={() => navigate(listPath)} onSave={saveCategory} /></section><div className="workspace-page-actions"><Link className="button button--small button--secondary" to={listPath}>목록으로</Link></div></div> : <div className="account-detail-state" role="alert"><h2>카테고리를 찾을 수 없습니다</h2><p>현재 조회 가능한 카테고리에 없습니다.</p><Link className="button button--small button--secondary" to={listPath}>목록으로</Link></div>
+  if (categoryId && categories && !error) return category ? <div className="account-detail category-detail-page"><div className="ws-breadcrumb"><Link to={listPath}>카테고리 관리</Link> <span>/</span> 카테고리 상세</div><div className="account-detail-header"><div><p className="ws-eyebrow">CATEGORY DETAIL</p><h2>{category.name}</h2><p>{category.description || '카테고리 정보와 접근 권한을 설정합니다.'}</p></div></div><section className="account-detail-card category-detail-page-card"><CategorySettings category={category} staticPages={staticPages} access={access} accessConnection={{ error: accessError, onRetry: () => setAccessAttempt((value) => value + 1), onSave: saveAccess }} onCancel={() => navigate(listPath)} onSave={saveCategory} /></section><div className="workspace-page-actions"><Link className="button button--small button--secondary" to={listPath}>목록으로</Link></div></div> : <div className="account-detail-state" role="alert"><h2>카테고리를 찾을 수 없습니다</h2><p>현재 조회 가능한 카테고리에 없습니다.</p><Link className="button button--small button--secondary" to={listPath}>목록으로</Link></div>
   return <div className="site-categories">
     <div className="site-categories-heading"><div><p className="ws-eyebrow">CONTENT STRUCTURE</p><h2>카테고리 관리</h2><p>{siteName}의 카테고리를 목적에 맞게 살펴보고 관리합니다.</p></div><Button size="small" onClick={() => navigate(`${listPath}/new`)}>카테고리 추가</Button></div>
     <div className="site-categories-tree">{error ? <Alert variant="danger" title="카테고리를 불러오지 못했습니다" action={<Button variant="secondary" size="small" onClick={() => { setError(''); setAttempt((value) => value + 1) }}>다시 시도</Button>}>{error}</Alert> : categories === null ? <div className="site-categories-loading" role="status"><Spinner label="카테고리 불러오는 중" /><span>카테고리를 불러오는 중입니다.</span></div> : <Tabs key={siteId} defaultValue="structure" className="site-categories-tabs"><TabsList aria-label="카테고리 관리 메뉴"><TabsTrigger value="structure">카테고리 목록</TabsTrigger><TabsTrigger value="home">사이트 메인 미리보기</TabsTrigger></TabsList><TabsContent value="structure" className="site-categories-tab-content"><CategoryMenuTree categories={categories} onSelect={(node) => navigate(`${listPath}/${encodeURIComponent(node.id)}`)} /></TabsContent><TabsContent value="home" className="site-categories-tab-content"><CategoryHomePreview categories={categories} siteName={siteName} /></TabsContent></Tabs>}</div>
