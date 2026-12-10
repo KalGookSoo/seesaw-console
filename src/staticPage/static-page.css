@@ -34,6 +34,8 @@
 .ss-text p { margin: 0 0 0.75rem; }
 .ss-text p:last-child { margin-bottom: 0; }
 .ss-list ul, .ss-list ol { margin: 0; padding-left: 1.5rem; }
+.ss-list ul { list-style: disc; }
+.ss-list ol { list-style: decimal; }
 .ss-list.ss-align-center ul, .ss-list.ss-align-center ol { display: inline-block; text-align: left; }
 .ss-list li { margin: 0.25rem 0; }
 .ss-list li p { margin: 0; }
