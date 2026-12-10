@@ -124,4 +124,36 @@ export const SsTable = Node.create({
   renderHTML: () => ['div', { class: 'ss-block ss-table' }, 0],
 })
 
-export const blockNodes = [SsTitle, SsText, SsList, SsImage, SsGallery, SsButton, SsDivider, SsTable]
+/** 유튜브 영상 ID(11자) */
+export const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
+
+/** 유튜브 주소(watch·youtu.be·shorts·embed·live) 또는 영상 ID에서 ID를 꺼낸다. */
+export function parseYoutubeId(input: string): string | null {
+  const value = input.trim()
+  if (YOUTUBE_ID.test(value)) return value
+  let url: URL
+  try { url = new URL(value) } catch { return null }
+  const host = url.hostname.replace(/^(www|m|music)\./, '')
+  const id = host === 'youtu.be' ? url.pathname.split('/')[1]
+    : host === 'youtube.com' || host === 'youtube-nocookie.com'
+      ? url.searchParams.get('v') ?? url.pathname.match(/^\/(?:shorts|embed|live)\/([^/?#]+)/)?.[1]
+      : undefined
+  return id && YOUTUBE_ID.test(id) ? id : null
+}
+
+/** 동영상(2단계). 게시 HTML은 썸네일 링크 자리표시이고 웹앱이 플레이어로 바꾼다. */
+export const SsVideo = Node.create({
+  name: 'ssVideo', group: BLOCK_GROUP, atom: true, selectable: true, draggable: false,
+  addAttributes: () => ({
+    videoId: { default: '', parseHTML: (element: HTMLElement) => element.getAttribute('data-video-id') ?? '', ...hidden },
+  }),
+  parseHTML: () => [{ tag: 'div.ss-video' }],
+  renderHTML: ({ node }) => {
+    const { videoId } = node.attrs
+    if (!YOUTUBE_ID.test(videoId)) return ['div', { class: 'ss-block ss-video-empty' }, placeholder('유튜브 주소를 입력하세요')]
+    return ['div', { class: 'ss-block ss-video', 'data-block': 'video', 'data-provider': 'youtube', 'data-video-id': videoId },
+      ['a', { class: 'ss-video-link', href: `https://www.youtube.com/watch?v=${videoId}` }, ['img', { src: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`, alt: '유튜브 동영상' }]]]
+  },
+})
+
+export const blockNodes = [SsTitle, SsText, SsList, SsImage, SsGallery, SsButton, SsDivider, SsTable, SsVideo]
