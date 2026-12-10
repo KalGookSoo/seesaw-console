@@ -100,7 +100,7 @@
 .ss-slide-track::-webkit-scrollbar { display: none; }
 .ss-slide-item { flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
 .ss-slide-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.ss-slide-nav { position: absolute; top: 50%; width: 2.5rem; height: 2.5rem; transform: translateY(-50%); border: 0; border-radius: 50%; background: rgb(0 0 0 / 0.45); color: #fff; font-size: 1.25rem; cursor: pointer; }
+.ss-slide-nav { position: absolute; top: 50%; width: 2.5rem; height: 2.5rem; padding: 0; transform: translateY(-50%); border: 0; border-radius: 50%; background: rgb(0 0 0 / 0.45); color: #fff; font-size: 1.25rem; cursor: pointer; }
 .ss-slide-nav--prev { left: 0.75rem; }
 .ss-slide-nav--next { right: 0.75rem; }
 .ss-slide-dots { display: flex; justify-content: center; gap: 0.375rem; margin-top: 0.75rem; }
@@ -117,6 +117,6 @@
 /* 이미지 크게 보기(2단계) */
 .ss-lightbox { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1.5rem; background: rgb(0 0 0 / 0.85); }
 .ss-lightbox img { width: auto; height: auto; max-width: calc(100vw - 3rem); max-height: calc(100vh - 3rem); object-fit: contain; }
-.ss-lightbox button { position: absolute; top: 1rem; right: 1rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.15); color: #fff; font-size: 1.5rem; cursor: pointer; }
+.ss-lightbox button { position: absolute; top: 1rem; right: 1rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.15); color: #fff; font-size: 1.5rem; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) { .ss-slide-track { scroll-behavior: auto; } }
