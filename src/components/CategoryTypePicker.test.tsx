@@ -11,7 +11,7 @@ test('만들 때는 바꿀 수 없다는 안내와 함께 모달에서 유형을
   expect(screen.getByText(/만든 뒤에는 유형을 바꿀 수 없습니다/)).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '유형 고르기' }))
   const dialog = screen.getByRole('dialog', { name: '카테고리 유형 선택' })
-  expect(within(dialog).getAllByRole('radio')).toHaveLength(7)
+  expect(within(dialog).getAllByRole('radio')).toHaveLength(6)
   expect(within(dialog).getByRole('radio', { name: '게시판' })).toHaveAttribute('aria-checked', 'true')
   fireEvent.click(within(dialog).getByRole('radio', { name: '페이지' }))
   fireEvent.click(within(dialog).getByRole('button', { name: '페이지(으)로 선택' }))

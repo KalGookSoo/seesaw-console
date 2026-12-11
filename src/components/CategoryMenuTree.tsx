@@ -24,7 +24,6 @@ const typeIcons: Record<CategoryType, string> = {
   QNA: 'M4 4h16v12H9l-5 4z M10 9a2 2 0 1 1 3 1.7c-.7.4-1 1-1 1.8 M12 15h.01',
   SCHEDULE: 'M4 6h16v14H4z M8 3v6 M16 3v6 M4 10h16 M8 14h2 M14 14h2',
   STORE: 'M4 10h16v10H4z M3 10l2-6h14l2 6 M9 20v-6h6v6',
-  BUSINESS: 'M4 20V6l8-3v17 M12 9h8v11 M7 8h2 M7 12h2 M7 16h2 M15 12h2 M15 16h2',
 }
 
 function TreeIcon({ path }: { path: string }) {
