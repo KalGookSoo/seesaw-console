@@ -34,3 +34,11 @@ test('만든 뒤에는 유형을 보여 주기만 하고 바꿀 수 없다고 �
   expect(screen.queryByRole('button', { name: '유형 고르기' })).not.toBeInTheDocument()
   expect(screen.getByText(/바꿀 수 없습니다/)).toBeInTheDocument()
 })
+
+test('상점은 준비 중이라 고를 수 없다', () => {
+  render(<CategoryTypePicker value="BOARD" onChange={vi.fn()} />)
+  fireEvent.click(screen.getByRole('button', { name: '유형 고르기' }))
+  const store = screen.getByRole('radio', { name: '상점' })
+  expect(store).toBeDisabled()
+  expect(store).toHaveTextContent('준비 중')
+})
