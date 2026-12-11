@@ -74,7 +74,3 @@
   .sp-frame { padding: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .sp-frame { transition: none; } }
-.sp-search-results { margin: 0.5rem 0 0; padding: 0; list-style: none; border: 1px solid var(--color-border, #d5dcd4); border-radius: 0.5rem; max-height: 12rem; overflow-y: auto; }
-.sp-search-results button { display: block; width: 100%; padding: 0.5rem 0.75rem; border: 0; background: none; text-align: left; font-size: 0.875rem; cursor: pointer; }
-.sp-search-results li + li button { border-top: 1px solid var(--color-border, #d5dcd4); }
-.sp-search-results button:hover, .sp-search-results button:focus-visible { background: #f0f5ef; }

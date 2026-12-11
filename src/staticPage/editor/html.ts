@@ -11,7 +11,7 @@ export function toPublishHtml(editorHtml: string): string {
   container.querySelectorAll('[data-editor-only]').forEach((element) => element.remove())
   container.querySelectorAll('figure.ss-image').forEach((figure) => { if (!figure.querySelector('img')) figure.remove() })
   container.querySelectorAll('.ss-gallery-item').forEach((item) => { if (!item.querySelector('img')) item.remove() })
-  container.querySelectorAll('.ss-video-empty, .ss-slide-empty, .ss-map-empty').forEach((element) => element.remove())
+  container.querySelectorAll('.ss-video-empty').forEach((element) => element.remove())
   container.querySelectorAll('section.ss-gallery').forEach((gallery) => { if (!gallery.querySelector('.ss-gallery-item')) gallery.remove() })
   container.querySelectorAll('img[src]').forEach((image) => image.setAttribute('src', toSiteRelative(image.getAttribute('src') ?? '')))
   container.querySelectorAll('[style]').forEach((element) => element.removeAttribute('style'))
