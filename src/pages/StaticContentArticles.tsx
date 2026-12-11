@@ -1,21 +1,25 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Alert } from '../components/Alert'
 import { Button } from '../components/Button'
 import { Spinner } from '../components/Display'
-import { FormField } from '../components/FormField'
 import { Modal, ModalContent, ModalDescription, ModalTitle } from '../components/Modal'
 import { useToast } from '../components/ToastContext'
 import { useSession } from '../auth/session'
 import { collectInlineImages } from '../utils/inlineImages'
+import type { BlockKind, BlockModel } from '../staticContent/blocks'
+import { blockInfo, blockToHtml, defaultBlock, htmlToBlock, LIMITS, paletteGroups, toDisplayHtml, toStoredHtml, validateBlock } from '../staticContent/blocks'
+import type { PageOption } from '../staticContent/BlockProperties'
+import { BlockProperties } from '../staticContent/BlockProperties'
+import '../staticContent/ss-blocks.css'
 
-// 편집기(tiptap)는 블록을 편집할 때만 불러온다
-const ArticleHtmlEditor = lazy(() => import('../components/ArticleHtmlEditor').then((module) => ({ default: module.ArticleHtmlEditor })))
+// 편집기(tiptap)는 글·표 블록을 고칠 때만 불러온다
+const RichTextEditor = lazy(() => import('../staticContent/RichTextEditor').then((module) => ({ default: module.RichTextEditor })))
 
-export type StaticContentArticle = { id: string; title: string; content: string | null; fixedOrder: number | null; lastModifiedDate?: string | null }
+export type StaticContentArticle = { id: string; title: string; content: string | null; fixedOrder: number | null; type?: string; lastModifiedDate?: string | null }
+type Draft = { id: string; title: string; block: BlockModel; dirty: boolean }
 
 const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
-const TITLE_MAX = 30
 
 class RequestError extends Error {
   constructor(message: string, readonly status?: number) { super(message) }
@@ -23,20 +27,26 @@ class RequestError extends Error {
 
 function message(status: number, action: string) {
   if (status === 403) return `${action} 권한이 없습니다.`
-  if (status === 404) return '카테고리나 게시글을 찾을 수 없습니다. 목록을 새로 고쳐 주세요.'
-  if (status === 400 || status === 422) return '입력한 내용을 확인해 주세요. 제목은 1~30자, 본문은 비울 수 없습니다.'
+  if (status === 404) return '카테고리나 블록을 찾을 수 없습니다. 화면을 새로 고쳐 주세요.'
+  if (status === 400 || status === 422) return '입력한 내용을 확인해 주세요. 블록 이름은 1~30자입니다.'
   if (status === 413) return '이미지 용량이 너무 큽니다.'
   return '서버에서 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
 }
 
-export function StaticContentArticles({ siteId, categoryId }: { siteId: string; categoryId: string }) {
+const toBlock = (article: StaticContentArticle) => htmlToBlock(toDisplayHtml(article.content ?? '', base))
+const draftOf = (article: StaticContentArticle): Draft => ({ id: article.id, title: article.title, block: toBlock(article), dirty: false })
+
+export function StaticContentArticles({ siteId, categoryId, pages = [] }: { siteId: string; categoryId: string; pages?: PageOption[] }) {
   const [articles, setArticles] = useState<StaticContentArticle[] | null>(null)
-  const [order, setOrder] = useState<string[]>([])
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const [editing, setEditing] = useState<StaticContentArticle | 'new' | null>(null)
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [saveError, setSaveError] = useState('')
   const [deleting, setDeleting] = useState<StaticContentArticle | null>(null)
   const [pending, setPending] = useState(false)
+  const [device, setDevice] = useState<'mobile' | 'pc'>('pc')
+  const [revision, setRevision] = useState(0)
+  const images = useRef(new Map<string, File>())
   const { setUser } = useSession()
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -50,11 +60,6 @@ export function StaticContentArticles({ siteId, categoryId }: { siteId: string; 
     return response
   }
 
-  function apply(list: StaticContentArticle[]) {
-    setArticles(list)
-    setOrder(list.map((article) => article.id))
-  }
-
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
@@ -65,137 +70,239 @@ export function StaticContentArticles({ siteId, categoryId }: { siteId: string; 
         if (!response.ok) { setError(response.status === 404 ? '정적 컨텐츠(페이지) 유형의 카테고리가 아니거나 찾을 수 없습니다. 기본 정보에서 유형을 저장했는지 확인해 주세요.' : message(response.status, '페이지를 조회할')); return }
         const result = await response.json() as { articles?: StaticContentArticle[] }
         if (!Array.isArray(result.articles)) { setError('페이지 응답을 확인할 수 없습니다.'); return }
-        if (!controller.signal.aborted) apply(result.articles)
+        if (!controller.signal.aborted) setArticles(result.articles)
       } catch { if (!controller.signal.aborted) setError('서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.') }
     }
     void load()
     return () => controller.abort()
   }, [path, attempt, navigate, setUser])
 
-  const byId = new Map((articles ?? []).map((article) => [article.id, article]))
-  const ordered = order.map((id) => byId.get(id)).filter((article): article is StaticContentArticle => Boolean(article))
-  const orderChanged = articles !== null && order.some((id, index) => articles[index]?.id !== id)
-
-  function move(index: number, offset: -1 | 1) {
-    const target = index + offset
-    if (target < 0 || target >= order.length) return
-    const next = [...order]
-    ;[next[index], next[target]] = [next[target], next[index]]
-    setOrder(next)
+  async function reload(selectId?: string | null) {
+    const response = await call(path, { method: 'GET' }, '페이지를 조회할')
+    const list = (await response.json() as { articles: StaticContentArticle[] }).articles
+    setArticles(list)
+    const selected = selectId === undefined ? draft?.id : selectId
+    const article = list.find((item) => item.id === selected)
+    setDraft(article ? draftOf(article) : null)
+    setSaveError('')
+    return list
   }
 
-  async function saveOrder() {
+  async function guard(action: string, work: () => Promise<void>) {
     setPending(true)
-    try {
-      const response = await call(`${path}/order`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ articleIds: order }) }, '순서를 바꿀')
-      apply((await response.json() as { articles: StaticContentArticle[] }).articles)
-      showToast({ variant: 'success', title: '순서를 저장했습니다.' })
-    } catch (cause) {
-      showToast({ variant: 'danger', title: '순서를 저장하지 못했습니다.', description: cause instanceof Error ? cause.message : undefined })
+    try { await work() } catch (cause) {
+      showToast({ variant: 'danger', title: `${action}하지 못했습니다.`, description: cause instanceof Error ? cause.message : undefined })
       if (cause instanceof RequestError && (cause.status === 400 || cause.status === 404)) setAttempt((value) => value + 1)
     } finally { setPending(false) }
   }
 
-  async function save(title: string, content: string, images: File[]) {
-    const form = new FormData()
-    form.append('type', 'HTML')
-    form.append('title', title)
-    form.append('content', content)
-    images.forEach((file) => form.append('inlineImages', file))
-    const target = editing === 'new' || !editing ? path : `${path}/${encodeURIComponent(editing.id)}`
-    await call(target, { method: 'POST', body: form }, editing === 'new' ? '블록을 추가할' : '블록을 수정할')
-    showToast({ variant: 'success', title: editing === 'new' ? '블록을 추가했습니다.' : '블록을 저장했습니다.' })
-    setEditing(null)
-    setAttempt((value) => value + 1)
+  async function putOrder(ids: string[]) {
+    const response = await call(`${path}/order`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ articleIds: ids }) }, '순서를 바꿀')
+    setArticles((await response.json() as { articles: StaticContentArticle[] }).articles)
   }
 
-  async function remove() {
-    if (!deleting) return
-    setPending(true)
-    try {
-      await call(`${path}/${encodeURIComponent(deleting.id)}`, { method: 'DELETE' }, '블록을 삭제할')
-      showToast({ variant: 'success', title: '블록을 삭제했습니다.' })
-      setDeleting(null)
-      setAttempt((value) => value + 1)
-    } catch (cause) {
-      showToast({ variant: 'danger', title: '블록을 삭제하지 못했습니다.', description: cause instanceof Error ? cause.message : undefined })
-    } finally { setPending(false) }
+  function form(title: string, block: BlockModel, content: string, files: File[]) {
+    const body = new FormData()
+    body.append('type', blockInfo[block.kind].articleType)
+    body.append('title', title)
+    body.append('content', content)
+    files.forEach((file) => body.append('inlineImages', file))
+    return body
   }
+
+  /** 새 블록은 선택한 블록 바로 아래(없으면 맨 아래)에 넣고 순서를 바로 저장한다. */
+  async function create(title: string, block: BlockModel, content: string, files: File[], after: string | null) {
+    const response = await call(path, { method: 'POST', body: form(title, block, content, files) }, '블록을 추가할')
+    const created = (await response.json() as { article: StaticContentArticle }).article
+    const list = await reload(null)
+    const ids = list.map((item) => item.id).filter((id) => id !== created.id)
+    const index = after ? ids.indexOf(after) : -1
+    if (index >= 0 && index < ids.length - 1) {
+      ids.splice(index + 1, 0, created.id)
+      await putOrder(ids)
+    }
+    const fresh = list.find((item) => item.id === created.id) ?? created
+    setDraft(draftOf(fresh))
+  }
+
+  function blocked() {
+    if (!draft?.dirty) return false
+    showToast({ variant: 'warning', title: '저장하지 않은 변경이 있습니다.', description: '저장하거나 변경 취소를 누른 뒤 진행해 주세요.' })
+    return true
+  }
+
+  function select(article: StaticContentArticle) {
+    if (draft?.id === article.id || blocked()) return
+    setDraft(draftOf(article))
+    setSaveError('')
+  }
+
+  function add(kind: BlockKind) {
+    if (blocked() || !articles) return
+    const count = articles.filter((article) => toBlock(article).kind === kind).length + 1
+    const block = defaultBlock(kind)
+    void guard('블록을 추가', async () => {
+      await create(`${blockInfo[kind].name} ${count}`.slice(0, LIMITS.blockName), block, blockToHtml(block), [], draft?.id ?? null)
+      showToast({ variant: 'success', title: `${blockInfo[kind].name} 블록을 추가했습니다.` })
+    })
+  }
+
+  function reorder(id: string, to: 'first' | 'up' | 'down' | 'last') {
+    if (!articles) return
+    const ids = articles.map((article) => article.id)
+    const index = ids.indexOf(id)
+    const target = to === 'first' ? 0 : to === 'last' ? ids.length - 1 : index + (to === 'up' ? -1 : 1)
+    if (index < 0 || target < 0 || target >= ids.length || target === index) return
+    ids.splice(index, 1)
+    ids.splice(target, 0, id)
+    void guard('순서를 저장', () => putOrder(ids))
+  }
+
+  /** 복제: 이미지도 새로 올려서 원본을 지워도 복사본 이미지가 남게 한다. */
+  function duplicate(article: StaticContentArticle) {
+    if (blocked()) return
+    void guard('블록을 복제', async () => {
+      const document = new DOMParser().parseFromString(article.content ?? '', 'text/html')
+      const files: File[] = []
+      for (const image of Array.from(document.querySelectorAll('img[src^="/api/attachments/"]'))) {
+        const response = await fetch(`${base}${image.getAttribute('src')}`, { credentials: 'include' }).catch(() => null)
+        if (!response?.ok) throw new RequestError('이미지를 복사하지 못했습니다.')
+        const blob = await response.blob()
+        const url = URL.createObjectURL(blob)
+        image.setAttribute('src', url)
+        files.push(new File([blob], `image-${files.length + 1}.${(blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: blob.type || 'image/png' }))
+      }
+      const block = toBlock(article)
+      await create(`${article.title} 복사`.slice(0, LIMITS.blockName), block, document.body.innerHTML, files, article.id)
+      showToast({ variant: 'success', title: '블록을 복제했습니다.' })
+    })
+  }
+
+  function save() {
+    if (!draft) return
+    const title = draft.title.trim()
+    const problem = !title ? '블록 이름을 입력해 주세요.' : title.length > LIMITS.blockName ? `블록 이름은 ${LIMITS.blockName}자까지 입력할 수 있습니다.` : validateBlock(draft.block)
+    if (problem) { setSaveError(problem); return }
+    const html = toStoredHtml(blockToHtml(draft.block), base)
+    void guard('블록을 저장', async () => {
+      await call(`${path}/${encodeURIComponent(draft.id)}`, { method: 'POST', body: form(title, draft.block, html, collectInlineImages(html, images.current)) }, '블록을 저장할')
+      await reload(draft.id)
+      showToast({ variant: 'success', title: '블록을 저장했습니다.' })
+    })
+  }
+
+  function remove() {
+    if (!deleting) return
+    void guard('블록을 삭제', async () => {
+      await call(`${path}/${encodeURIComponent(deleting.id)}`, { method: 'DELETE' }, '블록을 삭제할')
+      setDeleting(null)
+      await reload(draft?.id === deleting.id ? null : draft?.id)
+      showToast({ variant: 'success', title: '블록을 삭제했습니다.' })
+    })
+  }
+
+  const update = (change: Partial<Draft>) => setDraft((current) => current ? { ...current, ...change, dirty: true } : current)
 
   if (error) return <Alert variant="danger" title="페이지 구성을 불러오지 못했습니다" action={<Button variant="secondary" size="small" onClick={() => setAttempt((value) => value + 1)}>다시 시도</Button>}>{error}</Alert>
   if (articles === null) return <div className="site-categories-loading" role="status"><Spinner label="페이지 구성 불러오는 중" /><span>페이지 구성을 불러오는 중입니다.</span></div>
 
-  return <div className="static-content">
-    <div className="static-content-heading">
-      <p>이 카테고리의 게시글이 아래 순서대로 이어져 한 페이지로 보입니다.</p>
-      <div className="static-content-actions">
-        {orderChanged && <Button size="small" variant="secondary" disabled={pending} onClick={() => setOrder(articles.map((article) => article.id))}>순서 되돌리기</Button>}
-        {orderChanged && <Button size="small" disabled={pending} onClick={() => void saveOrder()}>{pending ? '저장 중…' : '순서 저장'}</Button>}
-        <Button size="small" variant={orderChanged ? 'secondary' : 'primary'} disabled={pending || orderChanged} onClick={() => setEditing('new')}>블록 추가</Button>
-      </div>
-    </div>
-    {ordered.length === 0 ? <div className="static-content-empty"><strong>아직 블록이 없습니다.</strong><p>블록 추가로 첫 내용을 작성해 주세요.</p></div> : <ol className="static-content-list">
-      {ordered.map((article, index) => <li key={article.id} className="static-content-item">
-        <span className="static-content-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-        <div className="static-content-summary"><strong>{article.title}</strong><span>{(article.content ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || '(이미지만 있는 블록)'}</span></div>
-        <div className="static-content-item-actions">
-          <Button size="small" variant="secondary" iconOnly aria-label={`${article.title} 위로`} disabled={pending || index === 0} onClick={() => move(index, -1)}>↑</Button>
-          <Button size="small" variant="secondary" iconOnly aria-label={`${article.title} 아래로`} disabled={pending || index === ordered.length - 1} onClick={() => move(index, 1)}>↓</Button>
-          <Button size="small" variant="secondary" disabled={pending || orderChanged} onClick={() => setEditing(article)}>편집</Button>
-          <Button size="small" variant="outline-danger" disabled={pending || orderChanged} onClick={() => setDeleting(article)}>삭제</Button>
-        </div>
-      </li>)}
-    </ol>}
-    {orderChanged && <p className="static-content-hint" role="status">순서를 바꿨습니다. 순서 저장을 눌러야 사이트에 반영됩니다.</p>}
+  const selected = draft ? articles.find((article) => article.id === draft.id) : undefined
+  const editorFallback = <div className="site-categories-loading" role="status"><Spinner label="편집기 불러오는 중" /><span>편집기를 불러오는 중입니다.</span></div>
 
-    <Modal open={editing !== null} onOpenChange={(open) => { if (!open) setEditing(null) }}>
-      {editing !== null && <ModalContent size="large" onInteractOutside={(event) => event.preventDefault()}>
-        <ModalTitle>{editing === 'new' ? '블록 추가' : '블록 편집'}</ModalTitle>
-        <ModalDescription>제목은 콘솔에서 블록을 구분하는 이름이고, 사이트에는 본문만 보입니다.</ModalDescription>
-        <ArticleForm key={editing === 'new' ? 'new' : editing.id} article={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} onSave={save} />
-      </ModalContent>}
-    </Modal>
+  return <div className="page-builder">
+    <aside className="page-builder-palette" aria-label="블록 추가">
+      <h3>블록 추가</h3>
+      <p>누르면 선택한 블록 아래에 바로 추가됩니다.</p>
+      {paletteGroups.map((group) => <section key={group.name} className="page-builder-group">
+        <h4>{group.name}</h4>
+        {group.kinds.map((kind) => <button key={kind} type="button" className="page-builder-add" aria-label={`${blockInfo[kind].name} 추가`} disabled={pending} onClick={() => add(kind)}>
+          <span className="page-builder-add-icon" aria-hidden="true">{blockInfo[kind].icon}</span>
+          <span><strong>{blockInfo[kind].name}</strong><small>{blockInfo[kind].description}</small></span>
+          <span className="page-builder-add-plus" aria-hidden="true">+</span>
+        </button>)}
+      </section>)}
+    </aside>
+
+    <section className="page-builder-canvas" aria-label="페이지 미리보기">
+      <div className="page-builder-canvas-bar">
+        <span>{articles.length}개 블록 · 사이트에는 이 순서대로 보입니다.</span>
+        <div className="block-segmented" role="radiogroup" aria-label="미리보기 화면">
+          <button type="button" role="radio" aria-checked={device === 'mobile'} className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')}>모바일</button>
+          <button type="button" role="radio" aria-checked={device === 'pc'} className={device === 'pc' ? 'is-active' : ''} onClick={() => setDevice('pc')}>PC</button>
+        </div>
+      </div>
+      <div className={`page-builder-frame is-${device}`}>
+        {articles.length === 0 ? <div className="static-content-empty"><strong>아직 블록이 없습니다.</strong><p>왼쪽에서 블록을 골라 + 를 누르면 여기에 추가됩니다.</p></div> : <ol className="page-builder-blocks">
+          {articles.map((article, index) => {
+            const isSelected = draft?.id === article.id
+            const block = isSelected && draft ? draft.block : toBlock(article)
+            const inline = isSelected && (block.kind === 'text' || block.kind === 'table')
+            return <li key={article.id} className={`page-block${isSelected ? ' is-selected' : ''}`} onClick={() => select(article)}>
+              <div className="page-block-head">
+                <button type="button" className="page-block-label" aria-pressed={isSelected} aria-label={`${article.title} 블록 선택`} onClick={(event) => { event.stopPropagation(); select(article) }}>
+                  {String(index + 1).padStart(2, '0')} · {blockInfo[block.kind].name} · {isSelected && draft ? draft.title : article.title}{isSelected && draft?.dirty ? ' (저장 안 됨)' : ''}
+                </button>
+                {isSelected && <div className="page-block-toolbar" role="toolbar" aria-label="선택한 블록">
+                  <Button size="small" variant="secondary" disabled={pending || index === 0} onClick={(event) => { event.stopPropagation(); reorder(article.id, 'first') }}>맨 위</Button>
+                  <Button size="small" variant="secondary" disabled={pending || index === 0} onClick={(event) => { event.stopPropagation(); reorder(article.id, 'up') }}>위로</Button>
+                  <Button size="small" variant="secondary" disabled={pending || index === articles.length - 1} onClick={(event) => { event.stopPropagation(); reorder(article.id, 'down') }}>아래로</Button>
+                  <Button size="small" variant="secondary" disabled={pending || index === articles.length - 1} onClick={(event) => { event.stopPropagation(); reorder(article.id, 'last') }}>맨 아래</Button>
+                  <Button size="small" variant="secondary" disabled={pending} onClick={(event) => { event.stopPropagation(); duplicate(article) }}>복제</Button>
+                  <Button size="small" variant="outline-danger" disabled={pending} onClick={(event) => { event.stopPropagation(); setDeleting(article) }}>삭제</Button>
+                </div>}
+              </div>
+              {inline && draft ? <Suspense fallback={editorFallback}>
+                {block.kind === 'table'
+                  ? <div className="ss-block ss-table" data-style={block.style}><RichTextEditor key={`${draft.id}-${selected?.lastModifiedDate ?? ''}-${revision}`} mode="table" label="표" initialContent={block.html} disabled={pending} onChange={(html) => update({ block: { ...block, html } })} onImageAdd={(url, file) => images.current.set(url, file)} /></div>
+                  : <RichTextEditor key={`${draft.id}-${selected?.lastModifiedDate ?? ''}-${revision}`} label="글" initialContent={block.kind === 'text' ? block.html : ''} disabled={pending} onChange={(html) => update({ block: { kind: 'text', html } })} onImageAdd={(url, file) => images.current.set(url, file)} />}
+              </Suspense> : <BlockPreview block={block} />}
+            </li>
+          })}
+        </ol>}
+      </div>
+    </section>
+
+    <aside className="page-builder-properties" aria-label="블록 속성">
+      {draft && selected ? <div className="page-builder-panel">
+        <div className="page-builder-panel-head">
+          <h3>{blockInfo[draft.block.kind].name} 속성</h3>
+          <button type="button" className="page-builder-deselect" onClick={() => { if (!blocked()) setDraft(null) }}>선택 해제</button>
+        </div>
+        <label className="block-field"><span className="block-field-label">블록 이름 (콘솔에서만 보임)</span><input className="input" maxLength={LIMITS.blockName} value={draft.title} disabled={pending} onChange={(event) => update({ title: event.target.value })} /><span className="block-field-hint">{draft.title.trim().length}/{LIMITS.blockName}자</span></label>
+        <BlockProperties block={draft.block} pages={pages} disabled={pending} onChange={(block) => update({ block })} onImageAdd={(url, file) => images.current.set(url, file)} />
+        {saveError && <p className="static-content-error" role="alert">{saveError}</p>}
+        <div className="page-builder-panel-actions">
+          <Button size="small" variant="secondary" disabled={pending || !draft.dirty} onClick={() => { setDraft(draftOf(selected)); setSaveError(''); setRevision((value) => value + 1) }}>변경 취소</Button>
+          <Button size="small" disabled={pending || !draft.dirty} onClick={save}>{pending ? '저장 중…' : '저장'}</Button>
+        </div>
+      </div> : <div className="page-builder-help">
+        <h3>도움말</h3>
+        <ol>
+          <li>왼쪽에서 블록을 고르고 + 를 누르면 바로 추가됩니다.</li>
+          <li>가운데에서 블록을 누르면 선택되고 위에 순서·복제·삭제 버튼이 나옵니다. 순서는 누르는 즉시 저장됩니다.</li>
+          <li>글과 표는 가운데에서 바로 고치고, 나머지 블록은 이 자리의 속성에서 고칩니다. 고친 내용은 저장을 눌러야 사이트에 반영됩니다.</li>
+          <li>위의 모바일·PC 버튼으로 화면 크기별 모양을 확인하세요.</li>
+        </ol>
+      </div>}
+    </aside>
 
     <Modal open={deleting !== null} onOpenChange={(open) => { if (!open && !pending) setDeleting(null) }}>
       {deleting && <ModalContent size="small">
         <ModalTitle>블록을 삭제할까요?</ModalTitle>
-        <ModalDescription>‘{deleting.title}’ 블록과 본문 이미지가 삭제되고 되돌릴 수 없습니다.</ModalDescription>
-        <div className="static-content-modal-actions"><Button size="small" variant="secondary" disabled={pending} onClick={() => setDeleting(null)}>취소</Button><Button size="small" variant="danger" disabled={pending} onClick={() => void remove()}>{pending ? '삭제 중…' : '삭제'}</Button></div>
+        <ModalDescription>‘{deleting.title}’ 블록과 블록의 이미지가 삭제되고 되돌릴 수 없습니다.</ModalDescription>
+        <div className="static-content-modal-actions"><Button size="small" variant="secondary" disabled={pending} onClick={() => setDeleting(null)}>취소</Button><Button size="small" variant="danger" disabled={pending} onClick={remove}>{pending ? '삭제 중…' : '삭제'}</Button></div>
       </ModalContent>}
     </Modal>
   </div>
 }
 
-function ArticleForm({ article, onCancel, onSave }: { article: StaticContentArticle | null; onCancel: () => void; onSave: (title: string, content: string, images: File[]) => Promise<void> }) {
-  const [title, setTitle] = useState(article?.title ?? '')
-  const [content, setContent] = useState(article?.content ?? '')
-  const [images] = useState(() => new Map<string, File>())
-  const [submitted, setSubmitted] = useState(false)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
-  const titleError = !title.trim() ? '제목을 입력해 주세요.' : title.trim().length > TITLE_MAX ? `제목은 ${TITLE_MAX}자까지 입력할 수 있습니다.` : undefined
-  const contentError = !content.trim() ? '본문을 입력해 주세요.' : undefined
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setSubmitted(true)
-    if (titleError || contentError || pending) return
-    setPending(true)
-    setError('')
-    try {
-      await onSave(title.trim(), content, collectInlineImages(content, images))
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : '저장하지 못했습니다.')
-      setPending(false)
-    }
-  }
-  return <form className="static-content-form" onSubmit={(event) => void submit(event)} noValidate>
-    {error && <Alert variant="danger" title="저장하지 못했습니다">{error}</Alert>}
-    <FormField label="블록 이름" required maxLength={TITLE_MAX} disabled={pending} value={title} error={submitted ? titleError : undefined} hint={`${title.trim().length}/${TITLE_MAX}자`} onChange={(event) => setTitle(event.target.value)} />
-    <div>
-      <span className="form-field-label">본문<span className="form-field-required" aria-hidden="true"> *</span></span>
-      <Suspense fallback={<div className="site-categories-loading" role="status"><Spinner label="편집기 불러오는 중" /><span>편집기를 불러오는 중입니다.</span></div>}><ArticleHtmlEditor label="본문" initialContent={article?.content ?? ''} disabled={pending} onChange={setContent} onImageAdd={(url, file) => images.set(url, file)} /></Suspense>
-      {submitted && contentError && <p className="static-content-error" role="alert">{contentError}</p>}
-    </div>
-    <div className="static-content-modal-actions"><Button size="small" variant="secondary" disabled={pending} onClick={onCancel}>취소</Button><Button size="small" type="submit" disabled={pending}>{pending ? '저장 중…' : '저장'}</Button></div>
-  </form>
+/** 저장된(또는 고치는 중인) 블록을 사이트와 같은 모양으로 보여 준다. 링크는 눌러도 이동하지 않는다. */
+function BlockPreview({ block }: { block: BlockModel }) {
+  const empty = (block.kind === 'gallery' || block.kind === 'slide') && block.items.length === 0
+    ? '오른쪽 속성에서 이미지를 추가해 주세요.'
+    : block.kind === 'video' && !block.url ? '오른쪽 속성에 유튜브 주소를 넣어 주세요.'
+      : block.kind === 'map' && !block.address ? '오른쪽 속성에 장소와 주소를 넣어 주세요.' : ''
+  return <div className="ss-content" onClickCapture={(event) => { if ((event.target as HTMLElement).closest('a')) event.preventDefault() }}>
+    {empty ? <p className="page-block-empty">{empty}</p> : <div dangerouslySetInnerHTML={{ __html: blockToHtml(block) }} />}
+  </div>
 }
