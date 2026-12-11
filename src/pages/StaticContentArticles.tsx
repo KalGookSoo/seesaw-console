@@ -13,6 +13,7 @@ import { blockInfo, blockToHtml, defaultBlock, htmlToBlock, LIMITS, toDisplayHtm
 import type { PageOption } from '../staticContent/BlockProperties'
 import { BlockProperties } from '../staticContent/BlockProperties'
 import { BlockInserter } from '../staticContent/BlockInserter'
+import { enhanceMapBlocks } from '../staticContent/naver-map-blocks'
 import '../staticContent/ss-blocks.css'
 
 // 편집기(tiptap)는 글·표 블록을 고칠 때만 불러온다
@@ -22,6 +23,7 @@ export type StaticContentArticle = { id: string; title: string; content: string 
 type Draft = { id: string; title: string; block: BlockModel; dirty: boolean }
 
 const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
+const mapsClientId: string | undefined = import.meta.env.NEXT_PUBLIC_NAVER_MAPS_CLIENT_ID
 
 class RequestError extends Error {
   constructor(message: string, readonly status?: number) { super(message) }
@@ -313,7 +315,17 @@ function BlockPreview({ block }: { block: BlockModel }) {
     ? '오른쪽 속성에서 이미지를 추가해 주세요.'
     : block.kind === 'video' && !block.url ? '오른쪽 속성에 유튜브 주소를 넣어 주세요.'
       : block.kind === 'map' && !block.address ? '오른쪽 속성에 장소와 주소를 넣어 주세요.' : ''
+  const html = empty ? '' : blockToHtml(block)
+  const ref = useRef<HTMLDivElement>(null)
+  // 지도 블록은 주소 입력이 멈춘 뒤에 네이버 지도를 그린다(키가 없으면 텍스트만)
+  useEffect(() => {
+    const element = ref.current
+    if (!element || block.kind !== 'map') return
+    let cleanup = () => {}
+    const timer = window.setTimeout(() => { cleanup = enhanceMapBlocks(element, mapsClientId) }, 600)
+    return () => { window.clearTimeout(timer); cleanup() }
+  }, [html, block.kind])
   return <div className="ss-content" onClickCapture={(event) => { if ((event.target as HTMLElement).closest('a')) event.preventDefault() }}>
-    {empty ? <p className="page-block-empty">{empty}</p> : <div dangerouslySetInnerHTML={{ __html: blockToHtml(block) }} />}
+    {empty ? <p className="page-block-empty">{empty}</p> : <div ref={ref} dangerouslySetInnerHTML={{ __html: html }} />}
   </div>
 }
