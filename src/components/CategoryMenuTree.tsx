@@ -71,7 +71,7 @@ function ConnectedPermissionSettings({ category, access, connection }: { categor
       throw error
     }
   }
-  return <>{category.exposed && !access.userRead && !access.anonymousRead && <Alert variant="warning" title="카테고리 노출을 확인해 주세요">{accessSummary(access).description} 다른 회원의 글은 운영진만 읽을 수 있으므로, 일반 사용자에게 카테고리를 보이지 않으려면 기본 정보에서 카테고리 노출을 끄는 것을 권장합니다.</Alert>}<PermissionSettings key={category.id} categoryName={category.name} value={access} onSave={save} savedMessage="접근 권한을 저장했습니다." /></>
+  return <>{access.anonymousRead && !access.userRead && <Alert variant="warning" title="권한이 서로 맞지 않습니다">비로그인 사용자는 글을 읽을 수 있는데 회원은 다른 회원의 글을 읽을 수 없습니다. 회원의 &lsquo;다른 회원의 글 읽기&rsquo;를 허용하거나 비로그인 읽기를 꺼 주세요.</Alert>}<PermissionSettings key={category.id} categoryName={category.name} value={access} onSave={save} savedMessage="접근 권한을 저장했습니다." /></>
 }
 
 export function CategorySettings({ category, access, accessConnection, pageContent, onCancel, onSave }: { category: CategoryNode; access?: CategoryAccess; accessConnection?: CategoryAccessConnection; pageContent?: ReactNode; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void> }) {
