@@ -53,9 +53,16 @@ test('전역 사이트 카드의 메뉴에서 상세 화면을 열 수 있다', 
   render(<SiteCard name="리뷰" role="최고관리자" onSelect={select} onDetails={details} onEdit={edit} />)
   fireEvent.click(screen.getByRole('button', { name: '리뷰 메뉴 열기' }))
   expect(screen.queryByRole('button', { name: '리뷰 선택' })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /워크스페이스 이동/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /워크스페이스 이동$/ })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: '정보 수정' })).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: /상세 정보/ }))
   expect(details).toHaveBeenCalledOnce()
   expect(select).not.toHaveBeenCalled()
+})
+
+test('전역 사이트 카드를 누르면 워크스페이스로 이동한다', () => {
+  const select = vi.fn()
+  render(<SiteCard name="리뷰" role="최고관리자" onSelect={select} onDetails={vi.fn()} />)
+  fireEvent.click(screen.getByRole('button', { name: '리뷰 워크스페이스로 이동' }))
+  expect(select).toHaveBeenCalled()
 })

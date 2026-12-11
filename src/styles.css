@@ -858,3 +858,10 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .qna-answer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .qna-answer-foot .button { margin-left: auto; }
 .page-block-error { display: grid; justify-items: start; gap: .375rem; padding: 1rem; border: 1px dashed var(--color-danger, #b42318); border-radius: .5rem; color: var(--color-danger, #b42318); font-size: .875rem; }
+/* 사이트 관리 카드: 카드 아무 곳이나 누르면 워크스페이스로 이동, 메뉴 버튼만 위에 둔다 */
+.site-manage-card { cursor: pointer; }
+.site-manage-card-link { position: absolute; z-index: 0; inset: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.site-manage-card-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+.site-manage-card-link:disabled { cursor: progress; }
+.site-manage-card-main { pointer-events: none; }
+.site-manage-card-actions { position: relative; z-index: 1; }
