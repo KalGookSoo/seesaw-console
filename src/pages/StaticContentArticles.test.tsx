@@ -140,3 +140,11 @@ test('본문에 남은 blob 이미지만 본문 순서대로 고른다', () => {
   const content = '<p><img src="blob:two"></p><p><img src="/api/attachments/x"></p><img src="blob:one">'
   expect(collectInlineImages(content, images)).toEqual([second, first])
 })
+
+test('제목이 없는(null) 예전 블록을 골라도 화면이 사라지지 않는다', async () => {
+  server([{ id: 'old', title: null as unknown as string, content: divider, fixedOrder: 1 }])
+  renderPage()
+  fireEvent.click(await screen.findByRole('button', { name: /블록 선택$/ }))
+  expect(await screen.findByText('0/30자')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /블록 선택$/ })).toHaveTextContent('01 · 구분선 ·')
+})

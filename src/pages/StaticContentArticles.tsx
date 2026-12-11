@@ -39,6 +39,8 @@ function message(status: number, action: string) {
 }
 
 const toBlock = (article: StaticContentArticle) => htmlToBlock(toDisplayHtml(article.content ?? '', base))
+// 예전에 만든 게시글은 제목이 null일 수 있어 화면에서 쓰기 전에 빈 문자열로 맞춘다
+const normalize = (list: StaticContentArticle[]): StaticContentArticle[] => list.map((article) => ({ ...article, title: article.title ?? '' }))
 const draftOf = (article: StaticContentArticle): Draft => ({ id: article.id, title: article.title, block: toBlock(article), dirty: false })
 
 export function StaticContentArticles({ siteId, categoryId, pages = [] }: { siteId: string; categoryId: string; pages?: PageOption[] }) {
@@ -77,7 +79,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
         if (!response.ok) { setError(response.status === 404 ? '정적 컨텐츠(페이지) 유형의 카테고리가 아니거나 찾을 수 없습니다. 기본 정보에서 유형을 저장했는지 확인해 주세요.' : message(response.status, '페이지를 조회할')); return }
         const result = await response.json() as { articles?: StaticContentArticle[] }
         if (!Array.isArray(result.articles)) { setError('페이지 응답을 확인할 수 없습니다.'); return }
-        if (!controller.signal.aborted) setArticles(result.articles)
+        if (!controller.signal.aborted) setArticles(normalize(result.articles))
       } catch { if (!controller.signal.aborted) setError('서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.') }
     }
     void load()
@@ -86,7 +88,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
 
   async function reload(selectId?: string | null) {
     const response = await call(path, { method: 'GET' }, '페이지를 조회할')
-    const list = (await response.json() as { articles: StaticContentArticle[] }).articles
+    const list = normalize((await response.json() as { articles: StaticContentArticle[] }).articles)
     setArticles(list)
     const selected = selectId === undefined ? draft?.id : selectId
     const article = list.find((item) => item.id === selected)
@@ -105,7 +107,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
 
   async function putOrder(ids: string[]) {
     const response = await call(`${path}/order`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ articleIds: ids }) }, '순서를 바꿀')
-    setArticles((await response.json() as { articles: StaticContentArticle[] }).articles)
+    setArticles(normalize((await response.json() as { articles: StaticContentArticle[] }).articles))
   }
 
   function form(title: string, block: BlockModel, content: string, files: File[]) {
