@@ -14,6 +14,7 @@ import type { PageOption } from '../staticContent/BlockProperties'
 import { BlockProperties } from '../staticContent/BlockProperties'
 import { BlockInserter } from '../staticContent/BlockInserter'
 import { enhanceMapBlocks } from '../staticContent/naver-map-blocks'
+import { BlockErrorBoundary } from '../staticContent/BlockErrorBoundary'
 import '../staticContent/ss-blocks.css'
 
 // 편집기(tiptap)는 글·표 블록을 고칠 때만 불러온다
@@ -266,11 +267,13 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
                   <Button size="small" variant="outline-danger" disabled={pending} onClick={(event) => { event.stopPropagation(); setDeleting(article) }}>삭제</Button>
                 </div>}
               </div>
+              <BlockErrorBoundary key={`${article.id}-${isSelected}`}>
               {inline && draft ? <Suspense fallback={editorFallback}>
                 {block.kind === 'table'
                   ? <div className="ss-block ss-table" data-style={block.style}><RichTextEditor key={`${draft.id}-${selected?.lastModifiedDate ?? ''}-${revision}`} mode="table" label="표" initialContent={block.html} disabled={pending} onChange={(html) => update({ block: { ...block, html } })} onImageAdd={(url, file) => images.current.set(url, file)} /></div>
                   : <RichTextEditor key={`${draft.id}-${selected?.lastModifiedDate ?? ''}-${revision}`} label="글" initialContent={block.kind === 'text' ? block.html : ''} disabled={pending} onChange={(html) => update({ block: { kind: 'text', html } })} onImageAdd={(url, file) => images.current.set(url, file)} />}
               </Suspense> : <BlockPreview block={block} />}
+              </BlockErrorBoundary>
               {isSelected && draft && <div className="page-block-actions" onClick={(event) => event.stopPropagation()}>
                 {saveError && !panelOpen && <p className="static-content-error" role="alert">{saveError}</p>}
                 <Button size="small" variant="secondary" aria-expanded={panelOpen} onClick={() => setPanelOpen(true)}>속성</Button>

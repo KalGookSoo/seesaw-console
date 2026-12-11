@@ -857,3 +857,4 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .qna-answer { display: grid; gap: .5rem; }
 .qna-answer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .qna-answer-foot .button { margin-left: auto; }
+.page-block-error { display: grid; justify-items: start; gap: .375rem; padding: 1rem; border: 1px dashed var(--color-danger, #b42318); border-radius: .5rem; color: var(--color-danger, #b42318); font-size: .875rem; }
