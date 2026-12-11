@@ -46,6 +46,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
   const [pending, setPending] = useState(false)
   const [device, setDevice] = useState<'mobile' | 'pc'>('pc')
   const [revision, setRevision] = useState(0)
+  const [showHelp, setShowHelp] = useState(true)
   const images = useRef(new Map<string, File>())
   const { setUser } = useSession()
   const navigate = useNavigate()
@@ -210,6 +211,13 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
   const editorFallback = <div className="site-categories-loading" role="status"><Spinner label="편집기 불러오는 중" /><span>편집기를 불러오는 중입니다.</span></div>
 
   return <div className="page-builder">
+    {showHelp && <Alert className="page-builder-guide" variant="info" title="페이지 구성 방법" onDismiss={() => setShowHelp(false)}>
+      <ol>
+        <li>블록 추가에서 + 를 누르면 선택한 블록 아래에 바로 추가됩니다.</li>
+        <li>미리보기에서 블록을 누르면 순서·복제·삭제 버튼이 나옵니다. 순서는 누르는 즉시 저장됩니다.</li>
+        <li>글과 표는 미리보기에서 바로 고치고, 나머지 블록은 속성에서 고칩니다. 고친 내용은 저장을 눌러야 사이트에 반영됩니다.</li>
+      </ol>
+    </Alert>}
     <aside className="page-builder-palette" aria-label="블록 추가">
       <h3>블록 추가</h3>
       <p>누르면 선택한 블록 아래에 바로 추가됩니다.</p>
@@ -275,15 +283,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
           <Button size="small" variant="secondary" disabled={pending || !draft.dirty} onClick={() => { setDraft(draftOf(selected)); setSaveError(''); setRevision((value) => value + 1) }}>변경 취소</Button>
           <Button size="small" disabled={pending || !draft.dirty} onClick={save}>{pending ? '저장 중…' : '저장'}</Button>
         </div>
-      </div> : <div className="page-builder-help">
-        <h3>도움말</h3>
-        <ol>
-          <li>왼쪽에서 블록을 고르고 + 를 누르면 바로 추가됩니다.</li>
-          <li>가운데에서 블록을 누르면 선택되고 위에 순서·복제·삭제 버튼이 나옵니다. 순서는 누르는 즉시 저장됩니다.</li>
-          <li>글과 표는 가운데에서 바로 고치고, 나머지 블록은 이 자리의 속성에서 고칩니다. 고친 내용은 저장을 눌러야 사이트에 반영됩니다.</li>
-          <li>위의 모바일·PC 버튼으로 화면 크기별 모양을 확인하세요.</li>
-        </ol>
-      </div>}
+      </div> : <p className="page-builder-empty-panel">가운데에서 블록을 누르면 속성이 여기에 나옵니다.</p>}
     </aside>
 
     <Modal open={deleting !== null} onOpenChange={(open) => { if (!open && !pending) setDeleting(null) }}>

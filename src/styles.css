@@ -750,11 +750,12 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .page-block-toolbar { display: flex; flex-wrap: wrap; gap: .25rem; }
 .page-block-toolbar .button { min-height: 1.75rem; padding: .125rem .5rem; font-size: .75rem; }
 .page-block-empty { margin: 0; padding: 1.5rem 1rem; border: 1px dashed #c9d4c8; border-radius: .5rem; color: var(--color-muted); font-size: .8125rem; text-align: center; }
-.page-builder-panel, .page-builder-help { display: grid; gap: 1rem; }
+.page-builder-panel { display: grid; gap: 1rem; }
 .page-builder-panel-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .page-builder-deselect { border: 0; background: none; color: var(--color-muted); font: inherit; font-size: .75rem; text-decoration: underline; cursor: pointer; }
 .page-builder-panel-actions { position: sticky; bottom: -1rem; display: flex; justify-content: flex-end; gap: .5rem; margin: 0 -1rem -1rem; padding: .75rem 1rem; border-top: 1px solid #edf1ed; background: var(--color-surface); }
-.page-builder-help ol { display: grid; gap: .5rem; margin: 0; padding-left: 1.125rem; color: var(--color-muted); font-size: .8125rem; line-height: 1.6; }
+.page-builder-guide { grid-column: 1 / -1; }.page-builder-guide ol { display: grid; gap: .25rem; margin: 0; padding-left: 1.125rem; }
+.page-builder-empty-panel { margin: 0; color: var(--color-muted); font-size: .8125rem; }
 .block-field { display: grid; gap: .375rem; }
 .block-field-label { font-size: .8125rem; font-weight: 600; }
 .block-field-hint { color: var(--color-muted); font-size: .6875rem; }
