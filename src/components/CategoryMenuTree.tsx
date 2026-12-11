@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { categoryTypeNames } from './categoryTypes'
+import type { CategoryType } from './categoryTypes'
 import { Tooltip } from './Tooltip'
 import { Alert } from './Alert'
 import { Button } from './Button'
@@ -12,10 +14,9 @@ import { accessSummary } from './accessSummary'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
 import { Offcanvas, OffcanvasContent, OffcanvasDescription, OffcanvasTitle } from './Offcanvas'
 
-type CategoryType = 'NONE' | 'STATIC_CONTENT' | 'BOARD' | 'QNA' | 'SCHEDULE' | 'STORE' | 'BUSINESS'
 export type CategoryNode = Readonly<{ id: string; name: string; type: CategoryType; parentId: string | null; children: readonly CategoryNode[]; exposed: boolean; siteExposed: boolean; sequence: number; siteExposedOrder: number; description: string | null; url: string }>
 
-const typeNames: Record<CategoryType, string> = { NONE: '메뉴 그룹', STATIC_CONTENT: '페이지', BOARD: '게시판', QNA: '문의', SCHEDULE: '일정', STORE: '상점', BUSINESS: '비즈니스' }
+const typeNames = categoryTypeNames
 
 const typeIcons: Record<CategoryType, string> = {
   NONE: 'M3 6h6l2 2h10v10H3z',

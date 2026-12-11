@@ -745,3 +745,4 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .article-editor-content blockquote { margin-left: 0; padding-left: 1rem; border-left: 3px solid #d5dfd3; color: var(--color-muted); }
 .article-editor-content a { color: #2f6b46; text-decoration: underline; }
 @media (max-width: 760px) { .article-editor-content { font-size: .875rem; } }
+.category-detail-type { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0 0 !important; }.category-detail-type span:last-child { color: var(--color-muted); font-size: .8125rem; }
