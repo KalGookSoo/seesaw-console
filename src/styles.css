@@ -833,3 +833,25 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 @media (min-width: 40rem) { .category-type-current { grid-template-columns: auto minmax(0, 1fr) auto; }.category-type-current .button { grid-column: auto; }.category-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .modal-content.category-type-modal { width: min(calc(100% - 2rem), 64rem); max-width: none; }
 @media (min-width: 64rem) { .category-type-modal .category-type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 문의(QNA) 관리 */
+.qna { display: grid; gap: 1rem; margin-top: 1rem; }
+.qna-filter { justify-self: start; }
+.qna-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.qna-item { display: grid; gap: .375rem; width: 100%; padding: .875rem 1rem; border: 1px solid #e1e9df; border-radius: var(--radius-surface); background: var(--color-surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.qna-item:hover { border-color: var(--color-primary); }
+.qna-item:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.qna-item strong { font-size: .9375rem; overflow-wrap: anywhere; }
+.qna-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.qna-item-head .button { margin-left: auto; }
+.qna-item-meta { color: var(--color-muted); font-size: .75rem; }
+.qna-question { display: grid; gap: .5rem; padding: 1rem; border: 1px solid #e1e9df; border-radius: var(--radius-surface); background: var(--color-surface); }
+.qna-question h3 { margin: 0; font-size: 1.125rem; }
+.qna-replies { display: grid; gap: .5rem; }
+.qna-replies h4 { margin: 0; font-size: .875rem; }
+.qna-reply { display: grid; gap: .375rem; padding: .75rem 1rem; border-radius: var(--radius-control); background: #f5f6f3; }
+.qna-reply.is-operator { background: #edf3ee; border-left: 3px solid var(--color-primary); }
+.qna-reply p { margin: 0; font-size: .875rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qna-answer { display: grid; gap: .5rem; }
+.qna-answer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.qna-answer-foot .button { margin-left: auto; }
