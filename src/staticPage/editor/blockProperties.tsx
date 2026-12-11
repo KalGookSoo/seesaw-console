@@ -3,9 +3,7 @@ import type { Editor } from '@tiptap/core'
 import { Button } from '../../components/Button'
 import { Input } from '../../components/Input'
 import { Textarea } from '../../components/Textarea'
-import { useState } from 'react'
 import type { GalleryItem, GalleryLayout } from './blocks'
-import { parseYoutubeId } from './blocks'
 import { Field, HrefField, Segmented, Toggle } from './fields'
 import { mediaUrl } from './media'
 import { convertTextBlock, replaceBlock, updateBlockAttributes } from './operations'
@@ -39,8 +37,6 @@ propertyEditors.ssImage = ({ block, set, requestImages }) => {
     <Field label="대체 텍스트" hint="이미지를 볼 수 없는 사용자에게 읽어 줄 설명">{(id) => <Input id={id} value={alt} maxLength={200} onChange={(event) => set({ alt: event.target.value })} />}</Field>
     <HrefField label="링크 URL(선택)" value={href} onChange={(value) => set({ href: value.trim() })} />
     <Segmented label="정렬" value={align} options={alignOptions} onChange={(next) => set({ align: next })} />
-    <Toggle label="이미지 크게 보기" checked={block.node.attrs.viewer} onChange={(checked) => set({ viewer: checked })} />
-    <p className="sp-field-hint">{href ? '링크를 넣은 이미지는 누르면 링크로 이동하므로 크게 보기가 적용되지 않습니다.' : '사이트에서 이미지를 누르면 화면 가득 크게 보여 줍니다.'}</p>
   </>
 }
 
@@ -55,7 +51,6 @@ propertyEditors.ssGallery = ({ block, set, requestImages }) => {
     <Segmented label="레이아웃" value={layout} options={layoutOptions} onChange={(next) => set({ layout: next })} />
     <Toggle label="타이틀 쓰기" checked={showTitle} onChange={(checked) => set({ showTitle: checked })} />
     <Toggle label="설명 쓰기" checked={showDescription} onChange={(checked) => set({ showDescription: checked })} />
-    <Toggle label="이미지 크게 보기" checked={block.node.attrs.viewer} onChange={(checked) => set({ viewer: checked })} />
     <div className="sp-items">{items.map((item, index) => <fieldset key={index} className="sp-item"><legend>항목 {index + 1}</legend>
       <div className="sp-image-pick">{item.src ? <img src={mediaUrl(item.src)} alt="" /> : <span>이미지 없음</span>}<Button size="small" variant="secondary" onClick={() => requestImages({ multiple: false, onSelect: ([url]) => setItem(index, { src: url }) })}>{item.src ? '바꾸기' : '이미지 올리기'}</Button></div>
       <Field label="대체 텍스트">{(id) => <Input id={id} value={item.alt} maxLength={200} onChange={(event) => setItem(index, { alt: event.target.value })} />}</Field>
@@ -97,21 +92,3 @@ propertyEditors.ssTable = ({ editor }) => {
   </>
 }
 
-
-function VideoProperties({ block, set }: BlockPropertyProps) {
-  const videoId: string = block.node.attrs.videoId
-  const [input, setInput] = useState(videoId ? `https://youtu.be/${videoId}` : '')
-  const parsed = input.trim() ? parseYoutubeId(input) : null
-  return <>
-    <Field label="유튜브 주소" hint={input.trim() && !parsed ? '유튜브 영상 주소(youtube.com/watch, youtu.be, shorts)를 넣어 주세요.' : '주소를 넣으면 영상 ID를 찾아 미리보기를 보여 줍니다.'}>
-      {(id) => <Input id={id} value={input} invalid={Boolean(input.trim()) && !parsed} placeholder="https://www.youtube.com/watch?v=" onChange={(event) => {
-        setInput(event.target.value)
-        const next = parseYoutubeId(event.target.value)
-        if (next && next !== videoId) set({ videoId: next })
-      }} />}
-    </Field>
-    {videoId && <p className="sp-field-hint">영상 ID: {videoId}</p>}
-  </>
-}
-
-propertyEditors.ssVideo = (props) => <VideoProperties key={props.block.pos} {...props} />

@@ -15,7 +15,6 @@ export const createGallery = (layout: GalleryLayout): JSONContent => {
   const count = layout === 'col3' ? 3 : layout === 'col2' ? 2 : 1
   return { type: 'ssGallery', attrs: { layout, showTitle: true, showDescription: true, viewer: false, items: Array.from({ length: count }, () => ({ src: '', alt: '', title: '타이틀', description: '설명을 입력하세요.' })) } }
 }
-export const createVideo = (): JSONContent => ({ type: 'ssVideo', attrs: { videoId: '' } })
 export const createButton = (): JSONContent => ({ type: 'ssButton', attrs: { label: '바로가기', href: '', align: 'center', variant: 'fill' } })
 export const createDivider = (): JSONContent => ({ type: 'ssDivider', attrs: { lineStyle: 'solid', spacing: 'md' } })
 export const createTable = (rows = 3, columns = 3): JSONContent => ({
@@ -38,9 +37,6 @@ export const paletteGroups: PaletteGroup[] = [
     { id: 'gallery-1', label: '1단 이미지', description: '한 줄에 한 장', create: () => createGallery('col1') },
     { id: 'gallery-2', label: '2단 이미지', description: '한 줄에 두 장', create: () => createGallery('col2') },
     { id: 'gallery-3', label: '3단 이미지', description: '한 줄에 세 장', create: () => createGallery('col3') },
-  ] },
-  { id: 'media', label: '미디어', items: [
-    { id: 'video', label: '동영상', description: '유튜브 동영상', create: createVideo },
   ] },
   { id: 'etc', label: '기타', items: [
     { id: 'button', label: '버튼', description: '링크로 이동하는 버튼', create: createButton },
