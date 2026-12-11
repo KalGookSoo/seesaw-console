@@ -8,7 +8,7 @@ import { Textarea } from './Textarea'
 import { useToast } from './ToastContext'
 import { CategoryTypePicker } from './CategoryTypePicker'
 
-export function CategoryEditForm({ category, onCancel, onSave, submitLabel = '변경 사항 저장' }: { category: CategoryNode; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void>; submitLabel?: string }) {
+export function CategoryEditForm({ category, onCancel, onSave, submitLabel = '변경 사항 저장', typeEditable = false }: { category: CategoryNode; onCancel: () => void; onSave?: (draft: CategoryNode) => Promise<void>; submitLabel?: string; /** 유형은 만들 때만 고른다. */ typeEditable?: boolean }) {
   const [draft, setDraft] = useState(category)
   const prefix = useId()
   const nameRef = useRef<HTMLInputElement>(null)
@@ -32,7 +32,7 @@ export function CategoryEditForm({ category, onCancel, onSave, submitLabel = '�
     {!onSave && <Alert variant="info" title="편집 화면 미리보기">입력한 내용은 저장되지 않습니다. 저장 기능을 연결한 후 사용할 수 있습니다.</Alert>}
     <FormField ref={nameRef} label="카테고리 이름" maxLength={255} disabled={pending} error={submitted && !draft.name.trim() ? '카테고리 이름을 입력해 주세요.' : undefined} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} required />
     <div><label className="form-field-label" htmlFor={`${prefix}-description`}>설명</label><Textarea id={`${prefix}-description`} maxLength={255} disabled={pending} value={draft.description ?? ''} onChange={(event) => setDraft({ ...draft, description: event.target.value })} rows={3} /></div>
-    <CategoryTypePicker value={draft.type} disabled={pending} onChange={(type) => setDraft({ ...draft, type })} />
+    <CategoryTypePicker value={draft.type} disabled={pending} readOnly={!typeEditable} onChange={(type) => setDraft({ ...draft, type })} />
     <div className="category-edit-switch"><div><label htmlFor={`${prefix}-exposed`}>카테고리 노출</label><p>사이트에서 이 카테고리를 표시합니다.</p></div><Switch id={`${prefix}-exposed`} disabled={pending} checked={draft.exposed} onChange={(event) => setDraft({ ...draft, exposed: event.target.checked })} /></div>
     <div className="category-edit-switch"><div><label htmlFor={`${prefix}-site-exposed`}>사이트 메인 노출</label><p>사이트 메인 화면에 카테고리를 표시합니다.</p></div><Switch id={`${prefix}-site-exposed`} disabled={pending} checked={draft.siteExposed} onChange={(event) => setDraft({ ...draft, siteExposed: event.target.checked })} /></div>
     <FormField label="정렬 순서" type="number" min={0} required disabled={pending} error={submitted && (!Number.isInteger(draft.sequence) || draft.sequence < 0) ? '0 이상의 정수를 입력해 주세요.' : undefined} value={Number.isNaN(draft.sequence) ? '' : draft.sequence} onChange={(event) => setDraft({ ...draft, sequence: event.target.value === '' ? NaN : Number(event.target.value) })} />

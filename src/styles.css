@@ -829,7 +829,7 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .category-type-card-body small { color: var(--color-muted); font-size: .75rem; line-height: 1.5; }
 .category-type-card-body small b { color: var(--color-text); font-weight: 600; }
 .category-type-badge { padding: .0625rem .375rem; border-radius: 999px; background: #edf1ed; color: var(--color-muted); font-size: .6875rem; font-weight: 700; }
-.category-type-change { margin: .75rem 0 0; padding: .625rem .75rem; border-radius: var(--radius-control); background: #faf3e2; color: var(--color-warning); font-size: .8125rem; line-height: 1.5; }
+.category-type-lock { margin: 0; color: var(--color-muted); font-size: .8125rem; line-height: 1.5; }.category-type-lock.is-warning { padding: .5rem .75rem; border-radius: var(--radius-control); background: #faf3e2; color: var(--color-warning); }
 @media (min-width: 40rem) { .category-type-current { grid-template-columns: auto minmax(0, 1fr) auto; }.category-type-current .button { grid-column: auto; }.category-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .modal-content.category-type-modal { width: min(calc(100% - 2rem), 64rem); max-width: none; }
 @media (min-width: 64rem) { .category-type-modal .category-type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
