@@ -23,7 +23,7 @@ export type StaticContentArticle = { id: string; title: string; content: string 
 type Draft = { id: string; title: string; block: BlockModel; dirty: boolean }
 
 const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
-const mapsClientId: string | undefined = import.meta.env.NEXT_PUBLIC_NAVER_MAPS_CLIENT_ID
+const mapsClientId: string | undefined = import.meta.env.VITE_NAVER_MAPS_CLIENT_ID
 
 class RequestError extends Error {
   constructor(message: string, readonly status?: number) { super(message) }
