@@ -4,13 +4,15 @@ import { Alert } from '../components/Alert'
 import { Button } from '../components/Button'
 import { Spinner } from '../components/Display'
 import { Modal, ModalContent, ModalDescription, ModalTitle } from '../components/Modal'
+import { Offcanvas, OffcanvasContent, OffcanvasDescription, OffcanvasTitle } from '../components/Offcanvas'
 import { useToast } from '../components/ToastContext'
 import { useSession } from '../auth/session'
 import { collectInlineImages } from '../utils/inlineImages'
 import type { BlockKind, BlockModel } from '../staticContent/blocks'
-import { blockInfo, blockToHtml, defaultBlock, htmlToBlock, LIMITS, paletteGroups, toDisplayHtml, toStoredHtml, validateBlock } from '../staticContent/blocks'
+import { blockInfo, blockToHtml, defaultBlock, htmlToBlock, LIMITS, toDisplayHtml, toStoredHtml, validateBlock } from '../staticContent/blocks'
 import type { PageOption } from '../staticContent/BlockProperties'
 import { BlockProperties } from '../staticContent/BlockProperties'
+import { BlockInserter } from '../staticContent/BlockInserter'
 import '../staticContent/ss-blocks.css'
 
 // 편집기(tiptap)는 글·표 블록을 고칠 때만 불러온다
@@ -47,6 +49,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
   const [device, setDevice] = useState<'mobile' | 'pc'>('pc')
   const [revision, setRevision] = useState(0)
   const [showHelp, setShowHelp] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(false)
   const images = useRef(new Map<string, File>())
   const { setUser } = useSession()
   const navigate = useNavigate()
@@ -111,19 +114,20 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
     return body
   }
 
-  /** 새 블록은 선택한 블록 바로 아래(없으면 맨 아래)에 넣고 순서를 바로 저장한다. */
-  async function create(title: string, block: BlockModel, content: string, files: File[], after: string | null) {
+  /** 새 블록을 position 자리에 넣는다. 맨 아래가 아니면 순서도 바로 저장한다. */
+  async function create(title: string, block: BlockModel, content: string, files: File[], position: number) {
     const response = await call(path, { method: 'POST', body: form(title, block, content, files) }, '블록을 추가할')
     const created = (await response.json() as { article: StaticContentArticle }).article
     const list = await reload(null)
     const ids = list.map((item) => item.id).filter((id) => id !== created.id)
-    const index = after ? ids.indexOf(after) : -1
-    if (index >= 0 && index < ids.length - 1) {
-      ids.splice(index + 1, 0, created.id)
+    if (position < ids.length) {
+      ids.splice(Math.max(0, position), 0, created.id)
       await putOrder(ids)
     }
     const fresh = list.find((item) => item.id === created.id) ?? created
-    setDraft(draftOf(fresh))
+    const next = draftOf(fresh)
+    setDraft(next)
+    setPanelOpen(next.block.kind !== 'text' && next.block.kind !== 'table')
   }
 
   function blocked() {
@@ -134,16 +138,18 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
 
   function select(article: StaticContentArticle) {
     if (draft?.id === article.id || blocked()) return
-    setDraft(draftOf(article))
+    const next = draftOf(article)
+    setDraft(next)
     setSaveError('')
+    setPanelOpen(next.block.kind !== 'text' && next.block.kind !== 'table')
   }
 
-  function add(kind: BlockKind) {
+  function add(kind: BlockKind, position: number) {
     if (blocked() || !articles) return
     const count = articles.filter((article) => toBlock(article).kind === kind).length + 1
     const block = defaultBlock(kind)
     void guard('블록을 추가', async () => {
-      await create(`${blockInfo[kind].name} ${count}`.slice(0, LIMITS.blockName), block, blockToHtml(block), [], draft?.id ?? null)
+      await create(`${blockInfo[kind].name} ${count}`.slice(0, LIMITS.blockName), block, blockToHtml(block), [], position)
       showToast({ variant: 'success', title: `${blockInfo[kind].name} 블록을 추가했습니다.` })
     })
   }
@@ -174,7 +180,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
         files.push(new File([blob], `image-${files.length + 1}.${(blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: blob.type || 'image/png' }))
       }
       const block = toBlock(article)
-      await create(`${article.title} 복사`.slice(0, LIMITS.blockName), block, document.body.innerHTML, files, article.id)
+      await create(`${article.title} 복사`.slice(0, LIMITS.blockName), block, document.body.innerHTML, files, (articles?.findIndex((item) => item.id === article.id) ?? -2) + 1)
       showToast({ variant: 'success', title: '블록을 복제했습니다.' })
     })
   }
@@ -202,6 +208,14 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
     })
   }
 
+  function cancel() {
+    const article = articles?.find((item) => item.id === draft?.id)
+    if (!article) return
+    setDraft(draftOf(article))
+    setSaveError('')
+    setRevision((value) => value + 1)
+  }
+
   const update = (change: Partial<Draft>) => setDraft((current) => current ? { ...current, ...change, dirty: true } : current)
 
   if (error) return <Alert variant="danger" title="페이지 구성을 불러오지 못했습니다" action={<Button variant="secondary" size="small" onClick={() => setAttempt((value) => value + 1)}>다시 시도</Button>}>{error}</Alert>
@@ -210,26 +224,14 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
   const selected = draft ? articles.find((article) => article.id === draft.id) : undefined
   const editorFallback = <div className="site-categories-loading" role="status"><Spinner label="편집기 불러오는 중" /><span>편집기를 불러오는 중입니다.</span></div>
 
-  return <div className="page-builder">
+  return <div className={`page-builder${panelOpen && draft ? ' has-panel' : ''}`}>
     {showHelp && <Alert className="page-builder-guide" variant="info" title="페이지 구성 방법" onDismiss={() => setShowHelp(false)}>
       <ol>
-        <li>블록 추가에서 + 를 누르면 선택한 블록 아래에 바로 추가됩니다.</li>
+        <li>블록 사이나 맨 아래의 + 를 누르고 종류를 고르면 그 자리에 바로 추가됩니다. 검색해서 고를 수도 있습니다.</li>
         <li>미리보기에서 블록을 누르면 순서·복제·삭제 버튼이 나옵니다. 순서는 누르는 즉시 저장됩니다.</li>
         <li>글과 표는 미리보기에서 바로 고치고, 나머지 블록은 속성에서 고칩니다. 고친 내용은 저장을 눌러야 사이트에 반영됩니다.</li>
       </ol>
     </Alert>}
-    <aside className="page-builder-palette" aria-label="블록 추가">
-      <h3>블록 추가</h3>
-      <p>누르면 선택한 블록 아래에 바로 추가됩니다.</p>
-      {paletteGroups.map((group) => <section key={group.name} className="page-builder-group">
-        <h4>{group.name}</h4>
-        {group.kinds.map((kind) => <button key={kind} type="button" className="page-builder-add" aria-label={`${blockInfo[kind].name} 추가`} disabled={pending} onClick={() => add(kind)}>
-          <span className="page-builder-add-icon" aria-hidden="true">{blockInfo[kind].icon}</span>
-          <span><strong>{blockInfo[kind].name}</strong><small>{blockInfo[kind].description}</small></span>
-          <span className="page-builder-add-plus" aria-hidden="true">+</span>
-        </button>)}
-      </section>)}
-    </aside>
 
     <section className="page-builder-canvas" aria-label="페이지 미리보기">
       <div className="page-builder-canvas-bar">
@@ -240,12 +242,15 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
         </div>
       </div>
       <div className={`page-builder-frame is-${device}`}>
-        {articles.length === 0 ? <div className="static-content-empty"><strong>아직 블록이 없습니다.</strong><p>왼쪽에서 블록을 골라 + 를 누르면 여기에 추가됩니다.</p></div> : <ol className="page-builder-blocks">
+        {articles.length === 0 && <div className="static-content-empty"><strong>아직 블록이 없습니다.</strong><p>아래 블록 추가를 눌러 첫 블록을 넣어 주세요.</p></div>}
+        {articles.length > 0 && <ol className="page-builder-blocks">
           {articles.map((article, index) => {
             const isSelected = draft?.id === article.id
             const block = isSelected && draft ? draft.block : toBlock(article)
             const inline = isSelected && (block.kind === 'text' || block.kind === 'table')
-            return <li key={article.id} className={`page-block${isSelected ? ' is-selected' : ''}`} onClick={() => select(article)}>
+            return <li key={article.id} className="page-block-slot">
+              <BlockInserter variant="line" label={`${index + 1}번째 블록 위에 추가`} disabled={pending} onPick={(kind) => add(kind, index)} />
+              <div className={`page-block${isSelected ? ' is-selected' : ''}`} onClick={() => select(article)}>
               <div className="page-block-head">
                 <button type="button" className="page-block-label" aria-pressed={isSelected} aria-label={`${article.title} 블록 선택`} onClick={(event) => { event.stopPropagation(); select(article) }}>
                   {String(index + 1).padStart(2, '0')} · {blockInfo[block.kind].name} · {isSelected && draft ? draft.title : article.title}{isSelected && draft?.dirty ? ' (저장 안 됨)' : ''}
@@ -264,27 +269,33 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
                   ? <div className="ss-block ss-table" data-style={block.style}><RichTextEditor key={`${draft.id}-${selected?.lastModifiedDate ?? ''}-${revision}`} mode="table" label="표" initialContent={block.html} disabled={pending} onChange={(html) => update({ block: { ...block, html } })} onImageAdd={(url, file) => images.current.set(url, file)} /></div>
                   : <RichTextEditor key={`${draft.id}-${selected?.lastModifiedDate ?? ''}-${revision}`} label="글" initialContent={block.kind === 'text' ? block.html : ''} disabled={pending} onChange={(html) => update({ block: { kind: 'text', html } })} onImageAdd={(url, file) => images.current.set(url, file)} />}
               </Suspense> : <BlockPreview block={block} />}
+              {isSelected && draft && <div className="page-block-actions" onClick={(event) => event.stopPropagation()}>
+                {saveError && !panelOpen && <p className="static-content-error" role="alert">{saveError}</p>}
+                <Button size="small" variant="secondary" aria-expanded={panelOpen} onClick={() => setPanelOpen(true)}>속성</Button>
+                <Button size="small" variant="secondary" disabled={pending || !draft.dirty} onClick={cancel}>변경 취소</Button>
+                <Button size="small" disabled={pending || !draft.dirty} onClick={save}>{pending ? '저장 중…' : '저장'}</Button>
+              </div>}
+              </div>
             </li>
           })}
         </ol>}
+        <BlockInserter variant="button" label="맨 아래에 블록 추가" disabled={pending} onPick={(kind) => add(kind, articles.length)} />
       </div>
     </section>
 
-    <aside className="page-builder-properties" aria-label="블록 속성">
-      {draft && selected ? <div className="page-builder-panel">
-        <div className="page-builder-panel-head">
-          <h3>{blockInfo[draft.block.kind].name} 속성</h3>
-          <button type="button" className="page-builder-deselect" onClick={() => { if (!blocked()) setDraft(null) }}>선택 해제</button>
-        </div>
+    <Offcanvas modal={false} open={panelOpen && Boolean(draft && selected)} onOpenChange={setPanelOpen}>
+      {draft && selected && <OffcanvasContent side="right" className="page-builder-panel" onInteractOutside={(event) => event.preventDefault()}>
+        <OffcanvasTitle>{blockInfo[draft.block.kind].name} 속성</OffcanvasTitle>
+        <OffcanvasDescription>고친 내용은 미리보기에 바로 보이고, 저장을 눌러야 사이트에 반영됩니다.</OffcanvasDescription>
         <label className="block-field"><span className="block-field-label">블록 이름 (콘솔에서만 보임)</span><input className="input" maxLength={LIMITS.blockName} value={draft.title} disabled={pending} onChange={(event) => update({ title: event.target.value })} /><span className="block-field-hint">{draft.title.trim().length}/{LIMITS.blockName}자</span></label>
         <BlockProperties block={draft.block} pages={pages} disabled={pending} onChange={(block) => update({ block })} onImageAdd={(url, file) => images.current.set(url, file)} />
         {saveError && <p className="static-content-error" role="alert">{saveError}</p>}
         <div className="page-builder-panel-actions">
-          <Button size="small" variant="secondary" disabled={pending || !draft.dirty} onClick={() => { setDraft(draftOf(selected)); setSaveError(''); setRevision((value) => value + 1) }}>변경 취소</Button>
+          <Button size="small" variant="secondary" onClick={() => setPanelOpen(false)}>닫기</Button>
           <Button size="small" disabled={pending || !draft.dirty} onClick={save}>{pending ? '저장 중…' : '저장'}</Button>
         </div>
-      </div> : <p className="page-builder-empty-panel">가운데에서 블록을 누르면 속성이 여기에 나옵니다.</p>}
-    </aside>
+      </OffcanvasContent>}
+    </Offcanvas>
 
     <Modal open={deleting !== null} onOpenChange={(open) => { if (!open && !pending) setDeleting(null) }}>
       {deleting && <ModalContent size="small">

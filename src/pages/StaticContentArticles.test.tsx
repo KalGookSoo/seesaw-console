@@ -63,10 +63,11 @@ test('선택한 블록을 아래로 옮기면 바로 전체 순서를 저장한�
   await waitFor(() => expect(screen.getAllByRole('button', { name: /블록 선택$/ })[0]).toHaveTextContent('구분'))
 })
 
-test('팔레트에서 블록을 추가하면 기본 내용으로 만들고 선택한다', async () => {
+test('맨 아래 블록 추가 메뉴에서 고르면 기본 내용으로 만들고 속성 패널을 연다', async () => {
   const fetchMock = server()
   renderPage()
-  fireEvent.click(await screen.findByRole('button', { name: '네모 버튼 추가' }))
+  fireEvent.click(await screen.findByRole('button', { name: '맨 아래에 블록 추가' }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: /네모 버튼/ }))
   expect(await screen.findByText('네모 버튼 블록을 추가했습니다.')).toBeInTheDocument()
   const [, init] = (fetchMock.mock.calls as Call[]).find(([url, options]) => options?.method === 'POST' && url.endsWith('/articles'))!
   const body = init!.body as FormData
@@ -76,11 +77,13 @@ test('팔레트에서 블록을 추가하면 기본 내용으로 만들고 선�
   expect(await screen.findByRole('heading', { name: '네모 버튼 속성' })).toBeInTheDocument()
 })
 
-test('선택한 블록 아래에 추가하면 순서도 함께 저장한다', async () => {
+test('블록 사이의 + 로 추가하면 그 자리에 넣고 순서도 저장한다', async () => {
   const fetchMock = server()
   renderPage()
-  fireEvent.click(await screen.findByRole('button', { name: '인사말 블록 선택' }))
-  fireEvent.click(screen.getByRole('button', { name: '지도 추가' }))
+  fireEvent.click(await screen.findByRole('button', { name: '2번째 블록 위에 추가' }))
+  fireEvent.change(await screen.findByRole('searchbox', { name: '블록 검색' }), { target: { value: '지도' } })
+  expect(screen.getAllByRole('menuitem')).toHaveLength(1)
+  fireEvent.click(screen.getByRole('menuitem', { name: /지도/ }))
   await waitFor(() => expect((fetchMock.mock.calls as Call[]).some(([, init]) => init?.method === 'PUT')).toBe(true), { timeout: 5000 })
   const [, init] = (fetchMock.mock.calls as Call[]).find(([, options]) => options?.method === 'PUT')!
   expect(JSON.parse(init!.body as string)).toEqual({ articleIds: ['a', 'new', 'b'] })
@@ -90,9 +93,10 @@ test('속성을 바꾸고 저장하면 블록 HTML과 유형을 보낸다', asyn
   const fetchMock = server()
   renderPage()
   fireEvent.click(await screen.findByRole('button', { name: '구분 블록 선택' }))
-  const save = screen.getByRole('button', { name: '저장' })
+  const panel = await screen.findByRole('dialog', { name: '구분선 속성' })
+  const save = within(panel).getByRole('button', { name: '저장' })
   expect(save).toBeDisabled()
-  fireEvent.click(screen.getByRole('radio', { name: '점선' }))
+  fireEvent.click(within(panel).getByRole('radio', { name: '점선' }))
   expect(screen.getByRole('button', { name: '구분 블록 선택' })).toHaveTextContent('(저장 안 됨)')
   fireEvent.click(save)
   expect(await screen.findByText('블록을 저장했습니다.')).toBeInTheDocument()
