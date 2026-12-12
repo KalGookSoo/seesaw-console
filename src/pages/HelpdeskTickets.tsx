@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { request, useSession } from '../auth/session'
 import { Alert } from '../components/Alert'
 import { Badge } from '../components/Badge'
@@ -39,7 +39,9 @@ type HelpdeskTicketsProps = { path: string; eyebrow: string; title: string; desc
 
 /** 문의·신고·비즈니스 문의 접수 내역. 답변은 화면 밖에서 이메일로 한다. */
 export function HelpdeskTickets({ path, eyebrow, title, description, filterable = false }: HelpdeskTicketsProps) {
-  const [openId, setOpenId] = useState<string | null>(null)
+  // 대시보드의 최근 목록에서 들어오면 그 문의를 바로 연다
+  const location = useLocation()
+  const [openId, setOpenId] = useState<string | null>((location.state as { ticketId?: string } | null)?.ticketId ?? null)
   const [filter, setFilter] = useState<Filter>('ALL')
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<Result | null>(null)
