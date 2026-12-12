@@ -5,3 +5,11 @@ export function collectInlineImages(content: string, images: ReadonlyMap<string,
     .map((image) => images.get(image.getAttribute('src') ?? ''))
     .filter((file): file is File => Boolean(file))
 }
+
+/** 본문에 남아 있는 blob: 동영상 파일을 본문에 나오는 순서대로 고른다. */
+export function collectInlineVideos(content: string, videos: ReadonlyMap<string, File>): File[] {
+  const document = new DOMParser().parseFromString(content, 'text/html')
+  return Array.from(document.querySelectorAll('video[src^="blob:"]'))
+    .map((video) => videos.get(video.getAttribute('src') ?? ''))
+    .filter((file): file is File => Boolean(file))
+}
