@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ComponentProps } from 'react'
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router'
 import { request, useSession } from '../auth/session'
 import { Button } from '../components/Button'
@@ -27,14 +28,15 @@ function WorkspaceMenu({ admin, siteName, siteId, close }: { admin: boolean; sit
   </nav>
 }
 
-function Dashboard({ name }: { name: string }) {
+/** load는 스타일 가이드에서 예시 응답을 넣을 때만 쓴다. */
+export function Dashboard({ name, load }: { name: string; load?: ComponentProps<typeof GlobalOverview>['load'] }) {
   return <div className="ws-dashboard">
     <div className="ws-breadcrumb">전역 관리 <span>/</span> 대시보드</div>
     <div className="ws-page-heading"><div><p className="ws-eyebrow">OVERVIEW</p><h2>대시보드</h2><p>{name}님, 안녕하세요. Seesaw의 운영을 한곳에서 시작하세요.</p></div><span className="ws-scope-badge"><span /> 전역 워크스페이스</span></div>
     <section className="ws-welcome" aria-labelledby="ws-welcome-title"><div><span className="ws-welcome-label">SEESAW WORKSPACE</span><h3 id="ws-welcome-title">운영의 시작을<br />더 간결하게.</h3><p>사이트와 계정을 관리하고, 필요한 사이트의 작업 공간으로 이동하세요.</p><Link to="/workspace/sites" className="ws-welcome-link">사이트 살펴보기 <span aria-hidden="true">↗</span></Link></div><div className="ws-welcome-art" aria-hidden="true"><span /><span /><i /></div></section>
     <div className="ws-section-heading"><div><p className="ws-eyebrow">QUICK ACCESS</p><h3>빠른 시작</h3></div><span>원하는 작업을 선택하세요</span></div>
     <div className="ws-action-grid"><Link to="/workspace/sites" className="ws-action-card"><span className="ws-card-icon" aria-hidden="true">▤</span><span className="ws-card-copy"><strong>사이트 관리</strong><small>전체 사이트를 확인하고 작업 공간으로 이동합니다.</small></span><span className="ws-card-arrow" aria-hidden="true">↗</span></Link><Link to="/workspace/accounts" className="ws-action-card"><span className="ws-card-icon ws-card-icon--light" aria-hidden="true">◎</span><span className="ws-card-copy"><strong>계정 관리</strong><small>사용자 계정과 접근 권한을 관리합니다.</small></span><span className="ws-card-arrow" aria-hidden="true">↗</span></Link></div>
-    <GlobalOverview />
+    <GlobalOverview load={load} />
   </div>
 }
 

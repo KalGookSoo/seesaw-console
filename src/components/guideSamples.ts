@@ -76,3 +76,10 @@ export async function sampleDistributionCodes() {
     { id: 'shop', name: 'SHOP', description: '동네 가게' },
   ] })
 }
+
+/** 운영자가 맡은 사이트 */
+export const sampleSites = [
+  { id: 'reading', name: '대전 독서모임', domain: 'reading.example.com', role: '사이트 관리자' },
+  { id: 'archive', name: '마을 기록', domain: 'archive.example.com', role: '스태프' },
+  { id: 'library', name: '작은 도서관', domain: 'library.example.com', role: '사이트 관리자' },
+]

@@ -25,7 +25,7 @@ test('운영 현황 예시는 가상 응답을 쓰고 링크로 이동하지 않
   open('organisms/dashboard-summary')
   expect(await screen.findByText('128개')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('link', { name: '계정' }))
-  expect(screen.getByText(/‘계정’ 링크를 눌렀습니다/)).toBeInTheDocument()
+  expect(screen.getByText(/‘계정’ 항목을 눌렀습니다/)).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: /대시보드 요약/, level: 2 })).toBeInTheDocument()
   expectNoPreviewRequests()
 })
@@ -76,5 +76,58 @@ test('카테고리를 저장하지 못하면 이유를 알리고 입력한 내�
   fireEvent.click(screen.getByRole('button', { name: '변경 사항 저장' }))
   expect(await screen.findByText('카테고리를 저장하지 못했습니다.')).toBeInTheDocument()
   expect(screen.getByRole('textbox', { name: /카테고리 이름/ })).toHaveValue('공지사항')
+  expectNoPreviewRequests()
+})
+
+test('메뉴의 모든 항목이 예시와 사용 방법을 갖추고 서버를 부르지 않는다', async () => {
+  open('')
+  const paths = [...document.querySelectorAll('.guide-desktop-nav .guide-nav-items a')].map((link) => link.getAttribute('href')!.replace('/style-guide/', ''))
+  expect(paths.length).toBeGreaterThan(50)
+  for (const path of paths) {
+    cleanup()
+    open(path)
+    const detail = document.querySelector('.guide-detail')!
+    const [title, preview, info] = [...detail.children]
+    expect(title, path).toHaveTextContent(/예시/)
+    expect(preview.textContent, path).not.toBe('')
+    expect(info.querySelector('p')?.textContent, path).toBeTruthy()
+    expect(detail, path).not.toHaveTextContent(/추가 예정|\(예정\)/)
+  }
+  await waitFor(expectNoPreviewRequests)
+}, 30000)
+
+test('목록 관리 화면은 검색하면 첫 페이지 결과를 보여 준다', () => {
+  open('templates/list-management')
+  fireEvent.click(screen.getByRole('button', { name: /다음/ }))
+  expect(screen.getByText('정지우')).toBeInTheDocument()
+  fireEvent.change(screen.getByRole('searchbox', { name: '회원 검색' }), { target: { value: '한하루' } })
+  fireEvent.submit(screen.getByRole('searchbox', { name: '회원 검색' }).closest('form')!)
+  expect(screen.getByText('한하루')).toBeInTheDocument()
+  expect(screen.queryByText('정지우')).not.toBeInTheDocument()
+})
+
+test('상세·편집 화면은 저장한 값을 상세에 반영한다', async () => {
+  open('templates/detail-edit')
+  fireEvent.click(screen.getByRole('button', { name: '수정' }))
+  fireEvent.change(screen.getByRole('textbox', { name: /카테고리 이름/ }), { target: { value: '새 소식' } })
+  fireEvent.click(screen.getByRole('button', { name: '변경 사항 저장' }))
+  expect(await screen.findByRole('heading', { name: '새 소식' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '수정' })).toBeInTheDocument()
+})
+
+test('로그인 예시는 입력값을 전송하지 않고 다음 단계로 진행한다', async () => {
+  open('pages/login')
+  fireEvent.change(screen.getByRole('textbox', { name: /아이디/ }), { target: { value: 'example' } })
+  fireEvent.change(screen.getByLabelText(/^패스워드/, { selector: 'input' }), { target: { value: 'example' } })
+  fireEvent.click(within(screen.getByRole('form', { name: '로그인' })).getByRole('button', { name: '로그인' }))
+  expect(await screen.findByText('패스워드를 확인해 주세요', undefined, { timeout: 2000 })).toBeInTheDocument()
+  expectNoPreviewRequests()
+})
+
+test('사이트를 고르면 그 사이트의 대시보드로 들어간다', async () => {
+  open('pages/site-selection')
+  fireEvent.click(screen.getByRole('button', { name: '작은 도서관 선택' }))
+  expect(await screen.findByRole('button', { name: '다른 사이트 선택' }, { timeout: 2000 })).toBeInTheDocument()
+  expect(await screen.findByText('42명')).toBeInTheDocument()
   expectNoPreviewRequests()
 })
