@@ -7,9 +7,10 @@ import StyleGuide from './pages/StyleGuide'
 import { AccountPage } from './pages/AccountPage'
 import { WorkspacePage } from './pages/WorkspacePage'
 import { SessionProvider } from './auth/session'
+import { ScrollToTop } from './components/ScrollToTop'
 
 export default function App() {
-  return <SessionProvider><Routes><Route element={<PublicLayout />}>
+  return <SessionProvider><ScrollToTop /><Routes><Route element={<PublicLayout />}>
     <Route path="/" element={<Home />} />
     <Route path="/contact" element={<ContactPage />} />
     <Route path="/sign-in" element={<SignInPage />} />

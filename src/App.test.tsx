@@ -7,6 +7,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  vi.stubGlobal('scrollTo', vi.fn())
 })
 
 test('홈 화면을 렌더링한다', () => {
@@ -15,13 +16,19 @@ test('홈 화면을 렌더링한다', () => {
 })
 
 test('첫 화면의 문의 링크로 문의 페이지에 들어가 작성한다', async () => {
-  vi.stubGlobal('scrollTo', vi.fn())
   render(<MemoryRouter><App /></MemoryRouter>)
   expect(screen.queryByRole('form', { name: '비즈니스 문의' })).not.toBeInTheDocument()
   expect(screen.queryByText(/준비 중/)).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('link', { name: /비즈니스 문의하기/ }))
   expect(screen.getByRole('heading', { name: '비즈니스 문의', level: 2 })).toBeInTheDocument()
   expect(await screen.findByRole('form', { name: '비즈니스 문의' })).toBeInTheDocument()
+})
+
+test('다른 경로로 이동하면 새 화면을 맨 위부터 보여 준다', () => {
+  render(<MemoryRouter><App /></MemoryRouter>)
+  vi.mocked(window.scrollTo).mockClear()
+  fireEvent.click(screen.getByRole('link', { name: /워크스페이스에서 시작하기/ }))
+  expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' })
 })
 
 test('스타일 가이드에서 컴포넌트 상세로 이동할 수 있다', () => {
