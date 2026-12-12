@@ -13,7 +13,8 @@ type Field = keyof typeof initial
 type Code = { id: string; name: string; description: string | null; children?: Code[] }
 type CodeState = 'loading' | 'ready' | 'error'
 
-export function SiteCreateDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
+/** loadCodes와 createSite는 스타일 가이드처럼 서버를 쓰지 않는 화면에서만 바꾼다. */
+export function SiteCreateDialog({ onClose, onCreated, loadCodes = getSiteDistributionCodes, createSite = createSiteRequest }: { onClose: () => void; onCreated: (id: string) => void; loadCodes?: typeof getSiteDistributionCodes; createSite?: typeof createSiteRequest }) {
   const [values, setValues] = useState(initial)
   const [step, setStep] = useState(0)
   const [codes, setCodes] = useState<Code[]>([])
@@ -41,14 +42,14 @@ export function SiteCreateDialog({ onClose, onCreated }: { onClose: () => void; 
   useEffect(() => {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(new DOMException('시간 초과', 'TimeoutError')), 15000)
-    getSiteDistributionCodes(controller.signal).then(async (response) => {
+    loadCodes(controller.signal).then(async (response) => {
       if (!response.ok) throw new Error('코드 조회 실패')
       const data: unknown = await response.json()
       if (!data || typeof data !== 'object' || !('codes' in data) || !Array.isArray(data.codes)) throw new Error('잘못된 코드 응답')
       setCodes(data.codes as Code[]); setCodeState('ready')
     }).catch(() => { if (!controller.signal.aborted || !controller.signal.reason || controller.signal.reason.name !== 'AbortError') setCodeState('error') }).finally(() => clearTimeout(timer))
     return () => { clearTimeout(timer); controller.abort() }
-  }, [codeAttempt])
+  }, [codeAttempt, loadCodes])
   const navigate = useNavigate()
   const set = (key: Field, value: string) => setValues((current) => ({ ...current, [key]: value }))
   const validDomain = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i.test(values.domainName.trim())
@@ -89,7 +90,7 @@ export function SiteCreateDialog({ onClose, onCreated }: { onClose: () => void; 
     if (backgroundImage) body.set('backgroundImage', backgroundImage)
     setPending(true); setError('')
     try {
-      const response = await createSiteRequest(body)
+      const response = await createSite(body)
       if (response.status === 401) { setUser(null); navigate('/sign-in', { replace: true }); return }
       if (!response.ok) { setError(response.status === 409 ? '이미 등록된 도메인입니다. 이전 단계에서 도메인을 변경해 주세요.' : response.status === 403 ? '사이트를 생성할 권한이 없습니다.' : response.status === 400 || response.status === 422 ? '입력한 사이트 정보를 확인해 주세요.' : '생성 결과를 확인하지 못했습니다. 사이트 목록을 확인해 주세요.'); return }
       onCreated((await response.json() as { id: string }).id)

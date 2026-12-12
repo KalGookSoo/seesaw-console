@@ -1,3 +1,4 @@
+import type { CategoryNode } from './CategoryMenuTree'
 import type { StaticContentArticle } from '../pages/StaticContentArticles'
 
 /** 스타일 가이드 예시 데이터. 서버 대신 브라우저 안에서만 응답하며 이름과 주소는 모두 가상이다. */
@@ -54,4 +55,24 @@ export function createSampleArticles(): typeof fetch {
     }
     return json({ articles: current })
   }
+}
+
+export const sampleCategories: CategoryNode[] = [
+  { id: 'about', name: '소개', type: 'NONE', parentId: null, exposed: true, siteExposed: false, siteExposedOrder: 0, sequence: 0, description: '사이트 소개와 안내', url: '', children: [
+    { id: 'welcome', name: '처음 오셨나요?', type: 'STATIC_CONTENT', parentId: 'about', exposed: true, siteExposed: true, siteExposedOrder: 1, sequence: 0, description: '사이트와 모임을 소개합니다.', url: '', children: [] },
+    { id: 'guide', name: '이용 안내', type: 'STATIC_CONTENT', parentId: 'about', exposed: false, siteExposed: false, siteExposedOrder: 0, sequence: 1, description: null, url: '', children: [] },
+  ] },
+  { id: 'community', name: '커뮤니티', type: 'NONE', parentId: null, exposed: true, siteExposed: false, siteExposedOrder: 0, sequence: 1, description: '함께 나누는 이야기', url: '', children: [
+    { id: 'notice', name: '공지사항', type: 'BOARD', parentId: 'community', exposed: true, siteExposed: true, siteExposedOrder: 2, sequence: 0, description: '새로운 소식을 전합니다.', url: '', children: [] },
+    { id: 'stories', name: '활동 이야기', type: 'BOARD', parentId: 'community', exposed: true, siteExposed: false, siteExposedOrder: 0, sequence: 1, description: null, url: '', children: [] },
+  ] },
+  { id: 'events', name: '모임 일정', type: 'SCHEDULE', parentId: null, exposed: true, siteExposed: true, siteExposedOrder: 3, sequence: 2, description: '예정된 모임을 확인합니다.', url: '', children: [] },
+]
+
+/** 사이트 생성 폼이 쓰는 분류 코드 */
+export async function sampleDistributionCodes() {
+  return json({ codes: [
+    { id: 'community', name: 'COMMUNITY', description: '커뮤니티', children: [{ id: 'reading', name: 'READING', description: '독서 모임' }, { id: 'sports', name: 'SPORTS', description: '운동 모임' }] },
+    { id: 'shop', name: 'SHOP', description: '동네 가게' },
+  ] })
 }

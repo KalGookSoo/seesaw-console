@@ -7,7 +7,7 @@ import { Modal, ModalContent, ModalDescription, ModalTitle } from './Modal'
 type Role = 'ROLE_MANAGER' | 'ROLE_STAFF'
 const descriptions: Record<Role, string> = { ROLE_MANAGER: '사이트 설정, 카테고리와 운영 스태프를 관리합니다.', ROLE_STAFF: '관리자가 설정한 범위에서 사이트 콘텐츠를 운영합니다.' }
 const names: Record<Role, string> = { ROLE_MANAGER: '관리자', ROLE_STAFF: '스태프' }
-export function RoleManagementDialog({ siteId, siteName, userId, userName, roles, canManageManager, onClose, onChanged }: { siteId: string; siteName: string; userId: string; userName: string; roles: string[]; canManageManager: boolean; onClose: () => void; onChanged: (message: string) => void }) {
+export function RoleManagementDialog({ siteId, siteName, userId, userName, roles, canManageManager, send = request, onClose, onChanged }: { siteId: string; siteName: string; userId: string; userName: string; roles: string[]; canManageManager: boolean; /** 스타일 가이드에서는 서버 대신 예시 응답을 넣는다. */ send?: typeof request; onClose: () => void; onChanged: (message: string) => void }) {
   const [role, setRole] = useState<Role>('ROLE_STAFF')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -19,7 +19,7 @@ export function RoleManagementDialog({ siteId, siteName, userId, userName, roles
     if (pending) return
     setPending(true); setError('')
     try {
-      const response = await request(`/sites/${encodeURIComponent(siteId)}/members/${encodeURIComponent(userId)}/${role === 'ROLE_MANAGER' ? 'manager' : 'staff'}`, { method: revoke ? 'DELETE' : 'PUT' })
+      const response = await send(`/sites/${encodeURIComponent(siteId)}/members/${encodeURIComponent(userId)}/${role === 'ROLE_MANAGER' ? 'manager' : 'staff'}`, { method: revoke ? 'DELETE' : 'PUT' })
       if (response.status === 401) { setUser(null); navigate('/sign-in', { replace: true }); return }
       if (!response.ok) {
         let message = ''

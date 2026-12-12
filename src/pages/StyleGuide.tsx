@@ -6,6 +6,12 @@ import { ContentEditorGuide } from '../components/ContentEditorGuide'
 import { DashboardSummaryGuide } from '../components/DashboardSummaryGuide'
 import { SystemStatusGuide } from '../components/SystemStatusGuide'
 import type { ComponentType } from 'react'
+import { SiteAvatarGuide } from '../components/SiteAvatarGuide'
+import { SiteCreateDialogGuide } from '../components/SiteCreateDialogGuide'
+import { RoleManagementDialogGuide } from '../components/RoleManagementDialogGuide'
+import { CategoryEditFormGuide } from '../components/CategoryEditFormGuide'
+import { CategoryHomePreviewGuide } from '../components/CategoryHomePreviewGuide'
+import { BusinessInquiryFormGuide } from '../components/BusinessInquiryFormGuide'
 import { Link, NavLink, useParams } from 'react-router'
 import { Button, ButtonLink } from '../components/Button'
 import { GuideIllustration } from '../components/GuideIllustration'
@@ -63,13 +69,13 @@ const colors = [
 type Item = { slug: string; title: string; ready?: boolean; platform?: boolean }
 const groups: { slug: string; title: string; description: string; items: Item[] }[] = [
   { slug: 'atoms', title: 'Atoms', description: '인터페이스를 이루는 기본 요소', items: [
-    { slug: 'button', title: '버튼', ready: true }, { slug: 'input', title: '입력 요소', ready: true }, { slug: 'badge', title: '배지', ready: true }, { slug: 'status', title: '상태와 진행', ready: true }, { slug: 'content', title: '텍스트와 콘텐츠', ready: true },
+    { slug: 'button', title: '버튼', ready: true }, { slug: 'input', title: '입력 요소', ready: true }, { slug: 'badge', title: '배지', ready: true }, { slug: 'status', title: '상태와 진행', ready: true }, { slug: 'content', title: '텍스트와 콘텐츠', ready: true }, { slug: 'site-avatar', title: '사이트 아바타', ready: true, platform: true },
   ] },
   { slug: 'molecules', title: 'Molecules', description: '기본 요소를 조합한 기능 단위', items: [
     { slug: 'form-field', title: '입력 필드', ready: true }, { slug: 'search-field', title: '검색 필드', ready: true }, { slug: 'search-filters', title: '검색 및 정렬 조건', ready: true }, { slug: 'button-group', title: '버튼 그룹', ready: true }, { slug: 'alert', title: '알림', ready: true }, { slug: 'breadcrumb', title: '브레드크럼', ready: true }, { slug: 'pagination', title: '페이지네이션', ready: true }, { slug: 'popover', title: '팝오버', ready: true }, { slug: 'toast', title: '토스트', ready: true }, { slug: 'tooltip', title: '툴팁', ready: true },
   ] },
   { slug: 'organisms', title: 'Organisms', description: '화면의 독립적인 기능 영역', items: [
-    { slug: 'login-form', title: '로그인 폼', ready: true }, { slug: 'site-card', title: '사이트 카드', ready: true, platform: true }, { slug: 'site-list', title: '사이트 목록', ready: true, platform: true }, { slug: 'site-form', title: '사이트 생성·수정 폼', ready: true, platform: true }, { slug: 'workspace-navigation', title: '워크스페이스 내비게이션', ready: true, platform: true }, { slug: 'data-table', title: '데이터 테이블', ready: true }, { slug: 'account-sites', title: '계정별 연결 사이트', ready: true, platform: true }, { slug: 'site-administrators', title: '사이트 관리자 현황', ready: true, platform: true }, { slug: 'password-issuance', title: '패스워드 발급 결과', ready: true, platform: true }, { slug: 'password-change', title: '패스워드 변경 폼', ready: true, platform: true }, { slug: 'category-menu-tree', title: '카테고리·메뉴 트리', ready: true, platform: true }, { slug: 'permission-settings', title: '권한 설정', ready: true, platform: true }, { slug: 'content-editor', title: '콘텐츠 편집', ready: true, platform: true }, { slug: 'dashboard-summary', title: '대시보드 요약', ready: true, platform: true }, { slug: 'system-status', title: '시스템 상태', ready: true, platform: true }, { slug: 'confirmation-dialog', title: '확인 대화상자', ready: true }, { slug: 'accordion', title: '아코디언', ready: true }, { slug: 'card', title: '카드', ready: true }, { slug: 'carousel', title: '캐러셀', ready: true }, { slug: 'collapse', title: '접기', ready: true }, { slug: 'list-group', title: '리스트 그룹', ready: true }, { slug: 'modal', title: '모달', ready: true }, { slug: 'tabs', title: '내비게이션과 탭', ready: true }, { slug: 'navbar', title: '내비게이션 바', ready: true }, { slug: 'offcanvas', title: '오프캔버스', ready: true }, { slug: 'scrollspy', title: '스크롤스파이', ready: true },
+    { slug: 'login-form', title: '로그인 폼', ready: true }, { slug: 'site-card', title: '사이트 카드', ready: true, platform: true }, { slug: 'site-list', title: '사이트 목록', ready: true, platform: true }, { slug: 'site-form', title: '사이트 생성·수정 폼', ready: true, platform: true }, { slug: 'site-create-dialog', title: '사이트 생성 대화상자', ready: true, platform: true }, { slug: 'workspace-navigation', title: '워크스페이스 내비게이션', ready: true, platform: true }, { slug: 'data-table', title: '데이터 테이블', ready: true }, { slug: 'account-sites', title: '계정별 연결 사이트', ready: true, platform: true }, { slug: 'site-administrators', title: '사이트 관리자 현황', ready: true, platform: true }, { slug: 'role-management-dialog', title: '역할 관리 대화상자', ready: true, platform: true }, { slug: 'password-issuance', title: '패스워드 발급 결과', ready: true, platform: true }, { slug: 'password-change', title: '패스워드 변경 폼', ready: true, platform: true }, { slug: 'category-menu-tree', title: '카테고리·메뉴 트리', ready: true, platform: true }, { slug: 'category-edit-form', title: '카테고리 편집 폼', ready: true, platform: true }, { slug: 'category-home-preview', title: '카테고리 홈 미리보기', ready: true, platform: true }, { slug: 'permission-settings', title: '권한 설정', ready: true, platform: true }, { slug: 'content-editor', title: '콘텐츠 편집', ready: true, platform: true }, { slug: 'dashboard-summary', title: '대시보드 요약', ready: true, platform: true }, { slug: 'business-inquiry-form', title: '비즈니스 문의 폼', ready: true, platform: true }, { slug: 'system-status', title: '시스템 상태', ready: true, platform: true }, { slug: 'confirmation-dialog', title: '확인 대화상자', ready: true }, { slug: 'accordion', title: '아코디언', ready: true }, { slug: 'card', title: '카드', ready: true }, { slug: 'carousel', title: '캐러셀', ready: true }, { slug: 'collapse', title: '접기', ready: true }, { slug: 'list-group', title: '리스트 그룹', ready: true }, { slug: 'modal', title: '모달', ready: true }, { slug: 'tabs', title: '내비게이션과 탭', ready: true }, { slug: 'navbar', title: '내비게이션 바', ready: true }, { slug: 'offcanvas', title: '오프캔버스', ready: true }, { slug: 'scrollspy', title: '스크롤스파이', ready: true },
   ] },
   { slug: 'templates', title: 'Templates', description: '공통 화면 구조와 레이아웃', items: [{ slug: 'auth', title: '인증 화면' }, { slug: 'site-selection', title: '사이트 선택' }, { slug: 'management', title: '워크스페이스 공통 화면' }, { slug: 'list-management', title: '목록 관리 화면', platform: true }, { slug: 'detail-edit', title: '상세·편집 화면', platform: true }, { slug: 'dashboard', title: '대시보드 화면', platform: true }, { slug: 'settings-permissions', title: '설정·권한 관리 화면', platform: true }] },
   { slug: 'pages', title: 'Pages', description: '실제 사용자 흐름을 담은 화면', items: [{ slug: 'login', title: '로그인' }, { slug: 'site-selection', title: '사이트 선택' }, { slug: 'dashboard', title: '대시보드' }] },
@@ -77,6 +83,12 @@ const groups: { slug: string; title: string; description: string; items: Item[] 
 
 /** 그룹이 달라도 같은 이름을 쓰는 항목이 있어 ‘그룹/항목’으로 찾는다. */
 const previews: Record<string, ComponentType> = {
+  'atoms/site-avatar': SiteAvatarGuide,
+  'organisms/site-create-dialog': SiteCreateDialogGuide,
+  'organisms/role-management-dialog': RoleManagementDialogGuide,
+  'organisms/category-edit-form': CategoryEditFormGuide,
+  'organisms/category-home-preview': CategoryHomePreviewGuide,
+  'organisms/business-inquiry-form': BusinessInquiryFormGuide,
   'organisms/content-editor': ContentEditorGuide,
   'organisms/dashboard-summary': DashboardSummaryGuide,
   'organisms/system-status': SystemStatusGuide,
@@ -89,6 +101,12 @@ const usages: Record<string, string> = {
   'atoms/status': '진행률을 알 수 있으면 막대나 원형 표시를, 알 수 없으면 스피너를 사용합니다. 무엇을 기다리는지 알 수 있도록 문구를 함께 제공합니다.',
   'atoms/content': '제목은 크기가 아니라 문서 구조에 맞춰 단계를 고릅니다. 링크는 이동할 곳이 드러나는 문구를 쓰고, 의미 있는 이미지에는 대체 텍스트를 넣습니다.',
   'molecules/search-filters': '자주 쓰는 검색어는 바로 입력하고 기간과 정렬 같은 조건은 팝오버에서 고릅니다. 적용한 조건의 개수를 표시하고 한 번에 초기화할 수 있게 합니다.',
+  'atoms/site-avatar': '사이트 이름 옆에서 사이트를 빠르게 구분하는 장식입니다. 스크린리더는 읽지 않으므로 항상 사이트 이름과 함께 사용합니다.',
+  'organisms/site-create-dialog': '입력할 내용이 많으면 단계를 나누고 현재 위치를 보여 줍니다. 필수 항목은 첫 단계에 모으고, 마지막 단계에서 전체 내용을 확인한 뒤 만듭니다.',
+  'organisms/role-management-dialog': '부여와 회수 중 무엇이 실행되는지 버튼에 표시하고, 로그인 상태에 미치는 영향을 함께 알립니다. 바꿀 수 있는 역할과 실제 권한은 서버에서 확인합니다.',
+  'organisms/category-edit-form': '카테고리 유형은 만든 뒤 바꿀 수 없으므로 유형별 쓰임을 비교해 고르게 합니다. 사이트 메인 노출을 켰을 때만 메인 순서를 입력받습니다.',
+  'organisms/category-home-preview': '드래그와 화살표 버튼을 함께 제공해 키보드로도 순서를 바꿀 수 있습니다. 순서가 바뀌면 스크린리더에도 알립니다.',
+  'organisms/business-inquiry-form': '답변에 필요한 정보만 받고 이용 목적을 함께 알립니다. 첨부 제한은 고르기 전에 안내하며, 보내지 못하면 입력한 내용을 그대로 두고 이유를 알려 줍니다.',
   'organisms/content-editor': '블록을 위에서 아래로 쌓아 페이지를 만듭니다. 순서 변경은 바로 저장하고 내용은 저장 버튼을 눌러야 반영합니다. 저장하지 않은 변경이 있으면 다른 블록으로 넘어가기 전에 알립니다.',
   'organisms/dashboard-summary': '먼저 볼 숫자와 최근 접수된 내용만 간추려 보여 주고 자세한 목록으로 연결합니다. 항목마다 따로 불러와 하나가 실패해도 나머지는 볼 수 있습니다.',
   'organisms/system-status': '전체 상태를 먼저 알리고 서비스별 상태를 문구와 색상으로 함께 표시합니다. 마지막 확인 시각을 보여 주며 실제 상태 확인은 사용하는 화면에서 연결합니다.',

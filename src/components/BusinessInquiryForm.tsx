@@ -33,8 +33,10 @@ async function failureMessage(response: Response) {
   return '서버에서 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
 }
 
+const sendInquiry = (body: FormData) => fetch(`${base}/api/business-inquiries`, { method: 'POST', body })
+
 /** 랜딩 비즈니스 문의. 로그인 없이 접수하며 최고관리자가 전역 워크스페이스에서 확인한다. */
-export function BusinessInquiryForm() {
+export function BusinessInquiryForm({ send = sendInquiry }: { /** 스타일 가이드에서는 서버 대신 예시 응답을 넣는다. */ send?: typeof sendInquiry }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [title, setTitle] = useState('')
@@ -73,7 +75,7 @@ export function BusinessInquiryForm() {
     files.forEach((file) => body.append('multipartFiles', file))
     setPending(true)
     try {
-      const response = await fetch(`${base}/api/business-inquiries`, { method: 'POST', body })
+      const response = await send(body)
       if (!response.ok) { setFailure(await failureMessage(response)); return }
       setSentTo(email.trim())
     } catch { setFailure('서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.') }

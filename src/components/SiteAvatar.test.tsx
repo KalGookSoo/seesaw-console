@@ -17,3 +17,8 @@ test('전역 워크스페이스는 이미지를 사용하지 않는다', () => {
   expect(container.querySelector('svg')).not.toBeNull()
   expect(screen.queryByRole('img')).not.toBeInTheDocument()
 })
+
+test('이미지 주소를 직접 주면 첨부파일 주소 대신 사용한다', () => {
+  const { container } = render(<SiteAvatar imageUrl="/icon-192.png" />)
+  expect(container.querySelector('img')).toHaveAttribute('src', '/icon-192.png')
+})
