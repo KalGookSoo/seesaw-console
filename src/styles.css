@@ -954,3 +954,14 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .guide-slots > .guide-slot--main { min-height: 14rem; }
 /* 대시보드는 화면 너비로 열을 나누므로 좁은 예시 틀 안에서는 한 열로 바꾼다 */
 @container (max-width: 48rem) { .workspace-nav-main .ws-action-grid { grid-template-columns: 1fr; }.workspace-nav-main .ws-scope-badge { display: none; } }
+
+/* Style guide overview */
+.guide-overview-section + .guide-overview-section, .guide-contact { margin-top: 3rem; }
+.guide-overview-section h3, .guide-contact h3 { margin: 0 0 1rem; font-size: 1.125rem; font-weight: var(--font-weight-bold); }
+.guide-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; padding-top: 2rem; border-top: 1px solid var(--color-border); }
+.guide-contact h3 { margin-bottom: .5rem; }.guide-contact > div { min-width: 0; }
+.guide-contact p { margin: 0; color: var(--color-muted); font-size: .875rem; }
+.guide-intro > p:not(.guide-eyebrow) { max-width: 44rem; line-height: 1.7; word-break: keep-all; }
+.guide-item span { word-break: keep-all; overflow-wrap: anywhere; }
+.component-guide > h4 + p, .guide-detail-info p { word-break: keep-all; overflow-wrap: anywhere; }
+.carousel-controls { flex-wrap: wrap; }

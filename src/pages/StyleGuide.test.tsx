@@ -131,3 +131,10 @@ test('사이트를 고르면 그 사이트의 대시보드로 들어간다', asy
   expect(await screen.findByText('42명')).toBeInTheDocument()
   expectNoPreviewRequests()
 })
+
+test('개요에서 서비스를 소개하고 대표 화면과 문의로 연결한다', () => {
+  open('')
+  expect(screen.getByText(/로그인 없이 직접 눌러 보세요/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /한눈에 보는 운영/ })).toHaveAttribute('href', '/style-guide/pages/dashboard')
+  expect(screen.getByRole('link', { name: '비즈니스 문의하기' })).toHaveAttribute('href', '/contact')
+})
