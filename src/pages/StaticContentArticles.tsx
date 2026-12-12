@@ -24,7 +24,7 @@ export type StaticContentArticle = { id: string; title: string; content: string 
 type Draft = { id: string; title: string; block: BlockModel; dirty: boolean }
 
 const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
-const mapsClientId: string | undefined = import.meta.env.VITE_NAVER_MAPS_CLIENT_ID
+const defaultMapsClientId: string | undefined = import.meta.env.VITE_NAVER_MAPS_CLIENT_ID
 
 class RequestError extends Error {
   constructor(message: string, readonly status?: number) { super(message) }
@@ -43,7 +43,8 @@ const toBlock = (article: StaticContentArticle) => htmlToBlock(toDisplayHtml(art
 const normalize = (list: StaticContentArticle[]): StaticContentArticle[] => list.map((article) => ({ ...article, title: article.title ?? '' }))
 const draftOf = (article: StaticContentArticle): Draft => ({ id: article.id, title: article.title, block: toBlock(article), dirty: false })
 
-export function StaticContentArticles({ siteId, categoryId, pages = [] }: { siteId: string; categoryId: string; pages?: PageOption[] }) {
+/** send와 mapsClientId는 스타일 가이드처럼 서버와 외부 지도를 쓰지 않는 화면에서만 바꾼다. */
+export function StaticContentArticles({ siteId, categoryId, pages = [], send = fetch, mapsClientId = defaultMapsClientId }: { siteId: string; categoryId: string; pages?: PageOption[]; send?: typeof fetch; mapsClientId?: string }) {
   const [articles, setArticles] = useState<StaticContentArticle[] | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -62,7 +63,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
   const path = `${base}/api/backoffice/sites/${encodeURIComponent(siteId)}/categories/${encodeURIComponent(categoryId)}/articles`
 
   async function call(url: string, init: RequestInit, action: string) {
-    const response = await fetch(url, { ...init, credentials: 'include', signal: AbortSignal.timeout(30000), headers: { 'X-Seesaw-Client': 'backoffice', ...init.headers } })
+    const response = await send(url, { ...init, credentials: 'include', signal: AbortSignal.timeout(30000), headers: { 'X-Seesaw-Client': 'backoffice', ...init.headers } })
       .catch((cause: unknown) => { throw new RequestError(cause instanceof Error && cause.name === 'TimeoutError' ? '요청 시간이 초과되었습니다. 반영 여부를 확인한 후 다시 시도해 주세요.' : '서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.') })
     if (response.status === 401) { setUser(null); navigate('/sign-in', { replace: true }); throw new RequestError('다시 로그인해 주세요.', 401) }
     if (!response.ok) throw new RequestError(message(response.status, action), response.status)
@@ -74,7 +75,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
     async function load() {
       setError('')
       try {
-        const response = await fetch(path, { credentials: 'include', headers: { 'X-Seesaw-Client': 'backoffice' }, signal: controller.signal })
+        const response = await send(path, { credentials: 'include', headers: { 'X-Seesaw-Client': 'backoffice' }, signal: controller.signal })
         if (response.status === 401) { setUser(null); navigate('/sign-in', { replace: true }); return }
         if (!response.ok) { setError(response.status === 404 ? '정적 컨텐츠(페이지) 유형의 카테고리가 아니거나 찾을 수 없습니다. 기본 정보에서 유형을 저장했는지 확인해 주세요.' : message(response.status, '페이지를 조회할')); return }
         const result = await response.json() as { articles?: StaticContentArticle[] }
@@ -84,7 +85,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
     }
     void load()
     return () => controller.abort()
-  }, [path, attempt, navigate, setUser])
+  }, [path, send, attempt, navigate, setUser])
 
   async function reload(selectId?: string | null) {
     const response = await call(path, { method: 'GET' }, '페이지를 조회할')
@@ -274,7 +275,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
                 {block.kind === 'table'
                   ? <div className="ss-block ss-table" data-style={block.style}><RichTextEditor key={`${draft.id}-${selected?.lastModifiedDate ?? ''}-${revision}`} mode="table" label="표" initialContent={block.html} disabled={pending} onChange={(html) => update({ block: { ...block, html } })} onImageAdd={(url, file) => images.current.set(url, file)} /></div>
                   : <RichTextEditor key={`${draft.id}-${selected?.lastModifiedDate ?? ''}-${revision}`} label="글" initialContent={block.kind === 'text' ? block.html : ''} disabled={pending} onChange={(html) => update({ block: { kind: 'text', html } })} onImageAdd={(url, file) => images.current.set(url, file)} />}
-              </Suspense> : <BlockPreview block={block} />}
+              </Suspense> : <BlockPreview block={block} mapsClientId={mapsClientId} />}
               </BlockErrorBoundary>
               {isSelected && draft && <div className="page-block-actions" onClick={(event) => event.stopPropagation()}>
                 {saveError && !panelOpen && <p className="static-content-error" role="alert">{saveError}</p>}
@@ -315,7 +316,7 @@ export function StaticContentArticles({ siteId, categoryId, pages = [] }: { site
 }
 
 /** 저장된(또는 고치는 중인) 블록을 사이트와 같은 모양으로 보여 준다. 링크는 눌러도 이동하지 않는다. */
-function BlockPreview({ block }: { block: BlockModel }) {
+function BlockPreview({ block, mapsClientId }: { block: BlockModel; mapsClientId?: string }) {
   const empty = (block.kind === 'gallery' || block.kind === 'slide') && block.items.length === 0
     ? '오른쪽 속성에서 이미지를 추가해 주세요.'
     : block.kind === 'video' && !block.url ? '오른쪽 속성에 유튜브 주소를 넣어 주세요.'
@@ -329,7 +330,7 @@ function BlockPreview({ block }: { block: BlockModel }) {
     let cleanup = () => {}
     const timer = window.setTimeout(() => { cleanup = enhanceMapBlocks(element, mapsClientId) }, 600)
     return () => { window.clearTimeout(timer); cleanup() }
-  }, [html, block.kind])
+  }, [html, block.kind, mapsClientId])
   return <div className="ss-content" onClickCapture={(event) => { if ((event.target as HTMLElement).closest('a')) event.preventDefault() }}>
     {empty ? <p className="page-block-empty">{empty}</p> : <div ref={ref} dangerouslySetInnerHTML={{ __html: html }} />}
   </div>
