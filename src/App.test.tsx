@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
@@ -12,6 +12,16 @@ beforeEach(() => {
 test('홈 화면을 렌더링한다', () => {
   render(<MemoryRouter><App /></MemoryRouter>)
   expect(screen.getByRole('heading', { name: /우리의 공간을/ })).toBeInTheDocument()
+})
+
+test('첫 화면의 문의 링크로 문의 페이지에 들어가 작성한다', async () => {
+  vi.stubGlobal('scrollTo', vi.fn())
+  render(<MemoryRouter><App /></MemoryRouter>)
+  expect(screen.queryByRole('form', { name: '비즈니스 문의' })).not.toBeInTheDocument()
+  expect(screen.queryByText(/준비 중/)).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('link', { name: /비즈니스 문의하기/ }))
+  expect(screen.getByRole('heading', { name: '비즈니스 문의', level: 2 })).toBeInTheDocument()
+  expect(await screen.findByRole('form', { name: '비즈니스 문의' })).toBeInTheDocument()
 })
 
 test('스타일 가이드에서 컴포넌트 상세로 이동할 수 있다', () => {
