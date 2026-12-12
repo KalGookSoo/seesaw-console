@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { PublicLayout } from './components/PublicLayout'
+import { ContactPage } from './pages/ContactPage'
 import Home from './pages/Home'
 import { SignInPage } from './pages/SignInPage'
 import StyleGuide from './pages/StyleGuide'
@@ -10,6 +11,7 @@ import { SessionProvider } from './auth/session'
 export default function App() {
   return <SessionProvider><Routes><Route element={<PublicLayout />}>
     <Route path="/" element={<Home />} />
+    <Route path="/contact" element={<ContactPage />} />
     <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/account" element={<AccountPage />} />
     <Route path="/style-guide" element={<StyleGuide />} />
