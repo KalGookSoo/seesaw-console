@@ -870,7 +870,7 @@ body { line-height: var(--line-height-body); font-weight: var(--font-weight-regu
 .inquiry-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
 .inquiry-form-error { margin: .375rem 0 0; color: var(--color-error); font-size: .8125rem; }
 .inquiry-form-files { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
-.inquiry-form-files .form-field-hint { margin: 0; }
+.inquiry-form-files .form-field-hint { margin: 0; color: var(--color-muted); font-size: .75rem; }
 .inquiry-form-files ul { display: grid; flex-basis: 100%; gap: .25rem; margin: 0; padding: 0; list-style: none; }
 .inquiry-form-files li { display: flex; justify-content: space-between; gap: .75rem; padding: .375rem .625rem; border-radius: var(--radius-control); background: #f5f6f3; font-size: .8125rem; }
 .inquiry-form-files li span { min-width: 0; overflow-wrap: anywhere; }

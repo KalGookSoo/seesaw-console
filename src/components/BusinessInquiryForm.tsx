@@ -1,9 +1,13 @@
-import { useId, useRef, useState } from 'react'
-import { RichTextEditor } from '../staticContent/RichTextEditor'
+import { lazy, Suspense, useId, useRef, useState } from 'react'
 import { collectInlineImages, collectInlineVideos } from '../utils/inlineImages'
 import { Alert } from './Alert'
 import { Button } from './Button'
 import { FormField } from './FormField'
+import { Spinner } from './Display'
+import '../staticContent/ss-blocks.css'
+
+// 첫 화면이 무거워지지 않도록 편집기는 따로 내려받는다
+const RichTextEditor = lazy(() => import('../staticContent/RichTextEditor').then((module) => ({ default: module.RichTextEditor })))
 
 const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/seesaw-api'
 const MB = 1024 * 1024
@@ -86,7 +90,7 @@ export function BusinessInquiryForm() {
     <FormField label="제목" required maxLength={100} value={title} error={errors.title} disabled={pending} onChange={(event) => setTitle(event.target.value)} />
     <div className="form-field">
       <span className="form-field-label">내용<span className="form-field-required" aria-hidden="true"> *</span></span>
-      <RichTextEditor label="내용" initialContent="" disabled={pending} onChange={setContent} onImageAdd={(url, file) => images.current.set(url, file)} onVideoAdd={(url, file) => videos.current.set(url, file)} />
+      <Suspense fallback={<div className="site-categories-loading"><Spinner label="편집기 불러오는 중" /></div>}><RichTextEditor label="내용" initialContent="" disabled={pending} onChange={setContent} onImageAdd={(url, file) => images.current.set(url, file)} onVideoAdd={(url, file) => videos.current.set(url, file)} /></Suspense>
       {errors.content && <p className="inquiry-form-error" role="alert">{errors.content}</p>}
     </div>
     <div className="inquiry-form-files">

@@ -12,18 +12,18 @@ vi.mock('../staticContent/RichTextEditor', () => ({
 }))
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-function fill() {
+async function fill() {
   fireEvent.change(screen.getByLabelText(/이름 또는 회사명/), { target: { value: '홍길동' } })
   fireEvent.change(screen.getByLabelText(/이메일/), { target: { value: 'hong@example.com' } })
   fireEvent.change(screen.getByLabelText(/제목/), { target: { value: '제작 문의' } })
-  fireEvent.click(screen.getByRole('button', { name: '내용' }))
+  fireEvent.click(await screen.findByRole('button', { name: '내용' }))
 }
 
 test('본문에 남은 이미지·동영상과 첨부파일을 함께 보낸다', async () => {
   const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<unknown>>().mockResolvedValue({ ok: true, status: 201 })
   vi.stubGlobal('fetch', fetchMock)
   render(<BusinessInquiryForm />)
-  fill()
+  await fill()
   fireEvent.change(screen.getByLabelText('첨부파일'), { target: { files: [new File(['f'], '기획서.pdf', { type: 'application/pdf' })] } })
   fireEvent.click(screen.getByRole('button', { name: '문의 보내기' }))
 
@@ -43,7 +43,7 @@ test('필수 항목이 비었거나 파일이 5개를 넘으면 보내지 않는
   fireEvent.click(screen.getByRole('button', { name: '문의 보내기' }))
   expect(await screen.findByText('내용을 입력해 주세요.')).toBeInTheDocument()
 
-  fill()
+  await fill()
   fireEvent.change(screen.getByLabelText('첨부파일'), { target: { files: [1, 2, 3, 4].map((value) => new File(['f'], `${value}.txt`)) } })
   fireEvent.click(screen.getByRole('button', { name: '문의 보내기' }))
   expect(await screen.findByText(/모두 합해 5개까지 올릴 수 있습니다/)).toBeInTheDocument()
@@ -53,7 +53,7 @@ test('필수 항목이 비었거나 파일이 5개를 넘으면 보내지 않는
 test('접수 제한에 걸리면 이유를 알리고 입력을 남긴다', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 429 }))
   render(<BusinessInquiryForm />)
-  fill()
+  await fill()
   fireEvent.click(screen.getByRole('button', { name: '문의 보내기' }))
   expect(await screen.findByText(/한 시간 뒤에 다시 시도/)).toBeInTheDocument()
   expect(screen.getByLabelText(/제목/)).toHaveValue('제작 문의')

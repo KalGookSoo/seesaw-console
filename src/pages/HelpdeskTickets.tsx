@@ -8,6 +8,7 @@ import { DataTable } from '../components/DataTable'
 import type { DataTableColumn } from '../components/DataTable'
 import { Spinner } from '../components/Display'
 import { Pagination } from '../components/Pagination'
+import '../staticContent/ss-blocks.css'
 
 type TicketType = 'INQUIRY' | 'REPORT' | 'BUSINESS'
 type Ticket = { id: string; type: TicketType; title: string; authorName: string; createdDate: string | null }

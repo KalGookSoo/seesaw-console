@@ -121,12 +121,13 @@ export function RichTextEditor({ initialContent, label, mode = 'text', disabled 
     for (const file of images) {
       const url = URL.createObjectURL(file)
       onImageAdd(url, file)
-      editor.chain().focus().setImage({ src: url, alt: file.name.replace(/\.[^.]+$/, '') }).run()
+      // 방금 넣은 사진이나 동영상이 선택돼 있어도 지우지 않고 그 뒤에 넣는다
+      editor.chain().focus().insertContentAt(editor.state.selection.to, { type: 'image', attrs: { src: url, alt: file.name.replace(/\.[^.]+$/, '') } }).run()
     }
     for (const file of videos) {
       const url = URL.createObjectURL(file)
       onVideoAdd?.(url, file)
-      editor.chain().focus().insertContent({ type: 'inlineVideo', attrs: { src: url } }).run()
+      editor.chain().focus().insertContentAt(editor.state.selection.to, { type: 'inlineVideo', attrs: { src: url } }).run()
     }
     if (fileRef.current) fileRef.current.value = ''
     if (videoRef.current) videoRef.current.value = ''
